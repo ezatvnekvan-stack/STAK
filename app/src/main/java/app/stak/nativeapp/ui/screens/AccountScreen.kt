@@ -857,11 +857,11 @@ private fun ConnectionsCard(
 
 
 
-            detail = (if(app.stak.nativeapp.data.StreamAddonStore(app.stak.nativeapp.data.NativeRuntime.settings).all().any{it.enabled})"Torrentio" else "Torrentio off")+(runCatching{app.stak.nativeapp.data.TorznabStore(app.stak.nativeapp.data.NativeRuntime.settings).all().count{it.enabled}}.getOrDefault(0).let{if(it>0)" + $it indexer"+(if(it==1)"" else "s") else " · no indexers"}),
+            detail = runCatching{val sources=app.stak.nativeapp.data.StoredSourceSettings(app.stak.nativeapp.data.NativeRuntime.settings);app.stak.nativeapp.data.sourcesSummary(sources.torrentio(),sources.indexers())}.getOrDefault("Sources unavailable"),
 
 
 
-            ok = app.stak.nativeapp.data.StreamAddonStore(app.stak.nativeapp.data.NativeRuntime.settings).all().any{it.enabled}||runCatching{app.stak.nativeapp.data.TorznabStore(app.stak.nativeapp.data.NativeRuntime.settings).all().any{it.enabled}}.getOrDefault(false),
+            ok = runCatching{val sources=app.stak.nativeapp.data.StoredSourceSettings(app.stak.nativeapp.data.NativeRuntime.settings);app.stak.nativeapp.data.sourcesReady(sources.torrentio(),sources.indexers())}.getOrDefault(false),
 
 
 

@@ -32,7 +32,7 @@ class SimplifiedUiTest {
     @Test fun libraryScanUsesRealProgressAndCompletesOnlyForNewExecution(){val gateway=Scan();val vm=LibraryScanViewModel(gateway);var complete=0;compose.setContent{Canvas{LibraryScanControl(true,{complete++},vm)}};compose.waitUntil(5000){vm.state.value.allowed==true};compose.onNodeWithText("SCAN LIBRARY").performClick();compose.waitUntil(5000){vm.state.value.phase=="queued"};Assert.assertEquals(1,gateway.requests);gateway.now=LibraryScanSnapshot("Running",37f,"old","Completed");compose.runOnIdle{vm.refresh()};compose.waitUntil(5000){vm.state.value.phase=="running"};compose.onNodeWithText("37%").assertIsDisplayed();capture("scan-progress");gateway.now=LibraryScanSnapshot("Idle",resultKey="new",resultStatus="Completed");compose.runOnIdle{vm.refresh()};compose.waitUntil(5000){complete==1};compose.onNodeWithText("Library scan complete").assertIsDisplayed();Assert.assertEquals(1,gateway.requests)}
 
     @Test fun torznabEditorSavesSeparateEncryptedIndexer(){
-        compose.setContent{Canvas{SourcesSettings({})}}
+        compose.setContent{Canvas{SourcesSettings({},StoredSourceSettings())}}
         compose.onNodeWithText("ADD TORZNAB INDEXER").performScrollTo().performClick()
         compose.onAllNodes(hasSetTextAction()).onFirst().performTextInput("AIOStreams")
         compose.onAllNodes(hasSetTextAction()).onLast().performTextInput("uuid:synthetic-password")

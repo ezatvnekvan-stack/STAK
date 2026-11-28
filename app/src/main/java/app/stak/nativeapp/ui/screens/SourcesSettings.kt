@@ -22,19 +22,20 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.*
 
-@Composable fun SourcesSettings(onBack:()->Unit,settings:SettingsStore=NativeRuntime.settings){
-    val store=remember(settings){StreamAddonStore(settings)}
-    var torrentio by remember{ mutableStateOf(runCatching{store.all()}.getOrDefault(emptyList()).firstOrNull()) }
-    var saving by remember{ mutableStateOf(false) }
+@Composable fun SourcesSettings(onBack:()->Unit,sources:SourceSettings=StoredSourceSettings()){
+    var torrentio by remember(sources){mutableStateOf(runCatching{sources.torrentio()}.getOrNull())}
+    var saving by remember{mutableStateOf(false)}
+    var saveFailed by remember{mutableStateOf(false)}
     val scope=rememberCoroutineScope()
     fun setTorrentioEnabled(enabled:Boolean){
-        val current=torrentio ?: return
+        if(saving)return
         saving=true
         scope.launch{
             try{
-                withContext(Dispatchers.IO){store.save(listOf(current.copy(enabled=enabled)))}
-                torrentio=runCatching{store.all()}.getOrDefault(emptyList()).firstOrNull()
+                withContext(Dispatchers.IO){sources.setTorrentioEnabled(enabled)}
+                torrentio=runCatching{sources.torrentio()}.getOrNull();saveFailed=false
             }catch(cancelled:CancellationException){throw cancelled}catch(_:Exception){
+                saveFailed=true
             }finally{saving=false}
         }
     }
@@ -53,8 +54,9 @@ import kotlinx.coroutines.*
             }
             Switch(torrentio?.enabled!=false,{setTorrentioEnabled(it)},enabled=!saving&&torrentio!=null)
         }
+        if(saveFailed)Text("Could not save the source state. Please try again.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted)
         if(torrentio?.enabled==false)Text("Only the enabled Torznab indexers are searched. Turn Torrentio back on at any time.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted)
         Text("Other Stremio addons and the legacy native tracker connections were removed. Only Torrentio and the Torznab indexers below are searched.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted)
-        TorznabSourcesSettings(settings)
+        TorznabSourcesSettings(sources)
     }
 }

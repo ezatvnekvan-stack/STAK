@@ -35,7 +35,7 @@ import app.stak.nativeapp.ui.theme.*
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(0x302B485D),Color.Transparent),radius=1250f)))
         if(section!=null){
             Box(Modifier.fillMaxSize().padding(top=app.stak.nativeapp.ui.components.safeTopInset(20.dp))){
-                if(section=="sources")SourcesSettings(onBack={section=null},settings=settings)
+                if(section=="sources")SourcesSettings(onBack={section=null},sources=StoredSourceSettings(settings))
                 else ProviderSettings(section!!,controller,onBack={section=null},backLabel="Back to setup")
             }
         }else Column(Modifier.fillMaxSize().padding(top=app.stak.nativeapp.ui.components.safeTopInset(20.dp)).padding(bottom=app.stak.nativeapp.ui.components.safeBottomInset(8.dp)).padding(horizontal=24.dp)){
@@ -71,9 +71,10 @@ import app.stak.nativeapp.ui.theme.*
                             SetupCopy("Already connected? Your existing credentials and library stay in place.")
                         }
                         2->{
-                            val indexers=remember(section){TorznabStore(settings).all().count{it.enabled}}
-                            ServiceRow("Search sources","Torrentio"+(if(indexers>0)" · $indexers Torznab indexer"+(if(indexers==1)"" else "s") else " · no indexers"),Lucide.Radio){section="sources"}
-                            SetupCopy("Torrentio is built in. Add a Torznab indexer (Prowlarr or Jackett) if you want to search private trackers.")
+                            val indexers=remember(section){runCatching{StoredSourceSettings(settings).indexers()}.getOrDefault(emptyList())}
+                            val addon=remember(section){runCatching{StoredSourceSettings(settings).torrentio()}.getOrNull()}
+                            ServiceRow("Search sources",sourcesSummary(addon,indexers),Lucide.Radio){section="sources"}
+                            SetupCopy("Torrentio is built in and can be switched off. Add a Torznab indexer (Prowlarr or Jackett) if you want to search private trackers.")
                             SetupCopy("Find sources searches what is enabled here.")
                         }
                         3->{

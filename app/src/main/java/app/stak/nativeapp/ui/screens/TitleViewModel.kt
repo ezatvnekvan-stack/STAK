@@ -208,7 +208,7 @@ class TitleViewModel(private val repository: MediaRepository = MediaRepository()
             val producer=launch{
                 try{
                     val result=if(sourceLoader!=null)app.stak.nativeapp.data.AddonSearchResult(sourceLoader.invoke(type,id,episode))
-                    else (progressiveSearch?:app.stak.nativeapp.data.SourceSearch::search)(app.stak.nativeapp.data.NabQuery(type,id,_detail.value?.item?.name,_detail.value?.item?.year,episode?.season,episode?.episode,_packMode.value)){batches.send(it)}
+                    else (progressiveSearch?:{ q, emit -> app.stak.nativeapp.data.SourceSearch.search(q,emit) })(app.stak.nativeapp.data.NabQuery(type,id,_detail.value?.item?.name,_detail.value?.item?.year,episode?.season,episode?.episode,_packMode.value)){batches.send(it)}
                     batches.send(result)
                 }catch(c:kotlinx.coroutines.CancellationException){throw c}catch(e:Exception){batches.close(e)}finally{batches.close()}
             }

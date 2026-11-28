@@ -37,7 +37,7 @@ class SetupExperienceTest{
         compose.runOnIdle{Assert.assertTrue(finished);Assert.assertTrue(settings.setupComplete);Assert.assertEquals("existing-synthetic-key",settings.torboxKey)}
     }
     @Test fun sourcesScreenShowsTorrentioAndIndexersOnly(){
-        compose.setContent{StakTheme{CompositionLocalProvider(LocalReducedMotion provides true){SourcesSettings({},settings)}}}
+        compose.setContent{StakTheme{CompositionLocalProvider(LocalReducedMotion provides true){SourcesSettings({},StoredSourceSettings(settings))}}}
         compose.onNodeWithText("Torrentio").assertExists()
         compose.onNodeWithText("Built-in public source · always enabled").assertExists()
         compose.onNodeWithText("Add Torznab indexer").assertExists()

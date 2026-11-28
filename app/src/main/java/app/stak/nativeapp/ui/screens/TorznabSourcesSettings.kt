@@ -10,10 +10,10 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.*
 
-@Composable fun TorznabSourcesSettings(settings:SettingsStore=NativeRuntime.settings,candidate:TorznabIndexer?=null,onConsumed:()->Unit={}){
-    val store=remember(settings){TorznabStore(settings)};val loaded=remember(store){runCatching{store.read()}};var entries by remember{mutableStateOf(loaded.getOrDefault(emptyList()))};val scope=rememberCoroutineScope();var saving by remember{mutableStateOf(false)};var editor by remember{mutableStateOf<TorznabIndexer?>(null)}
+@Composable fun TorznabSourcesSettings(sources:SourceSettings=StoredSourceSettings(),candidate:TorznabIndexer?=null,onConsumed:()->Unit={}){
+    val loaded=remember(sources){runCatching{sources.indexers()}};var entries by remember{mutableStateOf(loaded.getOrDefault(emptyList()))};val scope=rememberCoroutineScope();var saving by remember{mutableStateOf(false)};var editor by remember{mutableStateOf<TorznabIndexer?>(null)}
     var remove by remember{mutableStateOf<TorznabIndexer?>(null)};var error by remember{mutableStateOf<String?>(if(loaded.isFailure)"Could not read saved indexers. Existing settings have been preserved."else null)}
-    fun persist(next:List<TorznabIndexer>,done:()->Unit={}){saving=true;scope.launch{try{entries=withContext(Dispatchers.IO){store.save(next);store.read()};error=null;done()}catch(cancelled:CancellationException){throw cancelled}catch(_:Exception){error="Could not save indexers. Please try again."}finally{saving=false}}}
+    fun persist(next:List<TorznabIndexer>,done:()->Unit={}){saving=true;scope.launch{try{entries=withContext(Dispatchers.IO){sources.saveIndexers(next);sources.indexers()};error=null;done()}catch(cancelled:CancellationException){throw cancelled}catch(_:Exception){error="Could not save indexers. Please try again."}finally{saving=false}}}
     LaunchedEffect(candidate?.id){candidate?.let{editor=it;onConsumed()}}
     if(entries.isNotEmpty())Text("Indexers",fontFamily=DotoFont,fontSize=17.sp,color=StakText)
     entries.forEach{entry->Column(Modifier.fillMaxWidth().padding(vertical=6.dp)){
@@ -22,7 +22,7 @@ import kotlinx.coroutines.*
     }}
     StakButton("Add Torznab indexer",{editor=TorznabIndexer(name="")},Modifier.fillMaxWidth(),icon=Lucide.Plus,enabled=!saving&&loaded.isSuccess&&entries.size<12)
     error?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)}
-    editor?.let{initial->TorznabIndexerEditor(initial,{editor=null}){value->entries=withContext(Dispatchers.IO){store.save(entries.filterNot{it.id==value.id}+value);store.read()};editor=null;error=null}}
+    editor?.let{initial->TorznabIndexerEditor(initial,{editor=null}){value->entries=withContext(Dispatchers.IO){sources.saveIndexers(entries.filterNot{it.id==value.id}+value);sources.indexers()};editor=null;error=null}}
     remove?.let{item->GlassAlertDialog(onDismissRequest={remove=null},title={Text("Remove ${item.name}?")},text={Text("This indexer will no longer be searched. Your TorBox files stay in place.",fontFamily=SpaceMonoFont,color=StakText)},confirmButton={StakButton("Remove",{persist(entries.filterNot{it.id==item.id}){remove=null}},variant=StakButtonVariant.Destructive)},dismissButton={StakButton("Cancel",{remove=null})})}
 }
 @Composable internal fun TorznabIndexerEditor(initial:TorznabIndexer,dismiss:()->Unit,save:suspend (TorznabIndexer)->Unit){

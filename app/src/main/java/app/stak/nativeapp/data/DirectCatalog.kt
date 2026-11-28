@@ -11,10 +11,6 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /** Uses the same public providers as Capacitor's offlineAdapter; no PC backend. */
-object NativeRuntime {
-    lateinit var settings: SettingsStore
-}
-
 class DirectCatalog(
     private val tmdbKey: () -> String = { NativeRuntime.settings.tmdbKey.orEmpty() },
     private val preferCinemeta: (String) -> Boolean = { false },
