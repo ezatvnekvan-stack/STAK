@@ -14,6 +14,7 @@ import coil.request.ImageRequest
 import coil.request.SuccessResult
 import android.graphics.drawable.BitmapDrawable
 import androidx.compose.ui.unit.dp
+import app.stak.nativeapp.ui.theme.StakSurface2
 import androidx.compose.animation.core.animateFloat
 import androidx.lifecycle.compose.currentStateAsState
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +59,7 @@ private val paletteCache=object:LinkedHashMap<String,Int>(48,.75f,true){override
     return animateColorAsState(target,if(LocalReducedMotion.current)snap() else tween(StakMotion.Atmosphere,easing=StakMotion.Ease),label="artwork-atmosphere")
 }
 fun atmosphereBase(tint:Color)=cinemaPalette(tint).background
-val LocalTitleSurface=staticCompositionLocalOf{Color(0xFF101010)}
+val LocalTitleSurface=staticCompositionLocalOf{StakSurface2}
 @Composable fun ArtworkAtmosphere(tint:State<Color>,modifier:Modifier=Modifier,paused:()->Boolean={false}){
     CinematicBackground(tint,modifier,paused,intensity=1f)
 }

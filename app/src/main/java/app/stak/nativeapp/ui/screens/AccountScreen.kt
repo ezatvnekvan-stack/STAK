@@ -235,6 +235,8 @@ import app.stak.nativeapp.ui.theme.Lucide
 
 import app.stak.nativeapp.ui.theme.StakAccent
 import app.stak.nativeapp.ui.theme.StakAccentInk
+import app.stak.nativeapp.ui.theme.StakBackground
+import app.stak.nativeapp.ui.theme.StakSuccess
 
 
 
@@ -977,7 +979,7 @@ private fun ConnectionRow(label: String, detail: String, ok: Boolean, onClick: (
 
 
 
-                .background(if (ok) Color(0xFF10B981) else Color(0xFFA3A3A3))
+                .background(if (ok) StakSuccess else Color(0xFFA3A3A3))
 
 
 
@@ -1693,7 +1695,7 @@ private fun AppearancePreview(accent: Long) {
 
 
 
-            .background(Color(0xFF080808))
+            .background(StakBackground)
 
 
 
@@ -1913,7 +1915,7 @@ private fun ProviderRow(title: String, subtitle: String, active: Boolean) {
 
 
 
-                .background(if (active) Color(0xFF10B981) else Color(0xFF909090))
+                .background(if (active) StakSuccess else Color(0xFF909090))
 
 
 

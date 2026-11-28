@@ -190,7 +190,7 @@ import kotlinx.coroutines.launch
     val connected=summary!=null&&summary.healthy
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).border(1.dp,Color.White.copy(alpha=.08f),RoundedCornerShape(12.dp)).background(Color.White.copy(alpha=.025f)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-            Box(Modifier.size(6.dp).background(if(connected)Color(0xFF10B981) else if(summary==null)StakTextMuted else StakAccent,RoundedCornerShape(3.dp)))
+            Box(Modifier.size(6.dp).background(if(connected)StakSuccess else if(summary==null)StakTextMuted else StakAccent,RoundedCornerShape(3.dp)))
             Text(if(busy)"Checking server…" else if(summary==null)"Not checked yet" else if(summary.healthy)"Connected" else "Server refused the check",
                 fontFamily=SpaceMonoFont,fontWeight=FontWeight.SemiBold,fontSize=11.5.sp,color=StakText)
             Spacer(Modifier.weight(1f))

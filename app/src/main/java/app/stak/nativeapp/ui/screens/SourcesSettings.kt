@@ -13,7 +13,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -23,20 +22,14 @@ import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.*
 
 @Composable fun SourcesSettings(onBack:()->Unit,sources:SourceSettings=StoredSourceSettings()){
-    var torrentio by remember(sources){mutableStateOf(runCatching{sources.torrentio()}.getOrNull())}
-    var saving by remember{mutableStateOf(false)}
-    var saveFailed by remember{mutableStateOf(false)}
+    val presenter=remember(sources){SourcesPresenter(sources)}
+    var state by remember(sources){mutableStateOf(presenter.current())}
     val scope=rememberCoroutineScope()
     fun setTorrentioEnabled(enabled:Boolean){
-        if(saving)return
-        saving=true
+        if(!state.switchEnabled)return
+        state=state.copy(saving=true,saveFailed=false)
         scope.launch{
-            try{
-                withContext(Dispatchers.IO){sources.setTorrentioEnabled(enabled)}
-                torrentio=runCatching{sources.torrentio()}.getOrNull();saveFailed=false
-            }catch(cancelled:CancellationException){throw cancelled}catch(_:Exception){
-                saveFailed=true
-            }finally{saving=false}
+            state=withContext(Dispatchers.IO){presenter.applyTorrentio(enabled)}
         }
     }
     BackHandler(onBack=onBack)
@@ -46,16 +39,16 @@ import kotlinx.coroutines.*
             StakPageHeader("Search sources")
         }
         Text("Torrentio is built in and can be switched off. Add Torznab indexers to search private trackers or extra sources.",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)
-        Row(Modifier.fillMaxWidth().background(Color(0x600A0C10),RoundedCornerShape(16.dp)).border(1.dp,Color(0x24FFFFFF),RoundedCornerShape(16.dp)).padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+        Row(Modifier.fillMaxWidth().background(StakCardTint,RoundedCornerShape(16.dp)).border(1.dp,StakHairline,RoundedCornerShape(16.dp)).padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
                 Text("Torrentio",fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=15.sp,color=StakText)
-                Text(if(torrentio?.enabled==false)"Built-in public source · off" else "Built-in public source · on",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
-                Text(torrentio?.manifestUrl ?: DEFAULT_TORRENTIO_MANIFEST,fontFamily=SpaceMonoFont,fontSize=9.5.sp,lineHeight=14.sp,color=StakTextMuted,maxLines=2)
+                Text(state.torrentioStatus,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+                Text(state.manifestUrl ?: DEFAULT_TORRENTIO_MANIFEST,fontFamily=SpaceMonoFont,fontSize=9.5.sp,lineHeight=14.sp,color=StakTextMuted,maxLines=2)
             }
-            Switch(torrentio?.enabled!=false,{setTorrentioEnabled(it)},enabled=!saving&&torrentio!=null)
+            Switch(state.torrentioEnabled,{setTorrentioEnabled(it)},enabled=state.switchEnabled)
         }
-        if(saveFailed)Text("Could not save the source state. Please try again.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted)
-        if(torrentio?.enabled==false)Text("Only the enabled Torznab indexers are searched. Turn Torrentio back on at any time.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted)
+        if(state.saveFailed)Text("Could not save the source state. Please try again.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted)
+        if(!state.torrentioEnabled)Text("Only the enabled Torznab indexers are searched. Turn Torrentio back on at any time.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted)
         Text("Other Stremio addons and the legacy native tracker connections were removed. Only Torrentio and the Torznab indexers below are searched.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted)
         TorznabSourcesSettings(sources)
     }

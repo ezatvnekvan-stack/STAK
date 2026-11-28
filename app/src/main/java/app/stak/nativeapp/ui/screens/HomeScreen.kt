@@ -406,7 +406,7 @@ private fun TonightCard(pool: List<MediaItem>, onOpenTitle: (MediaItem) -> Unit)
             .clip(RoundedCornerShape(22.dp))
             .background(
                 Brush.linearGradient(
-                    listOf(Color(0xFF151313), Color(0xFF101010))
+                    listOf(Color(0xFF151313), StakSurface2)
                 )
             )
             .border(1.dp, StakBorder, RoundedCornerShape(22.dp))

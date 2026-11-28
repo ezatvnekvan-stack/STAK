@@ -170,7 +170,7 @@ fun DiscoveryServices(viewModel: DiscoverViewModel) {
         } else if (loading) Text("Loading services…", fontFamily = SpaceMonoFont, fontSize=11.sp, color = StakTextMuted)
         if (filters.provider.isNotBlank() && !loading && error == null && selected == null) Text("This service is unavailable for the current region or media type. Clear it or choose another service.", fontFamily = SpaceMonoFont, fontSize=11.sp, lineHeight = 18.sp, color = StakTextMuted)
     }
-    if (sheet) ModalBottomSheet(onDismissRequest = { sheet = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Color(0xFF101010), contentColor = StakText, dragHandle = null) {
+    if (sheet) ModalBottomSheet(onDismissRequest = { sheet = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = StakSurface2, contentColor = StakText, dragHandle = null) {
         app.stak.nativeapp.ui.components.SmoothDialogWindow()
         Column(Modifier.fillMaxWidth().fillMaxHeight(.9f)) {
             SheetHeading("Streaming services", "Availability follows your saved region.") { sheet = false }

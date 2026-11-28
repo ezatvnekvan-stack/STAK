@@ -38,4 +38,10 @@ val StakGlass = Color(0xB3111111)
 val StakGlassStrong = Color(0xCC101010)
 val StakOverlay = Color(0xB3000000)
 
-val StakOnAccent:Color get() = if(StakAccent.red*.299f+StakAccent.green*.587f+StakAccent.blue*.114f>.68f)Color(0xFF111111) else Color.White
+/** The panel tint used by settings cards and the dock: 38% of #0A0C10 over the page. */
+val StakCardTint = Color(0x600A0C10)
+
+/** The 14% white hairline that separates panels, rows and the dock. */
+val StakHairline = Color(0x24FFFFFF)
+
+val StakOnAccent:Color get() = if(StakAccent.red*.299f+StakAccent.green*.587f+StakAccent.blue*.114f>.68f)StakSurface else Color.White

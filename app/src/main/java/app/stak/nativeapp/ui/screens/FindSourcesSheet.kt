@@ -78,7 +78,7 @@ import kotlinx.coroutines.launch
     ModalBottomSheet(
         onDismissRequest=onDismiss,
         sheetState=sheetState,
-        containerColor=Color(0xFF101010),
+        containerColor=StakSurface2,
         contentColor=StakText,
         shape=RoundedCornerShape(topStart=24.dp,topEnd=24.dp),
         dragHandle={
@@ -91,7 +91,7 @@ import kotlinx.coroutines.launch
         val sheetContentView=androidx.compose.ui.platform.LocalView.current
         if(manageSources)Box(Modifier.fillMaxWidth().heightIn(max=listMaxHeight)){SourcesSettings(onBack={manageSources=false;refresh()})} else LazyColumn(
             state=listState,
-            modifier=Modifier.fillMaxWidth().heightIn(max=listMaxHeight).recordGlassSource(sheetSource,sheetContentView).background(Color(0xFF101010)),
+            modifier=Modifier.fillMaxWidth().heightIn(max=listMaxHeight).recordGlassSource(sheetSource,sheetContentView).background(StakSurface2),
             contentPadding=PaddingValues(14.dp,6.dp,14.dp,140.dp),
             verticalArrangement=Arrangement.spacedBy(10.dp)
         ) {

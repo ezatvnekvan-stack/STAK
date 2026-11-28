@@ -20,7 +20,7 @@ The optional service uses authenticated RPCs, per-user database access and revis
 
 ## UI
 
-Keep Doto, Space Mono and Hanken Grotesk typography, restrained red accents, rounded outlines, cinematic artwork light and glass navigation/dialogs. No dot-matrix background or pixel notches. Pause ambient motion during scrolling, modals, backgrounding and Reduced motion; avoid per-frame blur and self-referential capture.
+Keep the Nothing type system: **Space Mono** is the app-wide text face, **Doto** is display and section headings only, and Hanken Grotesk is retired (do not reintroduce it). Restrained red accents, rounded outlines, cinematic artwork light and glass navigation/dialogs stay. Every screen sits on the `StakBackdrop` dot-matrix background; do not reintroduce per-screen backgrounds or the retired Current/Glyph picker. Pause ambient motion during scrolling, modals, backgrounding and Reduced motion; avoid per-frame blur and self-referential capture.
 
 Details chrome reserves layout space. Library uses a compact selector plus permission-gated real scan progress on Jellyfin only; TorBox uses counted status tabs, compact rows and long-press selection. Preserve underlying menus, collection/version navigation and partial-error retries when refining presentation.
 
@@ -66,3 +66,23 @@ Hero pictures dissolve in one canvas: pager translation is canceled in graphics 
 ## Android1.2.2 compact refinement
 
 Supersedes the 1.2.1 size/emphasis choices: top Sources action is dark/outlined, 176–216dp wide and48dp touch height. Hero232–278dp, no View details CTA; root tap remains the action. Continue Watching uses low horizontal thumbnail cards, not full-width cover images. Preserve the source guards, menus and hero lifecycle/reduced-motion/cyclic animation behavior. See COMPACT-HOME-1.2.2.md for verification.
+
+## Development workflow
+
+`verify.ps1` is the loop: unit tests, the preview APK, the test count, the version and the SHA-256.
+`build-update.ps1` is the release export (certificate pinning, cloud validation); never make the
+developer loop depend on signing material or cloud configuration. `docs/REFACTOR.md` tracks the
+structural work; the stages there are allowed to stop at any point.
+
+**Composition root.** `NativeRuntime.settings` is assigned once by the activity and is the only
+global. Tests replace it with a namespaced `SettingsStore`. Do not add a second injection mechanism:
+new feature code takes a narrow interface (see `data/SourceSettings.kt`) whose default implementation
+is built from that store, so the rules are tested with a fake and no Android preferences.
+
+**Palette.** `ui/theme/Color.kt` is the only file that defines literal colours. Screens use tokens
+(`StakSurface`, `StakSurface2`, `StakCardTint`, `StakHairline`, `StakSuccess`, `StakBackground`, ...).
+`PaletteBudgetTest` caps the remaining raw literals and may only be lowered; if it fails, the new
+literal becomes a token instead of raising the budget.
+
+**Version.** `app/build.gradle.kts` owns `versionName`/`versionCode`. The top `CHANGELOG.md` entry and
+the exported APK filename follow it; `verify.ps1` prints both so drift is visible in the build log.

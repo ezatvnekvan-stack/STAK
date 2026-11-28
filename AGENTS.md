@@ -1,6 +1,6 @@
 # STAK development
 
-Current Android source: **1.19.7 / versionCode 120**. Next distributable versionCode: **121+**. Current optional backend: **STAK Server 1.3.2**.
+Current Android version: **`app/build.gradle.kts`** owns `versionName`/`versionCode` and is the single source of truth; the top `CHANGELOG.md` entry and the exported APK filename must match it (`verify.ps1` warns when they drift). Current optional backend: **STAK Server 1.3.2**.
 
 Read `README.md`, `CONTRIBUTING.md`, `docs/ARCHITECTURE.md` and `docs/SERIES-CENTER-1.4.0.md` first. This repository is the native Kotlin / Jetpack Compose project. Do not restore the retired web app or separate legacy watcher/filter implementations.
 

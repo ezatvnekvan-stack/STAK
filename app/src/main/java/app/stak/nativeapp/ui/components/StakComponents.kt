@@ -80,6 +80,7 @@ import app.stak.nativeapp.ui.theme.StakGold
 import app.stak.nativeapp.ui.theme.StakSurface
 import app.stak.nativeapp.ui.theme.StakSurface2
 import app.stak.nativeapp.ui.theme.StakSurface3
+import app.stak.nativeapp.ui.theme.StakSuccess
 import app.stak.nativeapp.ui.theme.StakText
 import app.stak.nativeapp.ui.theme.StakTextFaint
 import app.stak.nativeapp.ui.theme.StakTextMuted
@@ -326,7 +327,7 @@ fun StakPosterCard(
             )
             if (item.watched) {
                 PosterGlyphChip(
-                    border = Color(0xFF10B981).copy(alpha = 0.60f),
+                    border = StakSuccess.copy(alpha = 0.60f),
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp)
@@ -334,7 +335,7 @@ fun StakPosterCard(
                     Icon(
                         app.stak.nativeapp.ui.theme.Lucide.CheckBold,
                         contentDescription = "Watched",
-                        tint = Color(0xFF10B981),
+                        tint = StakSuccess,
                         modifier = Modifier.size(11.dp)
                     )
                 }

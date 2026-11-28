@@ -46,7 +46,7 @@ import app.stak.nativeapp.ui.theme.*
             }
             Row(Modifier.fillMaxWidth().padding(vertical=12.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
                 repeat(4){i->
-                    val color by animateColorAsState(if(i==step)StakAccent else if(i<step)Color.White else Color(0x24FFFFFF),if(reduced)snap() else tween(240),label="setup-progress")
+                    val color by animateColorAsState(if(i==step)StakAccent else if(i<step)Color.White else StakHairline,if(reduced)snap() else tween(240),label="setup-progress")
                     Box(Modifier.weight(1f).height(2.dp).background(color,RoundedCornerShape(2.dp)))
                 }
             }
