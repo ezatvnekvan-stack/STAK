@@ -44,8 +44,21 @@ The reference implementation is the sources screen: `SourcesUiState` + `SourcesP
 write; the composable only keeps the coroutine that runs the blocking write on `Dispatchers.IO`.
 `SourcesPresenterTest` covers it with a fake `SourceSettings`. Copy that shape.
 
-Order by pain: `FindSourcesSheet` (filters, sorting, add flow), `TitleViewModel`, `AccountScreen`
-sections, `LibraryScreen`, `HomeScreen`. Settings screens last: they are mostly forms.
+Converted so far, each with a plain JVM test:
+
+| Screen | State file | What moved out |
+| --- | --- | --- |
+| Search sources | `SourcesState.kt` | switch state, status copy, save failure |
+| Find Sources | `FindSourcesState.kt` | release counter, empty state, provider progress, filter counts, remaining copy |
+| Auto-add sheet | `AutoAddState.kt` | follow state, start season, skipped seasons, profile label, action label |
+| Title | `TitleState.kt` | initial season/episode, missing seasons, source fingerprint, refresh/interrupt rules, request filter |
+| Settings | `AccountState.kt` | TorBox/Jellyfin row copy and ok state, card summary, top-bar title |
+| Library | `LibraryState.kt` | count line, empty state, watched percent, row meta, versions label, sync state |
+| Home | `HomeState.kt` | Up next state machine, placeholder copy, shelf slot rules |
+
+Remaining candidates are mostly forms (`ProviderSettings`, `QualityProfileSettings`,
+`TrackingSettings`, `TorBoxScreen`) where the inline logic is validation; convert them when a bug or a
+change touches them rather than in one sweep.
 
 ## 4. Palette — done (ratchet)
 

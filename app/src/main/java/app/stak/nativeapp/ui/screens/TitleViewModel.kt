@@ -102,8 +102,8 @@ class TitleViewModel(private val repository: MediaRepository = MediaRepository()
                     if (token != detailToken) return@onSuccess
                     _detail.value = it.copy(item=it.item.copy(poster=it.item.poster ?: source?.poster,background=it.item.background ?: source?.background,cinematicArtwork=it.item.cinematicArtwork ?: source?.cinematicArtwork),logo=it.logo ?: source?.logo)
                     loadedSeasons.addAll(it.episodes.map { ep -> ep.season })
-                    _season.value = source?.season?.takeIf{season->season in it.seasons} ?: it.seasons.firstOrNull() ?: 1
-                    _episode.value = it.episodes.firstOrNull { ep -> preferredEpisode==(ep.season to ep.episode) } ?: it.episodes.firstOrNull { ep -> ep.season == _season.value }
+                    _season.value = titleInitialSeason(source?.season,it.seasons)
+                    _episode.value = titleInitialEpisode(it.episodes,_season.value,preferredEpisode)
                     if(it.item.isSeries && it.seasons.isNotEmpty() && _episode.value==null) selectSeason(_season.value)
                     ratingsJob=viewModelScope.launch {
                         try {
@@ -192,10 +192,10 @@ class TitleViewModel(private val repository: MediaRepository = MediaRepository()
     fun loadSources(type:String,id:String,force:Boolean=false){
         val account=app.stak.nativeapp.data.tracking.torboxScope();val settings=app.stak.nativeapp.data.NativeRuntime.settings;val key=settings.torboxKey.orEmpty()
         val config=app.stak.nativeapp.data.tracking.credentialScope(com.google.gson.Gson().toJson(app.stak.nativeapp.data.net.StreamAddonStore(settings).all())+com.google.gson.Gson().toJson(app.stak.nativeapp.data.net.TorznabStore(settings).all()))
-        val fingerprint="$account:$config:$type:$id:${_season.value}:${_episode.value?.episode}:${_packMode.value}"
-        if(searchFingerprint!=fingerprint&&(_sourceLoading.value||_cacheLoading.value))invalidateSources()
+        val fingerprint=titleSourceFingerprint(account,config,type,id,_season.value,_episode.value?.episode,_packMode.value)
+        if(sourceSearchInterrupted(_sourceLoading.value||_cacheLoading.value,searchFingerprint,fingerprint))invalidateSources()
         if(_sourceLoading.value||_cacheLoading.value)return
-        if(!force&&searchFingerprint==fingerprint&&System.currentTimeMillis()-searchFinishedAt<60_000&&_cacheError.value==null&&_sourceError.value==null)return
+        if(!sourceRefreshDue(searchFingerprint,fingerprint,searchFinishedAt,System.currentTimeMillis(),force,_cacheError.value!=null||_sourceError.value!=null))return
         if(force)cacheMemo.clear()
         searchFingerprint=fingerprint;searchFinishedAt=0L
         if(addedScope!=account){_added.value=emptyMap();addedScope=account}
@@ -207,13 +207,7 @@ class TitleViewModel(private val repository: MediaRepository = MediaRepository()
             _remainingSources.value=0;_foundSources.value=0;_cacheProgress.value=0;packSizes=emptyMap()
             if(key.isBlank()){_sourceError.value="Configure TorBox in Settings to find confirmed cached sources.";_sourceLoading.value=false;_cacheLoading.value=false;return@launch}
             val episode=if(type=="series"&&_packMode.value)_detail.value?.episodes?.firstOrNull{it.season==_season.value}else _episode.value
-            val resolveFilter:(app.stak.nativeapp.data.SourceRelease)->Boolean={ source->
-                when{
-                    type!="series"->true
-                    _packMode.value->app.stak.nativeapp.data.acquisition.seasonPackMatches(source.name,_season.value)
-                    else->{val selected=_episode.value;selected==null||app.stak.nativeapp.data.acquisition.episodeMatches(source.name,selected.season,selected.episode)}
-                }
-            }
+            val resolveFilter=sourceMatchesRequest(type,_packMode.value,_season.value,_episode.value)
             val session=app.stak.nativeapp.data.acquisition.CachedSourceSession(key,::memoCheck,materialLoader,resolveFilter);cacheSession=session
             val batches=kotlinx.coroutines.channels.Channel<app.stak.nativeapp.data.net.AddonSearchResult>(16)
             val metadata=kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
@@ -308,7 +302,7 @@ class TitleViewModel(private val repository: MediaRepository = MediaRepository()
     fun loadAllSeasonsForGrid() {
         val current = _detail.value ?: return
         if (!current.item.isSeries) return
-        val missing = current.seasons.filter { it > 0 && it !in loadedSeasons }
+        val missing = titleMissingSeasons(current.seasons,loadedSeasons)
         if (missing.isEmpty() || _gridLoading.value) return
         val token = detailToken
         gridJob?.cancel()

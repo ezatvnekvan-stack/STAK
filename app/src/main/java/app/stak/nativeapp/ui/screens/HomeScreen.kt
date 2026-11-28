@@ -192,25 +192,25 @@ fun HomeScreen(
             sections.filter { it.enabled }.forEach { section ->
                 when (section.id) {
                     "continue" -> item {
-                        val continueState=when{continueWatching.isNotEmpty()->2;!jellyfinConnected->0;continueLoading||continueError==null->1;else->3}
+                        val continueState=homeContinueState(continueWatching.isNotEmpty(),jellyfinConnected,continueLoading,continueError!=null)
                         androidx.compose.animation.Crossfade(continueState,
                             animationSpec=androidx.compose.animation.core.tween(if(reducedMotion)0 else 240,easing=app.stak.nativeapp.ui.components.StakMotion.Ease),
                             modifier=Modifier.animateContentSize(),
                             label="continue-state"){state->
                             when(state){
-                                0->JellyfinConnectRow(onOpenAccount)
-                                2->Column{
+                                HomeContinueState.Disconnected->JellyfinConnectRow(onOpenAccount)
+                                HomeContinueState.Content->Column{
                                     StakSectionHeader("Up next", actionLabel = "See all", onAction = onOpenLibrary)
                                     Spacer(Modifier.height(12.dp))
                                     ContinueRail(continueWatching) { onOpenTitle(it, "continue-${it.mediaKey}") }
                                 }
-                                1->Column{
+                                HomeContinueState.Placeholder->Column{
                                     StakSectionHeader("Up next")
                                     Spacer(Modifier.height(12.dp))
-                                    Text(if(continueLoading)"Loading from Jellyfin…" else "Nothing to resume in Jellyfin.",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+                                    Text(homeContinueText(continueLoading),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
                                     StakButton("Refresh",onRetryContinue)
                                 }
-                                else->Spacer(Modifier.height(0.dp))
+                                HomeContinueState.Empty->Spacer(Modifier.height(0.dp))
                             }
                         }
                         Spacer(Modifier.height(24.dp))
@@ -237,9 +237,12 @@ fun HomeScreen(
                         HomeShelf("Your watchlist", watchlist, "home-watchlist", onOpenTitle, onOpenWatchlist, sharedScope, animatedScope, showProgress = false, watchIds = watchIds)
                     }
                     else -> data.rows.find { it.id == section.id }?.let { row ->
-                        if(loading && row.items.isEmpty() && row.error==null)item(key=row.id){RowSkeleton(row.title)}
-                        else if ((hasTrakt||row.provider!="Trakt")&&(row.items.isNotEmpty() || row.error != null)) item(key = row.id) {
-                            HomeShelf(row.title, row.items, "home-${row.id}", onOpenTitle, { onBrowseSection(row.id) }, sharedScope, animatedScope, error = row.error, onRetry = { viewModel.refresh() }, watchIds = watchIds, numbered=row.id.startsWith("trending_"))
+                        when(homeShelfSlot(loading, row.items.isNotEmpty(), row.error!=null, row.provider, hasTrakt)) {
+                            HomeShelfSlot.Skeleton -> item(key=row.id){RowSkeleton(row.title)}
+                            HomeShelfSlot.Shelf -> item(key = row.id) {
+                                HomeShelf(row.title, row.items, "home-${row.id}", onOpenTitle, { onBrowseSection(row.id) }, sharedScope, animatedScope, error = row.error, onRetry = { viewModel.refresh() }, watchIds = watchIds, numbered=row.id.startsWith("trending_"))
+                            }
+                            HomeShelfSlot.Hidden -> Unit
                         }
                     }
                 }

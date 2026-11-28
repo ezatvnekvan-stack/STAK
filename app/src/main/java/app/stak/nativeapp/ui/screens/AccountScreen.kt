@@ -641,7 +641,7 @@ fun AccountScreen(viewModel: AccountViewModel, initialSection: String? = null, o
 
 
 
-                    "account" -> card.copy(summary = if (torboxKey.isBlank()) "No key" else "Key saved")
+                    "account" -> card.copy(summary = torboxCardSummary(torboxKey))
 
 
 
@@ -821,11 +821,11 @@ private fun ConnectionsCard(
 
 
 
-            detail = if (torboxKey.isBlank()) "Not verified" else "Key saved",
+            detail = torboxConnectionRow(torboxKey).detail,
 
 
 
-            ok = torboxKey.isNotBlank(),
+            ok = torboxConnectionRow(torboxKey).ok,
 
 
 
@@ -845,11 +845,11 @@ private fun ConnectionsCard(
 
 
 
-            detail = if (jellyfinUrl.isBlank()) "Not configured" else "Configured",
+            detail = jellyfinConnectionRow(jellyfinUrl).detail,
 
 
 
-            ok = jellyfinUrl.isNotBlank(),
+            ok = jellyfinConnectionRow(jellyfinUrl).ok,
 
 
 
@@ -1529,7 +1529,7 @@ private fun SettingsDetail(
 
                         all.forEach { nav ->
 
-                            val label = if (nav == "account") "Settings" else if (nav == "torbox") "TorBox" else nav.replaceFirstChar { it.uppercase() }
+                            val label = accountNavLabel(nav)
 
                             if (nav !in listOf("home", "account")) SettingsToggle(label, "", nav in navigation) { viewModel.setNavigation(nav, it) }
 

@@ -55,12 +55,7 @@ import app.stak.nativeapp.data.library.TorviaLibrary
     // One shared chain: a Find Sources add and the header button both show the same state.
     val librarySync by app.stak.nativeapp.data.library.TorviaLibrary.state.collectAsState()
     val syncRevision by app.stak.nativeapp.data.library.TorviaLibrary.revision.collectAsState()
-    val syncState=when(librarySync){
-        app.stak.nativeapp.data.library.TorviaLibrary.SyncState.Syncing->JellyfinSyncState.Syncing
-        app.stak.nativeapp.data.library.TorviaLibrary.SyncState.Done->JellyfinSyncState.Done
-        app.stak.nativeapp.data.library.TorviaLibrary.SyncState.Failed->JellyfinSyncState.Failed
-        else->JellyfinSyncState.Idle
-    }
+    val syncState=jellyfinSyncState(librarySync)
     LaunchedEffect(filters,parent?.id){grid.scrollToItem(0)}
     val refresh:()->Unit={viewModel.refresh();parent?.let{browser.select(it)}}
     // A finished sync+scan bumps the revision; Jellyfin needs a moment to index the new entry.
@@ -98,7 +93,7 @@ import app.stak.nativeapp.data.library.TorviaLibrary
                     Spacer(Modifier.height(10.dp))
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                         StakCountLine(
-                            if (displayLoading && total != null) "${shown.size} titles · loading" else "${shown.size} titles",
+                            libraryCountLabel(shown.size, displayLoading, total),
                             modifier = Modifier.weight(1f)
                         )
                         StakSortAction(filters.sort,librarySortOptions){viewModel.setFilters(filters.copy(sort=it))}
@@ -115,8 +110,9 @@ import app.stak.nativeapp.data.library.TorviaLibrary
         }
         if(connected&&shown.isEmpty()&&!displayLoading&&displayError==null)item(span={GridItemSpan(maxLineSpan)}) {
             Column {
-                if(raw.isEmpty()) StakState("Nothing here yet","Jellyfin returned an empty library.")
-                else StakState("No matching titles","Try another search or clear the filters.","Clear filters",onAction={viewModel.setFilters(LibraryFilters())})
+                val empty = libraryEmptyState(raw.isEmpty())
+                if (empty.action == null) StakState(empty.title, empty.summary)
+                else StakState(empty.title, empty.summary, empty.action, onAction = { viewModel.setFilters(LibraryFilters()) })
             }
         }
         items(shown,key={it.jellyfinId ?: it.id},contentType={filters.layout}) { item ->
@@ -136,7 +132,7 @@ import app.stak.nativeapp.data.library.TorviaLibrary
                     Modifier.fillMaxWidth().clickable{versions=item}.padding(horizontal=2.dp,vertical=8.dp),
                     verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.End
                 ){
-                    Text("${item.jellyfinVersionIds.orEmpty().size} VERSIONS",fontFamily=SpaceMonoFont,fontSize=9.sp,letterSpacing=.8.sp,color=StakTextMuted)
+                    Text(libraryVersionsLabel(item.jellyfinVersionIds.orEmpty().size),fontFamily=SpaceMonoFont,fontSize=9.sp,letterSpacing=.8.sp,color=StakTextMuted)
                     Spacer(Modifier.width(4.dp))
                     Icon(Lucide.ChevronRight,null,tint=StakTextMuted,modifier=Modifier.size(12.dp))
                 }
@@ -155,19 +151,12 @@ import app.stak.nativeapp.data.library.TorviaLibrary
         StakRow(
             poster=item.poster,
             title=item.name,
-            meta=listOfNotNull(
-                listOfNotNull(item.year,if(item.isSeries)"Series" else "Movie").joinToString(" · "),
-                when {
-                    item.watched -> "Watched"
-                    item.progress > 0f -> "${(item.progress*100).toInt()}% watched"
-                    else -> null
-                }
-            ),
+            meta=libraryRowMeta(item),
             onClick=onClick,
             onLongClick={menu=true}
         ){
             if(item.watched)Icon(Lucide.Check,"Watched",tint=StakAccentInk,modifier=Modifier.size(15.dp))
-            else if(item.progress>0)Text("${(item.progress*100).toInt()}%",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)
+            else if(item.progress>0)Text("${watchedPercent(item.progress)}%",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)
         }
         PosterContextMenu(item,menu,{menu=false},onClick)
     }
