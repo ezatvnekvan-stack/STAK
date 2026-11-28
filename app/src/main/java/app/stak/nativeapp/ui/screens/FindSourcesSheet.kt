@@ -130,22 +130,22 @@ import kotlinx.coroutines.launch
                 Row(Modifier.fillMaxWidth().padding(top=2.dp),verticalAlignment=Alignment.Bottom){
                     Text("RELEASES",fontFamily=DotoFont,fontWeight=FontWeight.Bold,fontSize=15.sp,color=StakText)
                     Spacer(Modifier.weight(1f))
-                    Text(listOfNotNull("${shown.size} cached",if(found>shown.size)"$found found"else null).joinToString(" · "),fontFamily=SpaceMonoFont,fontSize=9.5.sp,color=StakTextMuted)
+                    Text(sourcesCountLabel(shown.size,found),fontFamily=SpaceMonoFont,fontSize=9.5.sp,color=StakTextMuted)
                 }
             }
             if(key.isBlank())item(key="nokey") {Text("Set your TorBox API key in Settings to check cache and add torrents.",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted);StakButton("Configure TorBox",{onDismiss();onOpenSettings()})}
             if(loading||checking)item(key="busy") {Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){StakLottie(StakAnimation.Search,Modifier.size(30.dp),loop=true);Text(if(loading)"Searching torrent sources…" else "Checking TorBox cache…",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=16.sp,color=StakTextMuted)}}
             if(loading||checking)item(key="provider-progress"){
-                val progress=all.groupBy{it.addonName ?: it.indexer ?: "Sources"}.map{(name,rows)->"$name ${rows.size}"}.take(6)
-                if(progress.isNotEmpty())Text(progress.joinToString(" · "),fontFamily=SpaceMonoFont,fontSize=9.5.sp,lineHeight=14.sp,color=StakTextMuted)
+                val progress=sourcesProviderProgress(all)
+                if(progress!=null)Text(progress,fontFamily=SpaceMonoFont,fontSize=9.5.sp,lineHeight=14.sp,color=StakTextMuted)
             }
             (error ?: cacheError)?.let{message->item(key="error") {Text(message,fontFamily=SpaceMonoFont,fontSize=11.sp,color=Color(0xFFFFB86B));StakButton("Retry search",::refresh,enabled=!loading&&!checking)}}
-            if(remaining>0&&!loading)item(key="more-checks"){StakButton("Check remaining $remaining ${if(remaining==1)"release"else "releases"}",{viewModel.checkMoreSources()},enabled=!checking,compact=true);Text("$remaining ${if(remaining==1)"release still needs"else "releases still need"} metadata checks",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)}
+            if(remaining>0&&!loading)item(key="more-checks"){StakButton(sourcesRemainingLabel(remaining),{viewModel.checkMoreSources()},enabled=!checking,compact=true);Text(sourcesRemainingNote(remaining),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)}
             sourceWarnings.forEach{warning->item(key="warn:$warning"){Text(warning,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=Color(0xFFFFB86B))}}
             addError?.let{message->item(key="add-error"){Text(message,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakAccentInk)}}
             if(!loading&&!checking&&shown.isEmpty())item(key="empty") {
-                Text(if(packs&&media.isSeries&&!showAll)"No matching season pack" else if(remaining>0)"No cached matches yet" else if(filters.cachedOnly)"No cached releases" else "No releases match your filters",fontFamily=DotoFont,fontWeight=FontWeight.Bold,fontSize=21.sp,color=StakText)
-                Text(if(found>0)"$found releases were found, but none are confirmed in the TorBox cache. Check the tracker's own site, or try a more popular release." else "Refresh cache checks, search individual episodes, or adjust the source filters.",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
+                Text(sourcesEmptyTitle(filters,packs,media.isSeries,showAll,remaining),fontFamily=DotoFont,fontWeight=FontWeight.Bold,fontSize=21.sp,color=StakText)
+                Text(sourcesEmptyBody(found),fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
                 StakButton("Clear source filters",{filters=SourceFilters(cachedOnly=filters.cachedOnly);showAll=true})
             }
             itemsIndexed(shown,key={_,source->source.sourceIdentity}){_,source->
@@ -156,7 +156,7 @@ import kotlinx.coroutines.launch
                 },canAdd=key.isNotBlank()&&source.canImport&&source.infoHash in cached,suggested=false,season=if(media.isSeries)season else null,episodeCount=episodes.count{it.season==season},onInspect={qualityReport=sourceQualityReport(source.copy(cached=source.infoHash in cached))})
             }
             if(media.isSeries&&packs)item(key="showall") {
-                val hidden=filteredSources(all,cached,filters,season,false,true).count{!seasonPackMatches(it.name,season)}
+                val hidden=sourcesHiddenEpisodes(all,cached,filters,season)
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Text(if(showAll)"All matching releases" else "Show individual episodes ($hidden)",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=16.sp,color=StakTextMuted,modifier=Modifier.weight(1f))
                     Text(if(showAll)"Packs only" else "Show all",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakText,modifier=Modifier.clickable{showAll=!showAll}.padding(vertical=10.dp))
@@ -206,7 +206,7 @@ private enum class MarkKind { Quality, Dolby, Trait, Source }
     all:List<SourceRelease>,cached:Set<String>,filters:SourceFilters,
     onChange:(SourceFilters)->Unit,onManage:()->Unit,onAdvanced:()->Unit
 ){
-    fun count(value:String)=all.count{it.resolution==value&&(!filters.cachedOnly||it.infoHash in cached)}
+    fun count(value:String)=sourcesFilterCount(all,cached,filters.cachedOnly,value)
     Column(Modifier.fillMaxWidth().nothingReveal("find-filters",2),verticalArrangement=Arrangement.spacedBy(8.dp)){
         // One glass surface per row, like the Details action and season bars.
         GlassBarSurface(Modifier.fillMaxWidth()){
