@@ -79,7 +79,7 @@ import app.stak.nativeapp.data.acquisition.sourceSpecs
     var filters by remember(media.mediaKey){mutableStateOf(SourceFilters())};var advanced by remember{mutableStateOf(false)};var showAll by remember(season){mutableStateOf(false)}
     var fileId by remember{mutableStateOf<String?>(null)};var files by remember{mutableStateOf<List<TorBoxFile>>(emptyList())};var fileBusy by remember{mutableStateOf(false)};var fileError by remember{mutableStateOf<String?>(null)}
     val scope=rememberCoroutineScope();val context=LocalContext.current
-    val key=NativeRuntime.settings.torboxKey.orEmpty()
+    val key=remember{app.stak.nativeapp.data.acquisition.StoredAcquisitionSettings().torboxKey()}
     val shown=remember(all,cached,filters,season,packs,showAll,media.isSeries){filteredSources(all,cached,filters,season,packs&&media.isSeries,showAll)}
     LaunchedEffect(media.mediaKey,season,episode?.episode,packs){viewModel.loadSources(media.type,media.mediaKey)}
     fun refresh(){viewModel.loadSources(media.type,media.mediaKey,force=true)}

@@ -47,7 +47,7 @@ Reduced motion follows the live Android animator setting as well as the in-app s
 
 ## Verification
 
-Use JVM tests for protocol, parsing, migrations and account/isolation rules. Use focused Android tests for navigation, read-only tracking, cache gating, confirmations, real scan-state reducers and layout geometry. Several older instrumentation tests are explicitly ignored because their manual watched controls were retired; do not restore those controls to satisfy obsolete tests.
+Use JVM tests for protocol, parsing, migrations and account/isolation rules. Use focused Android tests for navigation, read-only tracking, cache gating, confirmations, real scan-state reducers and layout geometry. The legacy instrumentation sources are archived in `tools/androidTest-archive/` because they no longer compile against the current screens; they are not part of any build. Do not restore the retired manual watched controls to satisfy an old test - update the test instead.
 
 Tests use synthetic credentials and controlled fixtures. Never run acquisition/deletion against a user's live account as an automated smoke test. Inspect rendered UI, test the optimized APK and verify encrypted-data preservation on in-place updates. Version names may restart at 1.0.0; Android version codes must continue increasing.
 

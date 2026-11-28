@@ -1,3 +1,13 @@
+# 1.19.9 (code130) - structural refactor, no visual change
+
+App only. 716 unit tests green (42 files touched, +74 tests since 1.19.8).
+
+- **`data/` is grouped by responsibility.** 103 flat files became `net`, `settings`, `cloud`, `catalog`, `library`, `acquisition`, `tracking`, `rules` and `db`; the root keeps only shared models, `AppServices`, `StakLog`, `DatabaseProvider` and `SampleData`. Behaviour is unchanged.
+- **Screen decisions moved out of composables.** Sources, Find Sources, Auto-add, Title, Settings, Library and Home keep only layout plus the coroutine that runs a blocking write; their copy and state rules live in `*State.kt` files with plain JVM tests (season/episode defaults, source fingerprint and refresh window, request filtering, shelf and continuous-rail states, watched percent, connection row copy, sync state).
+- **Two seams in front of `SettingsStore`**: `AcquisitionSettings` (TorBox key + the single add gate `canAddSource`) and `LibrarySettings` (Jellyfin connection). Feature rules are now testable with a fake.
+- **Housekeeping.** `AGENTS.md` was split: the superseded 1.5.0 - 1.7.0 notes moved to `docs/HISTORY.md`, and the version now comes only from `app/build.gradle.kts` (`verify.ps1` warns on drift). The 79 non-compiling instrumentation sources moved to `tools/androidTest-archive/` with a README; nothing builds them, but they no longer flood the IDE with errors. Palette tokens replace raw colours where the values matched exactly, and `PaletteBudgetTest` ratchets the remaining 118.
+- **No behaviour, copy or layout change intended.** 716 tests green, APK **3.73 MB**.
+
 # 1.19.8 (code129) - Torrentio switch, Comet (DMM) indexer
 
 App only. 642 unit tests green. Supersedes the carousel 1.19.6/1.19.7 previews; the hero is the restored full-bleed version.

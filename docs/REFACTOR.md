@@ -97,3 +97,16 @@ and a UI package gets a distinct name instead of a second overload set.
 
 Compose navigation rewrite, Hilt or another DI framework, a Gradle module explosion, and any change
 that cannot be installed on the phone at the end of the session.
+
+## Housekeeping (1.19.9)
+
+- The superseded 1.5.0 - 1.7.0 notes moved from `AGENTS.md` to `docs/HISTORY.md`; `AGENTS.md` is now
+  215 lines of binding rules instead of a mixed 285-line changelog.
+- The 79 instrumentation sources that no longer compile moved to `tools/androidTest-archive/` with a
+  README explaining how to revive one. Nothing built them before either, but they flooded the IDE.
+- Version is 1.19.9 (code130); `verify.ps1` warns when the top `CHANGELOG.md` entry drifts from it.
+- The baseline profile has **not** been regenerated after the Compose work of 1.19.x. It needs an
+  idle phone for a few minutes (`:app:generateReleaseBaselineProfile`). Until then, the frame numbers
+  in `AGENTS.md` describe the older profile.
+- The Comet Torznab patch (respecting `limit`/`offset`, season scope) was dropped by the owner; the
+  server keeps the stock endpoint.
