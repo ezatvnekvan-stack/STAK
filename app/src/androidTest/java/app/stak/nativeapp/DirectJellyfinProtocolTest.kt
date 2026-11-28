@@ -9,6 +9,9 @@ import org.junit.*
 import java.net.ServerSocket
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.DirectJellyfin
+import app.stak.nativeapp.data.settings.SettingsStore
 
 /** Local HTTP server verifies the actual transport with synthetic credentials. */
 class DirectJellyfinProtocolTest {

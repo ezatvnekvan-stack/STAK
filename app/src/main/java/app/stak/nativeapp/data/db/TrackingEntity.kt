@@ -2,6 +2,7 @@ package app.stak.nativeapp.data.db
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import app.stak.nativeapp.data.tracking.trackingEntity
 
 @Entity(tableName = "tracking",primaryKeys=["id","scope"])
 data class TrackingEntity(

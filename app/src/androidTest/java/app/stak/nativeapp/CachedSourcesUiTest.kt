@@ -12,6 +12,16 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import org.junit.*
 import java.io.File
+import app.stak.nativeapp.data.acquisition.parseMagnetInput
+import app.stak.nativeapp.data.acquisition.PreparedSource
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.NabMaterial
+import app.stak.nativeapp.data.net.StreamAddonStore
+import app.stak.nativeapp.data.net.TorznabIndexer
+import app.stak.nativeapp.data.net.TorznabStore
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.SourceRelease
 
 class CachedSourcesUiTest {
  @get:Rule val compose=createComposeRule();private var previous:SettingsStore?=null;private lateinit var prefix:String

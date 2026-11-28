@@ -4,6 +4,16 @@ import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test
 import java.security.MessageDigest
+import app.stak.nativeapp.data.acquisition.addCachedSource
+import app.stak.nativeapp.data.acquisition.CachedSourceSession
+import app.stak.nativeapp.data.acquisition.MAX_TORRENT_BYTES
+import app.stak.nativeapp.data.acquisition.parseMagnetInput
+import app.stak.nativeapp.data.acquisition.PreparedSource
+import app.stak.nativeapp.data.acquisition.torrentInfoHash
+import app.stak.nativeapp.data.acquisition.TorrentUpload
+import app.stak.nativeapp.data.net.NabFailure
+import app.stak.nativeapp.data.net.NabMaterial
+import app.stak.nativeapp.data.net.text
 
 class CachedSourcesTest {
     private fun str(text:String)=text.toByteArray().let{it.size.toString().toByteArray()+byteArrayOf(58)+it}

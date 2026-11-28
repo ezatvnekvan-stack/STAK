@@ -40,6 +40,12 @@ import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import app.stak.nativeapp.data.catalog.CinematicArtwork
+import app.stak.nativeapp.data.catalog.HomeSection
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.catalog.cinematicImage
+import app.stak.nativeapp.data.catalog.cinematicImageFallback
 
 /** Duplicate end pages make last → first identical to every adjacent dissolve. */
 @Composable internal fun HeroCarousel(

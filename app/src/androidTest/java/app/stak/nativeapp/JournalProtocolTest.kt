@@ -9,6 +9,13 @@ import java.net.URLDecoder
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.time.Instant
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.library.JellyfinJournal
+import app.stak.nativeapp.data.library.JellyfinPlayback
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.PlaybackStore
 
 class JournalProtocolTest {
     private var previous:SettingsStore?=null;private lateinit var prefix:String;private lateinit var server:ServerSocket

@@ -12,6 +12,11 @@ import app.stak.nativeapp.ui.screens.*
 import kotlinx.coroutines.*
 import org.junit.*
 import java.io.IOException
+import app.stak.nativeapp.data.net.ConnectionGateway
+import app.stak.nativeapp.data.net.JellyfinProbe
+import app.stak.nativeapp.data.net.JellyfinUser
+import app.stak.nativeapp.data.net.TorboxAccount
+import app.stak.nativeapp.data.settings.SettingsStore
 
 class ProviderSettingsTest {
     @get:Rule val compose = createComposeRule()

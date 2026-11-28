@@ -13,6 +13,19 @@ import app.stak.nativeapp.ui.screens.*
 import app.stak.nativeapp.ui.theme.*
 import org.junit.*
 import java.io.File
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.rules.WatchEpisode
+import app.stak.nativeapp.data.rules.WatcherConnection
+import app.stak.nativeapp.data.rules.WatcherDocument
+import app.stak.nativeapp.data.rules.WatchModes
+import app.stak.nativeapp.data.rules.watchRuleIdFor
+import app.stak.nativeapp.data.rules.WatchRuleModel
+import app.stak.nativeapp.data.rules.WatchRules
+import app.stak.nativeapp.data.rules.WatchRuleStatus
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.TitleDetails
 
 /** Isolated device fixtures: no live watcher, TorBox, Jellyfin or owner data. */
 class AutoAddOverviewUiTest {

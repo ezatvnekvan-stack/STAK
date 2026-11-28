@@ -2,6 +2,10 @@ package app.stak.nativeapp.data
 
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.catalog.EpisodeGrid
+import app.stak.nativeapp.data.catalog.EpisodeRatingBands
+import app.stak.nativeapp.data.catalog.ImdbRatingsSnapshot
+import app.stak.nativeapp.data.net.number
 
 class EpisodeRatingGridTest {
 

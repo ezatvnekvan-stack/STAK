@@ -4,6 +4,23 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.time.*
 import java.net.SocketTimeoutException
+import app.stak.nativeapp.data.library.jellyfinFailureMessage
+import app.stak.nativeapp.data.library.jellyfinQuery
+import app.stak.nativeapp.data.net.JellyfinHttpFailure
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.SeriesPlan
+import app.stak.nativeapp.data.tracking.SeriesProgress
+import app.stak.nativeapp.data.tracking.TrackerState
+import app.stak.nativeapp.data.tracking.ViewingInsights
+import app.stak.nativeapp.data.tracking.WatchEvent
+import app.stak.nativeapp.data.db.TrackingEntity
+import app.stak.nativeapp.data.tracking.trackingEntity
+import app.stak.nativeapp.data.tracking.addManual
+import app.stak.nativeapp.data.tracking.importRows
+import app.stak.nativeapp.data.tracking.observeRemote
+import app.stak.nativeapp.data.tracking.seriesProgress
+import app.stak.nativeapp.data.tracking.viewingInsights
 
 class PersonalTrackingTest {
     private val day=LocalDate.of(2026,10,29)

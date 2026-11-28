@@ -20,6 +20,11 @@ import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.settings.QualityChoice
+import app.stak.nativeapp.data.settings.QualityProfileDocument
+import app.stak.nativeapp.data.settings.QualityProfiles
+import app.stak.nativeapp.data.settings.summary
 
 /**
  * Settings → Quality profiles. The profiles own the Auto-add quality contract;

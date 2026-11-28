@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.*
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.ui.theme.*
 import coil.compose.AsyncImage
+import app.stak.nativeapp.data.net.text
 
 @Composable fun TitleBrand(item:MediaItem,modifier:Modifier=Modifier,height:Dp=56.dp){
     var failed by remember(item.logo){mutableStateOf(false)}

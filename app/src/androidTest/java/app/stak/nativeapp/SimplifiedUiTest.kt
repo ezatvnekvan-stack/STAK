@@ -16,6 +16,15 @@ import app.stak.nativeapp.ui.theme.*
 import com.google.gson.Gson
 import org.junit.*
 import java.io.File
+import app.stak.nativeapp.data.acquisition.StoredSourceSettings
+import app.stak.nativeapp.data.library.LibraryScanGateway
+import app.stak.nativeapp.data.library.LibraryScanSnapshot
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.TorznabIndexer
+import app.stak.nativeapp.data.net.TorznabStore
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.SourceRelease
 
 class SimplifiedUiTest {
     @get:Rule val compose=createComposeRule()

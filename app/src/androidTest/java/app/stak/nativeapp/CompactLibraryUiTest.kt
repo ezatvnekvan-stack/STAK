@@ -18,6 +18,15 @@ import app.stak.nativeapp.ui.screens.*
 import app.stak.nativeapp.ui.theme.StakTheme
 import org.junit.*
 import java.io.File
+import app.stak.nativeapp.data.library.JellyfinCatalog
+import app.stak.nativeapp.data.library.JellyfinCollection
+import app.stak.nativeapp.data.library.LibraryScanGateway
+import app.stak.nativeapp.data.library.LibraryScanSnapshot
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.net.TorBoxTorrent
+import app.stak.nativeapp.data.settings.SettingsStore
 
 class CompactLibraryUiTest {
     @get:Rule val compose=createComposeRule()

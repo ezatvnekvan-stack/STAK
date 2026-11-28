@@ -5,6 +5,13 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.library.unifiedServer
+import app.stak.nativeapp.data.rules.serverEndpointInput
+import app.stak.nativeapp.data.rules.watchEndpoint
+import app.stak.nativeapp.data.rules.watchEventLabel
+import app.stak.nativeapp.data.rules.WatchRuleModel
+import app.stak.nativeapp.data.rules.watchStatusFromOverview
+import app.stak.nativeapp.data.rules.watchToken
 
 class ServerPairingTest {
     @Test fun bareHostsResolveToTheServerDefaultPort(){

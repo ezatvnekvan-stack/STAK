@@ -4,6 +4,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
+import app.stak.nativeapp.data.net.number
 
 /**
  * Keeps the Nothing palette in charge of the UI.

@@ -85,6 +85,7 @@ import app.stak.nativeapp.ui.theme.StakText
 import app.stak.nativeapp.ui.theme.StakTextFaint
 import app.stak.nativeapp.ui.theme.StakTextMuted
 import app.stak.nativeapp.ui.theme.StakTextSoft
+import app.stak.nativeapp.data.net.text
 
 enum class StakButtonVariant { Primary, Outlined, Ghost, Destructive }
 

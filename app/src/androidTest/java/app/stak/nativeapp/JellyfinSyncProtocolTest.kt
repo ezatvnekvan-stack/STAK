@@ -8,6 +8,14 @@ import org.junit.*
 import java.net.ServerSocket
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.library.JellyfinPlayback
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.jellyfinScope
+import app.stak.nativeapp.data.tracking.PlaybackRecord
+import app.stak.nativeapp.data.tracking.PlaybackStore
 
 class JellyfinSyncProtocolTest {
     private lateinit var server:ServerSocket

@@ -22,6 +22,14 @@ import org.junit.*
 import org.junit.Assert.*
 import java.io.File
 import java.util.UUID
+import app.stak.nativeapp.data.catalog.ImdbRating
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.HomeFeed
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.TitleDetails
 
 class Cinematic154UiTest {
     @get:Rule val compose = createComposeRule()

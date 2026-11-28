@@ -9,6 +9,21 @@ import kotlinx.coroutines.*
 import org.junit.*
 import java.net.*
 import java.util.concurrent.*
+import app.stak.nativeapp.data.library.IntelligenceStore
+import app.stak.nativeapp.data.library.JellyfinIntelligence
+import app.stak.nativeapp.data.library.MediaLiveSync
+import app.stak.nativeapp.data.library.readZurg
+import app.stak.nativeapp.data.library.ServerSession
+import app.stak.nativeapp.data.library.ZurgConnection
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.JellyfinHttpFailure
+import app.stak.nativeapp.data.net.WebDavClient
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.db.PreferenceDao
+import app.stak.nativeapp.data.db.PreferenceEntity
+import app.stak.nativeapp.data.net.objectOrNull
+import app.stak.nativeapp.data.net.text
 
 class MediaIntelligenceProtocolTest {
     private var saved:SettingsStore?=null

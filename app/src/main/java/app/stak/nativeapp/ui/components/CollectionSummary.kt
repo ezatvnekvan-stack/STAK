@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.net.text
 
 @Composable fun CollectionSummary(values:List<Pair<String,String>>,modifier:Modifier=Modifier){
     Row(modifier.fillMaxWidth().padding(vertical=6.dp),horizontalArrangement=Arrangement.spacedBy(28.dp)){

@@ -1,4 +1,9 @@
 package app.stak.nativeapp.data
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.journalSeriesIdentity
+import app.stak.nativeapp.data.tracking.matchingWatch
+import app.stak.nativeapp.data.tracking.sameSeries
+import app.stak.nativeapp.data.tracking.SeriesProgress
 
 data class WatchingPin(val media:MediaItem,val active:Boolean=true,val updatedAt:Long=System.currentTimeMillis())
 data class WatchingRow(val media:MediaItem,val series:SeriesProgress?=null,val resume:MediaItem?=null,val pin:WatchingPin?=null,val episode:Episode?=null,val lastActivity:Long=0) {

@@ -6,6 +6,19 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.Assert.*
 import java.time.LocalDate
+import app.stak.nativeapp.data.DatabaseProvider
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SecureStorage
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.credentialScope
+import app.stak.nativeapp.data.tracking.jellyfinScope
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.JournalPreferences
+import app.stak.nativeapp.data.tracking.PlaybackRecord
+import app.stak.nativeapp.data.tracking.PlaybackStore
+import app.stak.nativeapp.data.tracking.TrackerStore
+import app.stak.nativeapp.data.tracking.watchedOn
 
 /** Disposable emulator upgrade evidence only; never included as production media. */
 class PassiveUpgradeFixtureTest {

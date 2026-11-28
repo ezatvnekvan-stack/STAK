@@ -7,6 +7,15 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import app.stak.nativeapp.data.catalog.decodeSavedLists
+import app.stak.nativeapp.data.catalog.encodeSavedLists
+import app.stak.nativeapp.data.catalog.PublicListPage
+import app.stak.nativeapp.data.catalog.PublicListTitles
+import app.stak.nativeapp.data.catalog.PublicTraktList
+import app.stak.nativeapp.data.catalog.TraktLists
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.text
 
 data class ListsState(
     val category:String="popular",val query:String="",val lists:List<PublicTraktList> = emptyList(),

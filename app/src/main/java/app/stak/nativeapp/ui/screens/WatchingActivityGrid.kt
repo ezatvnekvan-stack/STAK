@@ -21,6 +21,13 @@ import app.stak.nativeapp.ui.theme.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.settings.summary
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.ViewingInsights
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.tracking.viewingInsights
 
 @Composable internal fun WatchingActivityGrid(entries:List<JournalEntry>,today:LocalDate,onOpen:(MediaItem)->Unit,onDetails:()->Unit,modifier:Modifier=Modifier){
     var offset by rememberSaveable{mutableIntStateOf(0)}

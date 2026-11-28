@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.*
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.net.text
 
 @Composable fun TitleManagementPanel(media:MediaItem,inLibrary:Boolean,connected:Boolean,saved:Boolean,watchlistBusy:Boolean,trailer:Boolean,watched:Boolean,episodeLabel:String?,season:Int,seasonWatched:Boolean,watchedCount:Int,totalCount:Int,canMark:Boolean,syncNotice:String?,onTrailer:()->Unit,onWatchlist:()->Unit,onWatched:()->Unit,onSeason:()->Unit,showSeasonProgress:Boolean=true){
     Column(verticalArrangement=Arrangement.spacedBy(10.dp)){

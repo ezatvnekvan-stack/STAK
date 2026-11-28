@@ -3,6 +3,18 @@ import app.stak.nativeapp.data.*
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.LocalDate
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.journalSeriesTitle
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.tracking.automaticWatchingRows
+import app.stak.nativeapp.data.tracking.jellyfinTrackingMutationAllowed
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.SeriesPlan
+import app.stak.nativeapp.data.tracking.SeriesProgress
+import app.stak.nativeapp.data.tracking.serverTrackingStates
+import app.stak.nativeapp.data.tracking.serverViewingHistory
+import app.stak.nativeapp.data.tracking.trackingTimeline
+import app.stak.nativeapp.data.tracking.WatchEvent
 
 class AutomaticTrackingTest {
     private val movie=MediaItem("m",name="Movie",jellyfinId="jf",jellyfinUserDataKnown=true)

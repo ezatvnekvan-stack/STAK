@@ -3,7 +3,7 @@ package app.stak.nativeapp
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import app.stak.nativeapp.data.SettingsStore
+import app.stak.nativeapp.data.settings.SettingsStore
 import org.junit.*
 import org.junit.runner.RunWith
 

@@ -5,6 +5,16 @@ import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.IOException
+import app.stak.nativeapp.data.library.filterJellyfinLibrary
+import app.stak.nativeapp.data.library.filterTorBoxLibrary
+import app.stak.nativeapp.data.library.LibraryFilters
+import app.stak.nativeapp.data.library.LibraryPage
+import app.stak.nativeapp.data.library.loadLibraryPages
+import app.stak.nativeapp.data.library.TorBoxLibraryEntry
+import app.stak.nativeapp.data.library.torBoxStatus
+import app.stak.nativeapp.data.net.parseTorBoxTorrent
+import app.stak.nativeapp.data.net.TorBoxFile
+import app.stak.nativeapp.data.net.TorBoxTorrent
 
 class LibraryCollectionsTest {
     @Test fun loadsPastTheOldFiveHundredLimitAndReportsIncrementalProgress()=runBlocking {

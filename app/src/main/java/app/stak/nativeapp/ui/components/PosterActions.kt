@@ -20,6 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.MediaItem
 
 private val JellyfinMark=ImageVector.Builder("Jellyfin",24.dp,24.dp,64f,64f).apply {
     listOf("M28 8Q32 2 36 8L60 50Q64 58 55 58H9Q0 58 4 50Z","M30 25Q32 21 34 25L47 47H17Z","M32 34L38 44H26Z").forEach{path->addPath(PathParser().parsePathString(path).toNodes(),fill=null,stroke=SolidColor(Color.White),strokeLineWidth=3f,strokeLineJoin=StrokeJoin.Round,strokeLineCap=StrokeCap.Round)}

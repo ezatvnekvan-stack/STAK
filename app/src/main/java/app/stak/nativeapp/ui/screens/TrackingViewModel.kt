@@ -9,6 +9,27 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import app.stak.nativeapp.data.journalSeriesTitle
+import app.stak.nativeapp.data.library.jellyfinFailureMessage
+import app.stak.nativeapp.data.library.JellyfinJournal
+import app.stak.nativeapp.data.library.jellyfinMediaItem
+import app.stak.nativeapp.data.library.observeJellyfin
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.DirectJellyfin
+import app.stak.nativeapp.data.tracking.jellyfinScope
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.JournalPreferences
+import app.stak.nativeapp.data.tracking.journalSeriesIdentity
+import app.stak.nativeapp.data.tracking.loadTrackingSeries
+import app.stak.nativeapp.data.tracking.matchingWatch
+import app.stak.nativeapp.data.tracking.PlaybackRecord
+import app.stak.nativeapp.data.tracking.sameSeries
+import app.stak.nativeapp.data.tracking.SeriesPlan
+import app.stak.nativeapp.data.tracking.TrackerState
+import app.stak.nativeapp.data.tracking.TrackerStore
+import app.stak.nativeapp.data.WatchingRow
+import app.stak.nativeapp.data.tracking.trackingEntity
 
 class TrackingViewModel(private val historyLoader:suspend()->List<JournalEntry> = {JellyfinJournal.load()},private val episodeLoader:suspend(MediaItem)->SeriesPlan = ::loadTrackingSeries):ViewModel() {
     private val _remote=MutableStateFlow<List<JournalEntry>>(emptyList());val remote:StateFlow<List<JournalEntry>> = _remote

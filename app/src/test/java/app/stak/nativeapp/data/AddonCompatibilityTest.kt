@@ -3,6 +3,7 @@ package app.stak.nativeapp.data
 import com.google.gson.JsonParser
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.acquisition.parseSourceRelease
 
 class AddonCompatibilityTest{
     @Test fun aggregatorFilenameProvidesQualityWhenDescriptionIsJustHumanReadable(){

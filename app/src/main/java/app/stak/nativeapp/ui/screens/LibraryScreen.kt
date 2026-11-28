@@ -26,6 +26,14 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
+import app.stak.nativeapp.data.catalog.SearchIndex
+import app.stak.nativeapp.data.library.filterJellyfinLibrary
+import app.stak.nativeapp.data.library.groupJellyfinVersions
+import app.stak.nativeapp.data.library.LibraryFilters
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.tracking.jellyfinScope
+import app.stak.nativeapp.data.library.TorviaLibrary
 
 @Composable fun LibraryScreen(
     onOpenTitle:(MediaItem,String)->Unit,onOpenTorBox:()->Unit,connected:Boolean,onOpenAccount:()->Unit,
@@ -45,12 +53,12 @@ import kotlinx.coroutines.launch
     val displayLoading=if(parent==null)loading else parentBusy;val displayError=if(parent==null)error else parentError
     val grid=rememberLazyGridState()
     // One shared chain: a Find Sources add and the header button both show the same state.
-    val librarySync by app.stak.nativeapp.data.TorviaLibrary.state.collectAsState()
-    val syncRevision by app.stak.nativeapp.data.TorviaLibrary.revision.collectAsState()
+    val librarySync by app.stak.nativeapp.data.library.TorviaLibrary.state.collectAsState()
+    val syncRevision by app.stak.nativeapp.data.library.TorviaLibrary.revision.collectAsState()
     val syncState=when(librarySync){
-        app.stak.nativeapp.data.TorviaLibrary.SyncState.Syncing->JellyfinSyncState.Syncing
-        app.stak.nativeapp.data.TorviaLibrary.SyncState.Done->JellyfinSyncState.Done
-        app.stak.nativeapp.data.TorviaLibrary.SyncState.Failed->JellyfinSyncState.Failed
+        app.stak.nativeapp.data.library.TorviaLibrary.SyncState.Syncing->JellyfinSyncState.Syncing
+        app.stak.nativeapp.data.library.TorviaLibrary.SyncState.Done->JellyfinSyncState.Done
+        app.stak.nativeapp.data.library.TorviaLibrary.SyncState.Failed->JellyfinSyncState.Failed
         else->JellyfinSyncState.Idle
     }
     LaunchedEffect(filters,parent?.id){grid.scrollToItem(0)}
@@ -65,7 +73,7 @@ import kotlinx.coroutines.launch
                     "jellyfin",
                     { if (it == "torbox") onOpenTorBox() else if (it == "autoadd") onOpenAutoAdd() },
                     syncState = syncState,
-                    onSync = { app.stak.nativeapp.data.TorviaLibrary.startSync() }
+                    onSync = { app.stak.nativeapp.data.library.TorviaLibrary.startSync() }
                 ) { close ->
                     DropdownMenuItem(text={Text("Refresh library")},onClick={close();refresh()})
                     DropdownMenuItem(text={Text("Scan library")},onClick={close();scanModel.scan()})

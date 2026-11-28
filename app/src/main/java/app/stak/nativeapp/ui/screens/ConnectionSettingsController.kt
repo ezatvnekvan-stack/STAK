@@ -6,6 +6,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import app.stak.nativeapp.data.library.JellyfinPlayback
+import app.stak.nativeapp.data.net.ConnectionGateway
+import app.stak.nativeapp.data.net.DirectConnectionGateway
+import app.stak.nativeapp.data.net.DirectJellyfin
+import app.stak.nativeapp.data.net.JellyfinProbe
+import app.stak.nativeapp.data.net.JellyfinUser
+import app.stak.nativeapp.data.net.normalizedCredential
+import app.stak.nativeapp.data.net.ProviderFailure
+import app.stak.nativeapp.data.net.TorboxAccount
+import app.stak.nativeapp.data.settings.SettingsStore
 
 data class ConnectionFormState(
     val tmdbDraft: String = "", val mdblistDraft: String = "", val torboxDraft: String = "",

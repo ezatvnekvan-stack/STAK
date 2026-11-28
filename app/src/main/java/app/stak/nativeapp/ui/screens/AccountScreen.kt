@@ -245,6 +245,16 @@ import app.stak.nativeapp.ui.theme.StakText
 
 
 import app.stak.nativeapp.ui.theme.StakTextMuted
+import app.stak.nativeapp.data.catalog.Appearance
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.settings.summary
+import app.stak.nativeapp.data.tracking.Reminder
+import app.stak.nativeapp.data.acquisition.sourcesReady
+import app.stak.nativeapp.data.acquisition.sourcesSummary
+import app.stak.nativeapp.data.acquisition.StoredSourceSettings
+import app.stak.nativeapp.data.catalog.HomeSections
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.NavigationPreferences
 
 
 
@@ -859,11 +869,11 @@ private fun ConnectionsCard(
 
 
 
-            detail = runCatching{val sources=app.stak.nativeapp.data.StoredSourceSettings(app.stak.nativeapp.data.NativeRuntime.settings);app.stak.nativeapp.data.sourcesSummary(sources.torrentio(),sources.indexers())}.getOrDefault("Sources unavailable"),
+            detail = runCatching{val sources=app.stak.nativeapp.data.acquisition.StoredSourceSettings(app.stak.nativeapp.data.NativeRuntime.settings);app.stak.nativeapp.data.acquisition.sourcesSummary(sources.torrentio(),sources.indexers())}.getOrDefault("Sources unavailable"),
 
 
 
-            ok = runCatching{val sources=app.stak.nativeapp.data.StoredSourceSettings(app.stak.nativeapp.data.NativeRuntime.settings);app.stak.nativeapp.data.sourcesReady(sources.torrentio(),sources.indexers())}.getOrDefault(false),
+            ok = runCatching{val sources=app.stak.nativeapp.data.acquisition.StoredSourceSettings(app.stak.nativeapp.data.NativeRuntime.settings);app.stak.nativeapp.data.acquisition.sourcesReady(sources.torrentio(),sources.indexers())}.getOrDefault(false),
 
 
 
@@ -1515,7 +1525,7 @@ private fun SettingsDetail(
 
                         val navigation by viewModel.navigation.collectAsState()
 
-                        val all = navigation + app.stak.nativeapp.data.NavigationPreferences.allowed.filter { it !in navigation }
+                        val all = navigation + app.stak.nativeapp.data.settings.NavigationPreferences.allowed.filter { it !in navigation }
 
                         all.forEach { nav ->
 

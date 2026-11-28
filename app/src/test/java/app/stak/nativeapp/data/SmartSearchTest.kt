@@ -1,6 +1,12 @@
 package app.stak.nativeapp.data
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.catalog.completionFor
+import app.stak.nativeapp.data.catalog.correctedQuery
+import app.stak.nativeapp.data.catalog.providerSearchQuery
+import app.stak.nativeapp.data.catalog.rankedSearch
+import app.stak.nativeapp.data.catalog.SearchIndex
+import app.stak.nativeapp.data.catalog.searchScore
 class SmartSearchTest {
     @Test fun accentPunctuationAndWordPrefixesMatch(){
         val item=MediaItem("1",name="Árvíztűrő: Spider-Man",year="2026")

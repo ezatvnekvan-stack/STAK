@@ -5,6 +5,20 @@ import app.stak.nativeapp.data.*
 import com.google.gson.*
 import kotlinx.coroutines.runBlocking
 import org.junit.*
+import app.stak.nativeapp.data.library.DeliveryGateway
+import app.stak.nativeapp.data.library.DeliveryRecord
+import app.stak.nativeapp.data.library.DeliveryTracking
+import app.stak.nativeapp.data.library.IntelligenceStore
+import app.stak.nativeapp.data.library.ZurgConnection
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.DavEntry
+import app.stak.nativeapp.data.net.DavListing
+import app.stak.nativeapp.data.net.TorBoxFile
+import app.stak.nativeapp.data.net.TorBoxTorrent
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.jellyfinScope
+import app.stak.nativeapp.data.tracking.torboxScope
 
 class DeliveryPipelineTest {
     private var old:SettingsStore?=null;private lateinit var settings:SettingsStore;private lateinit var prefix:String

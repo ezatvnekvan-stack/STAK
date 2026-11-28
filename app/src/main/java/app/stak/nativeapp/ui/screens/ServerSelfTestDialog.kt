@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.stak.nativeapp.data.ServerSelfTest
+import app.stak.nativeapp.data.library.ServerSelfTest
 import app.stak.nativeapp.ui.components.GlassAlertDialog
 import app.stak.nativeapp.ui.components.StakButton
 import app.stak.nativeapp.ui.theme.DotoFont
@@ -20,6 +20,7 @@ import app.stak.nativeapp.ui.theme.StakAccent
 import app.stak.nativeapp.ui.theme.StakSuccess
 import app.stak.nativeapp.ui.theme.StakText
 import app.stak.nativeapp.ui.theme.StakTextMuted
+import app.stak.nativeapp.data.net.text
 
 /** Plain-language result of the STAK Server's own connectivity checks. */
 @Composable

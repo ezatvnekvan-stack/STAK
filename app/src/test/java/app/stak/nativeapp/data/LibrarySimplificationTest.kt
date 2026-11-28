@@ -2,6 +2,16 @@ package app.stak.nativeapp.data
 
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.catalog.inferredQuality
+import app.stak.nativeapp.data.library.LibraryScanSnapshot
+import app.stak.nativeapp.data.library.LibraryScanState
+import app.stak.nativeapp.data.library.reduceLibraryScan
+import app.stak.nativeapp.data.net.DavEntry
+import app.stak.nativeapp.data.net.TorBoxFile
+import app.stak.nativeapp.data.net.TorBoxTorrent
+import app.stak.nativeapp.data.settings.compactQualityConfidence
+import app.stak.nativeapp.data.settings.compactQualityFacts
+import app.stak.nativeapp.data.settings.matchingTorBoxOwner
 class LibrarySimplificationTest {
     private val queued=LibraryScanState(phase="queued",requested=true,baseline="old",allowed=true)
     @Test fun acceptedRequestCannotCompleteFromAnOldSuccessfulScan(){val next=reduceLibraryScan(queued,LibraryScanSnapshot("Idle",100f,"old","Completed"));assertEquals("queued",next.phase);assertNull(next.progress)}

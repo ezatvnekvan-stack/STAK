@@ -3,6 +3,8 @@ package app.stak.nativeapp.data
 import com.google.gson.Gson
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.net.TorznabConfigJson
+import app.stak.nativeapp.data.net.TorznabIndexer
 
 class TorznabConfigJsonTest {
     @Test fun readsPreviouslyWrittenGsonJsonWithoutGenericReflection(){

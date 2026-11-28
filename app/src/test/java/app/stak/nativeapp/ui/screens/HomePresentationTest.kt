@@ -1,9 +1,10 @@
 package app.stak.nativeapp.ui.screens
 
-import app.stak.nativeapp.data.HomeSection
+import app.stak.nativeapp.data.catalog.HomeSection
 import app.stak.nativeapp.data.MediaItem
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.Episode
 
 class HomePresentationTest {
     @Test fun nextUpInformationIsOneCompactBottomLine(){assertEquals("S01 E01",continueInformation(MediaItem("episode",name="Show",type="series",nextUp=true,season=1,episode=1)))}

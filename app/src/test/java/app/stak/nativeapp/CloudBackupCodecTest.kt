@@ -4,6 +4,11 @@ import app.stak.nativeapp.data.*
 import com.google.gson.*
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.cloud.CloudBackupCodec
+import app.stak.nativeapp.data.cloud.cloudBackupKey
+import app.stak.nativeapp.data.cloud.decodeBackupPreferences
+import app.stak.nativeapp.data.cloud.encodeBackupPreferences
+import app.stak.nativeapp.data.net.text
 
 class CloudBackupCodecTest {
     private val uid="00000000-0000-4000-8000-000000000001"

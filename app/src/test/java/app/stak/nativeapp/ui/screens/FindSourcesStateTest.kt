@@ -1,10 +1,11 @@
 package app.stak.nativeapp.ui.screens
 
-import app.stak.nativeapp.data.SourceFilters
+import app.stak.nativeapp.data.acquisition.SourceFilters
 import app.stak.nativeapp.data.SourceRelease
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import app.stak.nativeapp.data.Episode
 
 class FindSourcesStateTest {
     private fun release(

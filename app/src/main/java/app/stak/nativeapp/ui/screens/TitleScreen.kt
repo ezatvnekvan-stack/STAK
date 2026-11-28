@@ -78,14 +78,14 @@ import coil.compose.AsyncImage
 import app.stak.nativeapp.data.TitleDetails
 import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.MediaItem
-import app.stak.nativeapp.data.CinematicArtwork
-import app.stak.nativeapp.data.cinematicImage
-import app.stak.nativeapp.data.ImdbRatingsCoordinator
+import app.stak.nativeapp.data.catalog.CinematicArtwork
+import app.stak.nativeapp.data.catalog.cinematicImage
+import app.stak.nativeapp.data.catalog.ImdbRatingsCoordinator
 import app.stak.nativeapp.ui.components.LocalReducedMotion
-import app.stak.nativeapp.data.cinematicImageFallback
+import app.stak.nativeapp.data.catalog.cinematicImageFallback
 import app.stak.nativeapp.data.SourceRelease
 import app.stak.nativeapp.ui.components.nothingSignal
-import app.stak.nativeapp.data.WatchRules
+import app.stak.nativeapp.data.rules.WatchRules
 import app.stak.nativeapp.ui.components.StakButton
 import app.stak.nativeapp.ui.components.StakChip
 import app.stak.nativeapp.ui.components.StakProgress
@@ -103,6 +103,13 @@ import app.stak.nativeapp.ui.theme.StakText
 import app.stak.nativeapp.ui.theme.StakTextFaint
 import app.stak.nativeapp.ui.theme.StakTextMuted
 import app.stak.nativeapp.ui.theme.StakTextSoft
+import app.stak.nativeapp.data.net.number
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.settings.BackgroundStyle
+import app.stak.nativeapp.data.tracking.runtimeMinutes
+import app.stak.nativeapp.data.library.MediaLiveSync
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.rules.autoAddMode
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -157,7 +164,7 @@ fun TitleScreen(
 
     val data = detail
     val media = data?.item?.copy(jellyfinId = item.jellyfinId, progress = item.progress, watched = item.watched, positionMs=item.positionMs, durationMs=item.durationMs, jellyfinUserDataKnown=item.jellyfinUserDataKnown,jellyfinVideoHeight=item.jellyfinVideoHeight,jellyfinHdr=item.jellyfinHdr) ?: item
-    val synced by app.stak.nativeapp.data.MediaLiveSync.state.collectAsState()
+    val synced by app.stak.nativeapp.data.library.MediaLiveSync.state.collectAsState()
     LaunchedEffect(synced.lastSuccessAt,media.mediaKey){if(synced.lastSuccessAt>0&&data!=null){kotlinx.coroutines.delay(1500);viewModel.refreshWatched(media)}}
     val remoteWatched by viewModel.remoteWatched.collectAsState()
     val titleWatched = remoteWatched[media.mediaKey] ?: titleStates[media.mediaKey] ?: titleStates[media.id] ?: (isWatched || media.watched || app.stak.nativeapp.ui.components.LocalPosterActions.current?.isWatched?.invoke(media)==true || media.mediaKey in watchedIds || media.id in watchedIds)
@@ -182,7 +189,7 @@ fun TitleScreen(
     val chromeHaze=remember{HazeState()}
     val backgroundLayer=androidx.compose.ui.graphics.rememberGraphicsLayer()
     val backgroundStyle=app.stak.nativeapp.ui.components.LocalBackgroundStyle.current
-    val backgroundSource=remember(backgroundLayer,backgroundStyle){app.stak.nativeapp.ui.components.GlassSource(backgroundLayer,preBlurred=true,static=backgroundStyle!=app.stak.nativeapp.data.BackgroundStyle.Glyph,hazeState=chromeHaze)}
+    val backgroundSource=remember(backgroundLayer,backgroundStyle){app.stak.nativeapp.ui.components.GlassSource(backgroundLayer,preBlurred=true,static=backgroundStyle!=app.stak.nativeapp.data.settings.BackgroundStyle.Glyph,hazeState=chromeHaze)}
     val backgroundView=androidx.compose.ui.platform.LocalView.current
     val artHeight=app.stak.nativeapp.ui.components.detailArtworkHeight(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp).dp
     // Only the textless cinematic artwork may fill the hero. Until it is known the
@@ -246,7 +253,7 @@ fun TitleScreen(
                     DetailStatusChips(
                         libraryAvailable=available,
                         libraryConnected=connected,
-                        autoLabel=autoRule?.let{app.stak.nativeapp.data.autoAddMode(it)},
+                        autoLabel=autoRule?.let{app.stak.nativeapp.data.rules.autoAddMode(it)},
                         onAuto={if(media.isSeries)showAutoAdd=true else showMovieAutoAdd=true},
                         onLibrary=if(connected)null else onOpenSettings
                     )

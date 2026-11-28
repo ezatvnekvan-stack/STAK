@@ -1,4 +1,6 @@
 package app.stak.nativeapp.data
+import app.stak.nativeapp.data.acquisition.SourceSettings
+import app.stak.nativeapp.data.settings.SettingsStore
 
 /**
  * Composition root of the app.

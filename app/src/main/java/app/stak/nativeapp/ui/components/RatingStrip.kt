@@ -28,6 +28,9 @@ import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.TitleDetails
 import app.stak.nativeapp.ui.theme.*
 import java.util.Locale
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.catalog.ImdbRating
 
 /**
  * The ratings line: the real brand marks, followed by their score, separated by

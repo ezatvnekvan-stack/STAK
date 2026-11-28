@@ -15,6 +15,14 @@ import app.stak.nativeapp.ui.screens.*
 import app.stak.nativeapp.ui.theme.*
 import org.junit.*
 import java.io.File
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.JournalPreferences
+import app.stak.nativeapp.data.db.TrackingEntity
+import app.stak.nativeapp.data.tracking.trackingEntity
 
 @org.junit.Ignore("Interactive tracking retired in 1.3.4; replaced by PassiveTrackingUiTest")
 class TrackingSimplificationTest {

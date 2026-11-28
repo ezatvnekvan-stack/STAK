@@ -3,6 +3,11 @@ package app.stak.nativeapp.data
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.*
+import app.stak.nativeapp.data.tracking.nextReminderRun
+import app.stak.nativeapp.data.tracking.reminderAlreadySentToday
+import app.stak.nativeapp.data.tracking.reminderJournal
+import app.stak.nativeapp.data.db.TrackingEntity
+import app.stak.nativeapp.data.tracking.trackingEntity
 
 class ReminderStateTest {
     private val media=MediaItem("film",name="Film",runtime="120 min")

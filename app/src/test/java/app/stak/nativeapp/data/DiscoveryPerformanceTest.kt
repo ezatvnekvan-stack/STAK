@@ -6,6 +6,21 @@ import kotlinx.coroutines.async
 import org.junit.Assert.*
 import org.junit.Test
 import java.nio.file.Files
+import app.stak.nativeapp.data.catalog.decodeSavedLists
+import app.stak.nativeapp.data.catalog.encodeSavedLists
+import app.stak.nativeapp.data.catalog.MetadataResponseCache
+import app.stak.nativeapp.data.catalog.parsePublicListTitles
+import app.stak.nativeapp.data.catalog.parsePublicTraktLists
+import app.stak.nativeapp.data.catalog.PublicMetadataCache
+import app.stak.nativeapp.data.catalog.PublicTraktList
+import app.stak.nativeapp.data.catalog.TraktCatalog
+import app.stak.nativeapp.data.catalog.traktCatalogRequest
+import app.stak.nativeapp.data.catalog.TraktLists
+import app.stak.nativeapp.data.catalog.TraktPage
+import app.stak.nativeapp.data.cloud.cloudBackupKey
+import app.stak.nativeapp.data.net.array
+import app.stak.nativeapp.data.net.DirectCatalog
+import app.stak.nativeapp.data.net.text
 
 class DiscoveryPerformanceTest {
     private fun array(raw:String)=JsonParser.parseString(raw).asJsonArray

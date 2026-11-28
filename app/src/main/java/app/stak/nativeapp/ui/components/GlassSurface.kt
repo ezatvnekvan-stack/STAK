@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogWindowProvider
+import app.stak.nativeapp.data.net.text
 
 class GlassSource(val layer:GraphicsLayer,val crossWindow:Boolean=false,val preBlurred:Boolean=false,val static:Boolean=false,val hazeState:HazeState?=null){var ownerView:android.view.View?=null;val origin=mutableStateOf(Offset.Zero);val requests=mutableIntStateOf(0);val generation=mutableLongStateOf(0);private var serial=0L;var recordedSize=androidx.compose.ui.unit.IntSize.Zero;var recordedKey:Any?=null;fun changed(){if(crossWindow){serial++;generation.longValue=serial}}}
 val LocalGlassSource=staticCompositionLocalOf<GlassSource?>{null}

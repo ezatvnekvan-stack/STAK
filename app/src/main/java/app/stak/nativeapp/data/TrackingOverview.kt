@@ -4,6 +4,11 @@ import java.time.*
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import app.stak.nativeapp.data.tracking.GenreShare
+import app.stak.nativeapp.data.tracking.journalDay
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.journalSeriesIdentity
+import app.stak.nativeapp.data.tracking.weekLabel
 
 data class ActivitySlice(val start:LocalDate,val end:LocalDate,val count:Int){val key:String get()=start.toString()}
 data class SeriesActivity(val media:MediaItem,val episodes:Int)

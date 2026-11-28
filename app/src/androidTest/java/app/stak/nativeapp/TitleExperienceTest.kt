@@ -15,6 +15,18 @@ import app.stak.nativeapp.ui.screens.*
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.*
+import app.stak.nativeapp.data.db.AppDatabase
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.SourceRelease
+import app.stak.nativeapp.data.TitleDetails
+import app.stak.nativeapp.data.TitlePerson
+import app.stak.nativeapp.data.tracking.TrackingRepository
+import app.stak.nativeapp.data.db.TrackingEntity
+import app.stak.nativeapp.data.tracking.trackingEntity
+import app.stak.nativeapp.data.db.TrackingDao
 
 class TitleExperienceTest {
     @get:Rule val compose=createComposeRule()

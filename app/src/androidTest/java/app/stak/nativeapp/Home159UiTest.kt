@@ -23,6 +23,12 @@ import app.stak.nativeapp.ui.theme.*
 import org.junit.*
 import java.io.File
 import java.time.LocalDate
+import app.stak.nativeapp.data.catalog.ContinueArtwork
+import app.stak.nativeapp.data.catalog.ReleaseEvent
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
 
 /** Local images and explicit state only: never connects to an owner's services. */
 class Home159UiTest {

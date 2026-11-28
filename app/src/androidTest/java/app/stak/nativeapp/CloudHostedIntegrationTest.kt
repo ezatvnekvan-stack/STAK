@@ -9,6 +9,19 @@ import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.util.UUID
+import app.stak.nativeapp.data.cloud.CloudAccountController
+import app.stak.nativeapp.data.cloud.CloudBackupCodec
+import app.stak.nativeapp.data.cloud.CloudSnapshotStore
+import app.stak.nativeapp.data.db.AppDatabase
+import app.stak.nativeapp.data.db.WatchlistEntity
+import app.stak.nativeapp.data.net.CloudAccountApi
+import app.stak.nativeapp.data.net.CloudAuth
+import app.stak.nativeapp.data.net.CloudConfig
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.db.TrackingEntity
+import app.stak.nativeapp.data.tracking.trackingEntity
+import app.stak.nativeapp.data.db.TrackingDao
+import app.stak.nativeapp.data.db.WatchlistDao
 
 /** Explicit opt-in only: creates synthetic QA accounts on the configured service. */
 class CloudHostedIntegrationTest {

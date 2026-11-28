@@ -8,6 +8,16 @@ import java.time.LocalDate
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import app.stak.nativeapp.data.acquisition.CachedSourceSession
+import app.stak.nativeapp.data.acquisition.parseMagnetInput
+import app.stak.nativeapp.data.acquisition.PreparedSource
+import app.stak.nativeapp.data.catalog.ImdbRating
+import app.stak.nativeapp.data.catalog.streamingConfirmed
+import app.stak.nativeapp.data.catalog.StreamingPicks
+import app.stak.nativeapp.data.net.AddonSourceClient
+import app.stak.nativeapp.data.net.DirectCatalog
+import app.stak.nativeapp.data.net.NabMaterial
+import app.stak.nativeapp.data.net.StreamAddon
 
 class RefinementDataTest{
     private fun json(s:String)=JsonParser.parseString(s).asJsonObject

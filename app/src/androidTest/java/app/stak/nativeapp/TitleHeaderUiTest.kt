@@ -17,6 +17,9 @@ import app.stak.nativeapp.ui.screens.*
 import app.stak.nativeapp.ui.theme.*
 import org.junit.*
 import java.io.File
+import app.stak.nativeapp.data.catalog.ImdbRating
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.TitleDetails
 
 class TitleHeaderUiTest{
  @get:Rule val compose=createComposeRule()

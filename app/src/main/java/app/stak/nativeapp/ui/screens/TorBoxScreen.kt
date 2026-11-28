@@ -30,6 +30,22 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import app.stak.nativeapp.data.acquisition.TorrentMetadataResolver
+import app.stak.nativeapp.data.acquisition.TorrentOperation
+import app.stak.nativeapp.data.catalog.inferredQuality
+import app.stak.nativeapp.data.catalog.QualityReport
+import app.stak.nativeapp.data.library.filterTorBoxLibrary
+import app.stak.nativeapp.data.library.LibraryApprovals
+import app.stak.nativeapp.data.library.LibraryFilters
+import app.stak.nativeapp.data.library.TorBoxLibraryEntry
+import app.stak.nativeapp.data.library.torBoxStatus
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.DirectServices
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.net.TorBoxTorrent
+import app.stak.nativeapp.data.tracking.credentialScope
+import app.stak.nativeapp.data.library.TorviaLibrary
 
 @Composable fun TorBoxScreen(
     onOpenTitle:(MediaItem)->Unit,onOpenLibrary:()->Unit,torboxKey:String,onOpenAccount:()->Unit,
@@ -195,8 +211,8 @@ internal fun libraryBytes(bytes:Long):String=when {
             Spacer(Modifier.height(8.dp))
             message?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)}
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically){
-                StakButton("Add to STAK Movies",{scope.launch{runCatching{app.stak.nativeapp.data.TorviaLibrary.afterAdd(torrent.id,false)};message="Tagged for the STAK Movies library."}},enabled=busy==null,compact=true)
-                StakButton("STAK Shows",{scope.launch{runCatching{app.stak.nativeapp.data.TorviaLibrary.afterAdd(torrent.id,true)};message="Tagged for the STAK Shows library."}},enabled=busy==null,compact=true,variant=StakButtonVariant.Ghost)
+                StakButton("Add to STAK Movies",{scope.launch{runCatching{app.stak.nativeapp.data.library.TorviaLibrary.afterAdd(torrent.id,false)};message="Tagged for the STAK Movies library."}},enabled=busy==null,compact=true)
+                StakButton("STAK Shows",{scope.launch{runCatching{app.stak.nativeapp.data.library.TorviaLibrary.afterAdd(torrent.id,true)};message="Tagged for the STAK Shows library."}},enabled=busy==null,compact=true,variant=StakButtonVariant.Ghost)
             }
             Text("Tagged downloads appear in the matching STAK Jellyfin library after the next sync.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextMuted)
             val files=torrent.files.filter{it.name.contains(fileQuery,true)}

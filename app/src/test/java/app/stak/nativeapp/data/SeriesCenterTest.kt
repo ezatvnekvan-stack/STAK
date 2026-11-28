@@ -3,6 +3,11 @@ package app.stak.nativeapp.data
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.LocalDate
+import app.stak.nativeapp.data.rules.seriesCenterEntries
+import app.stak.nativeapp.data.rules.seriesCenterEpisodes
+import app.stak.nativeapp.data.rules.SeriesCenterSnapshot
+import app.stak.nativeapp.data.rules.WatchEpisode
+import app.stak.nativeapp.data.rules.WatchRuleModel
 
 class SeriesCenterTest{
     private val today=LocalDate.of(2026,11,4)

@@ -20,6 +20,18 @@ import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.launch
+import app.stak.nativeapp.data.library.LibraryApprovals
+import app.stak.nativeapp.data.library.ServerSelfTest
+import app.stak.nativeapp.data.library.syncMessage
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.rules.serverEndpointInput
+import app.stak.nativeapp.data.rules.WatcherConnection
+import app.stak.nativeapp.data.rules.WatcherFailure
+import app.stak.nativeapp.data.rules.watchRelative
+import app.stak.nativeapp.data.rules.watchRuleError
+import app.stak.nativeapp.data.rules.WatchRules
+import app.stak.nativeapp.data.settings.summary
+import app.stak.nativeapp.data.library.TorviaLibrary
 
 /**
  * One STAK Server connection for everything the server does: series Auto-add and the
@@ -44,7 +56,7 @@ import kotlinx.coroutines.launch
     var summary by remember{mutableStateOf<WatchRules.ServerSummary?>(null)}
     var summaryBusy by remember{mutableStateOf(false)}
     var selfTest by remember{mutableStateOf<ServerSelfTest?>(null)}
-    var torviaStatus by remember{mutableStateOf<app.stak.nativeapp.data.TorviaLibrary.Status?>(null)}
+    var torviaStatus by remember{mutableStateOf<app.stak.nativeapp.data.library.TorviaLibrary.Status?>(null)}
     var syncBusy by remember{mutableStateOf(false)}
     var syncMessage by remember{mutableStateOf<String?>(null)}
     var confirmDisconnect by remember{mutableStateOf(false)}
@@ -55,7 +67,7 @@ import kotlinx.coroutines.launch
         try{summary=WatchRules.summary()}catch(c:kotlinx.coroutines.CancellationException){throw c}catch(_:Exception){summary=null}finally{summaryBusy=false}
     }
     LaunchedEffect(paired){loadSummary()}
-    LaunchedEffect(paired){if(paired)torviaStatus=app.stak.nativeapp.data.TorviaLibrary.status()}
+    LaunchedEffect(paired){if(paired)torviaStatus=app.stak.nativeapp.data.library.TorviaLibrary.status()}
 
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp,12.dp,16.dp,120.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         item {
@@ -159,7 +171,7 @@ import kotlinx.coroutines.launch
                 fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted
             )
             if(paired)Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically){
-                StakButton(if(syncBusy)"Syncing…"else "Sync Jellyfin library",{if(!syncBusy){syncBusy=true;scope.launch{try{val ok=app.stak.nativeapp.data.TorviaLibrary.sync();syncMessage=if(ok)"Sync started." else "Jellyfin refused the sync. Sign in as an administrator."}finally{syncBusy=false}}}},compact=true,enabled=!syncBusy)
+                StakButton(if(syncBusy)"Syncing…"else "Sync Jellyfin library",{if(!syncBusy){syncBusy=true;scope.launch{try{val ok=app.stak.nativeapp.data.library.TorviaLibrary.sync();syncMessage=if(ok)"Sync started." else "Jellyfin refused the sync. Sign in as an administrator."}finally{syncBusy=false}}}},compact=true,enabled=!syncBusy)
                 syncMessage?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted)}
             }
         }

@@ -3,6 +3,9 @@ package app.stak.nativeapp.data
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.LocalDate
+import app.stak.nativeapp.data.catalog.DiscoveryFilters
+import app.stak.nativeapp.data.catalog.DiscoveryRequest
+import app.stak.nativeapp.data.catalog.discoveryRequest
 
 class DiscoveryRequestTest {
     private val today = LocalDate.of(2026,10,25)

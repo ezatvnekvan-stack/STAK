@@ -6,6 +6,16 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import app.stak.nativeapp.data.acquisition.enabledIndexers
+import app.stak.nativeapp.data.acquisition.NO_SOURCE_ENABLED
+import app.stak.nativeapp.data.acquisition.SourceSearch
+import app.stak.nativeapp.data.acquisition.SourceSettings
+import app.stak.nativeapp.data.acquisition.sourcesReady
+import app.stak.nativeapp.data.acquisition.sourcesSummary
+import app.stak.nativeapp.data.net.DEFAULT_TORRENTIO_MANIFEST
+import app.stak.nativeapp.data.net.NabQuery
+import app.stak.nativeapp.data.net.StreamAddon
+import app.stak.nativeapp.data.net.TorznabIndexer
 
 class SourceSettingsTest {
     private class FakeSourceSettings(

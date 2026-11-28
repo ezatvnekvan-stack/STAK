@@ -4,6 +4,12 @@ import com.google.gson.JsonParser
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.catalog.CinematicArtwork
+import app.stak.nativeapp.data.library.filterJellyfinLibrary
+import app.stak.nativeapp.data.library.LibraryFilters
+import app.stak.nativeapp.data.net.DirectCatalog
+import app.stak.nativeapp.data.catalog.ContinueArtwork
+import app.stak.nativeapp.data.catalog.continueImageFallback
 
 class ContinueArtworkTest {
     private fun json(s:String)=JsonParser.parseString(s).asJsonObject

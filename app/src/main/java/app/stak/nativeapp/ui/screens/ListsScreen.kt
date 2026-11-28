@@ -26,6 +26,9 @@ import androidx.compose.ui.platform.testTag
 import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.catalog.PublicTraktList
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
 
 @Composable
 fun ListsScreen(onOpenTitle:(MediaItem,String)->Unit,sharedScope:SharedTransitionScope?,animatedScope:AnimatedVisibilityScope?,watchIds:Set<String>,viewModel:ListsViewModel=androidx.lifecycle.viewmodel.compose.viewModel()){

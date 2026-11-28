@@ -91,13 +91,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import app.stak.nativeapp.data.ApiClient
+import app.stak.nativeapp.data.net.ApiClient
 import app.stak.nativeapp.data.DatabaseProvider
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.sameIdentity
 import app.stak.nativeapp.data.NativeRuntime
-import app.stak.nativeapp.data.SettingsStore
-import app.stak.nativeapp.data.TrackingRepository
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.TrackingRepository
 import app.stak.nativeapp.data.db.TrackingEntity
 import app.stak.nativeapp.ui.components.AmbientBackground
 import app.stak.nativeapp.ui.components.rememberReducedMotion
@@ -130,6 +130,25 @@ import app.stak.nativeapp.ui.theme.StakTextMuted
 import app.stak.nativeapp.ui.theme.StakTheme
 import app.stak.nativeapp.ui.theme.SpaceMonoFont
 import kotlinx.coroutines.launch
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.settings.BackgroundStyle
+import app.stak.nativeapp.data.StakLog
+import app.stak.nativeapp.data.catalog.HomeSections
+import app.stak.nativeapp.data.catalog.ImdbRatingsCache
+import app.stak.nativeapp.data.catalog.PosterIdentityIndex
+import app.stak.nativeapp.data.catalog.PublicMetadataCache
+import app.stak.nativeapp.data.cloud.CloudAccountController
+import app.stak.nativeapp.data.db.TrackingDao
+import app.stak.nativeapp.data.db.WatchlistDao
+import app.stak.nativeapp.data.library.LibraryApprovals
+import app.stak.nativeapp.data.library.syncMessage
+import app.stak.nativeapp.data.net.DirectJellyfin
+import app.stak.nativeapp.data.settings.removeRetiredAcquisition
+import app.stak.nativeapp.data.tracking.jellyfinScope
+import app.stak.nativeapp.data.tracking.serverTrackingStates
+import app.stak.nativeapp.data.tracking.TrackerStore
+import app.stak.nativeapp.data.tracking.trackingEntity
 
 /** Flipped by StakApp once its first real frame is drawn; the splash holds until then. */
 private val stakFirstFrame = mutableStateOf(false)
@@ -202,10 +221,10 @@ class MainActivity : ComponentActivity() {
         app.stak.nativeapp.notifications.ReminderNotifications.ensureChannel(this)
         app.stak.nativeapp.notifications.ReminderScheduler.apply(this, NativeRuntime.settings.dailyReminder)
         lifecycleScope.launch {
-            runCatching { app.stak.nativeapp.data.removeRetiredAcquisition(applicationContext) }
+            runCatching { app.stak.nativeapp.data.settings.removeRetiredAcquisition(applicationContext) }
         }
-        app.stak.nativeapp.data.PublicMetadataCache.directory = java.io.File(cacheDir, "public-metadata")
-        app.stak.nativeapp.data.ImdbRatingsCache.directory = java.io.File(cacheDir, "imdb-ratings")
+        app.stak.nativeapp.data.catalog.PublicMetadataCache.directory = java.io.File(cacheDir, "public-metadata")
+        app.stak.nativeapp.data.catalog.ImdbRatingsCache.directory = java.io.File(cacheDir, "imdb-ratings")
         if (BuildConfig.DEBUG) installDebugDiagnostics()
         coil.Coil.setImageLoader(coil.ImageLoader.Builder(this).okHttpClient {
             okhttp3.OkHttpClient.Builder().addNetworkInterceptor { chain ->
@@ -214,7 +233,7 @@ class MainActivity : ComponentActivity() {
                 val server = runCatching { okhttp3.HttpUrl.Companion.run { settings.jellyfinUrl?.toHttpUrl() } }.getOrNull()
                 val matches = server != null && request.url.scheme == server.scheme && request.url.host == server.host && request.url.port == server.port && request.url.encodedPath.startsWith(server.encodedPath.trimEnd('/') + "/Items/")
                 val builder = request.newBuilder().removeHeader("X-Emby-Token").removeHeader("X-Emby-Authorization").removeHeader("Authorization")
-                if (matches) settings.jellyfinToken?.let { token -> app.stak.nativeapp.data.DirectJellyfin.authorizationHeaders(token).forEach { (name, value) -> builder.header(name, value) } }
+                if (matches) settings.jellyfinToken?.let { token -> app.stak.nativeapp.data.net.DirectJellyfin.authorizationHeaders(token).forEach { (name, value) -> builder.header(name, value) } }
                 chain.proceed(builder.build())
             }.build()
         }.memoryCache {
@@ -269,7 +288,7 @@ fun StakApp() {
     }
     val settings = remember(context) { SettingsStore(context) }
     NativeRuntime.settings = settings
-    val cloud=remember(context){app.stak.nativeapp.data.CloudAccountController.get(context)}
+    val cloud=remember(context){app.stak.nativeapp.data.cloud.CloudAccountController.get(context)}
     var recoveryReady by remember{mutableStateOf(false)}
     var recoveryError by remember{mutableStateOf(false)}
     var recoveryAttempt by remember{mutableIntStateOf(0)}
@@ -311,7 +330,7 @@ fun StakApp() {
     }
     val jellyfinViewModel: JellyfinViewModel = viewModel()
     val trackingViewModel: TrackingViewModel = viewModel()
-    val personalTracker = remember(context) {app.stak.nativeapp.data.TrackerStore(DatabaseProvider.get(context))}
+    val personalTracker = remember(context) {app.stak.nativeapp.data.tracking.TrackerStore(DatabaseProvider.get(context))}
     val trackingRepository = remember(context) {
         TrackingRepository(DatabaseProvider.get(context).trackingDao(),personalTracker)
     }
@@ -330,7 +349,7 @@ fun StakApp() {
     val ambient by accountViewModel.ambient.collectAsState()
     val backgroundStyle by accountViewModel.backgroundStyle.collectAsState()
     val allLocalTracking by trackingRepository.observe().collectAsState(initial = emptyList())
-    val journalScope=if(settings.jellyfinConnected)app.stak.nativeapp.data.jellyfinScope(settings) else "local"
+    val journalScope=if(settings.jellyfinConnected)app.stak.nativeapp.data.tracking.jellyfinScope(settings) else "local"
     LaunchedEffect(personalTracker,journalScope){trackingViewModel.attach(personalTracker,journalScope)}
     LaunchedEffect(allLocalTracking){trackingViewModel.importLegacy(allLocalTracking)}
     val jellyfinItems by jellyfinViewModel.items.collectAsState()
@@ -339,13 +358,13 @@ fun StakApp() {
     val observedRemote by trackingViewModel.remote.collectAsState()
     val libraryObservedAt=remember(jellyfinItems){System.currentTimeMillis()}
     val resumeObservedAt=remember(jellyfinResume){System.currentTimeMillis()}
-    val serverStates=remember(observedPersonal.remote,observedRemote,jellyfinItems,jellyfinResume,journalScope){app.stak.nativeapp.data.serverTrackingStates(journalScope,observedPersonal.remote+observedRemote+app.stak.nativeapp.data.serverTrackingStates(journalScope,emptyList(),jellyfinResume,resumeObservedAt)+app.stak.nativeapp.data.serverTrackingStates(journalScope,emptyList(),jellyfinItems,libraryObservedAt))}
-    val localTracking=remember(serverStates){serverStates.map{entry->app.stak.nativeapp.data.trackingEntity(entry.media,null,entry.played,entry.watchedAt?:0,entry.scope).copy(progress=entry.media.progress,lastPlayed=entry.watchedAt,updatedAt=entry.updatedAt)}}
+    val serverStates=remember(observedPersonal.remote,observedRemote,jellyfinItems,jellyfinResume,journalScope){app.stak.nativeapp.data.tracking.serverTrackingStates(journalScope,observedPersonal.remote+observedRemote+app.stak.nativeapp.data.tracking.serverTrackingStates(journalScope,emptyList(),jellyfinResume,resumeObservedAt)+app.stak.nativeapp.data.tracking.serverTrackingStates(journalScope,emptyList(),jellyfinItems,libraryObservedAt))}
+    val localTracking=remember(serverStates){serverStates.map{entry->app.stak.nativeapp.data.tracking.trackingEntity(entry.media,null,entry.played,entry.watchedAt?:0,entry.scope).copy(progress=entry.media.progress,lastPlayed=entry.watchedAt,updatedAt=entry.updatedAt)}}
     val jellyfinResumeLoading by jellyfinViewModel.resumeLoading.collectAsState()
     val jellyfinResumeError by jellyfinViewModel.resumeError.collectAsState()
     val jellyfinSyncMessage by jellyfinViewModel.syncMessage.collectAsState()
     val credentialRevision by accountViewModel.credentialRevision.collectAsState()
-    LaunchedEffect(credentialRevision){jellyfinViewModel.refresh();trackingViewModel.refresh();runCatching{app.stak.nativeapp.data.LibraryApprovals.sync()}}
+    LaunchedEffect(credentialRevision){jellyfinViewModel.refresh();trackingViewModel.refresh();runCatching{app.stak.nativeapp.data.library.LibraryApprovals.sync()}}
     app.stak.nativeapp.ui.screens.MediaSyncHost(jellyfinViewModel,trackingViewModel,credentialRevision)
     LaunchedEffect(localTracking, jellyfinItems) {
         discoverViewModel.setKnownTitles(localTracking.filter { it.played && it.type != "episode" }.map { it.id }.toSet(), jellyfinItems.map { it.mediaKey }.toSet())
@@ -403,7 +422,7 @@ fun StakApp() {
     // every visible poster on every recomposition. The index answers each poster with
     // hash lookups; it is rebuilt only when one of those collections actually changes.
     val posterIndex=remember(jellyfinItems,localTracking,watchlist){
-        app.stak.nativeapp.data.PosterIdentityIndex(jellyfinItems,localTracking,watchlist)
+        app.stak.nativeapp.data.catalog.PosterIdentityIndex(jellyfinItems,localTracking,watchlist)
     }
     val settingsJellyfinConnected=settings.jellyfinConnected
     // Derived watched sets were rebuilt on every recomposition of StakApp (which fires on
@@ -445,7 +464,7 @@ fun StakApp() {
     val ambientLayer=rememberGraphicsLayer()
     // Keep the original static glass capture. Glyph records only its small vector
     // background when a glass consumer requests it, including brief light signals.
-    val inlineSource=remember(ambientLayer,ambient,backgroundStyle){app.stak.nativeapp.ui.components.GlassSource(ambientLayer,preBlurred=true,static=backgroundStyle!=app.stak.nativeapp.data.BackgroundStyle.Glyph)}
+    val inlineSource=remember(ambientLayer,ambient,backgroundStyle){app.stak.nativeapp.ui.components.GlassSource(ambientLayer,preBlurred=true,static=backgroundStyle!=app.stak.nativeapp.data.settings.BackgroundStyle.Glyph)}
     // Predictive back: while the system back gesture runs, the screen recedes with
     // the gesture instead of waiting for the finger to lift.
     var backProgress by remember { mutableFloatStateOf(0f) }
@@ -482,7 +501,7 @@ fun StakApp() {
             }
         }.haze(glassSource.hazeState!!)) {
         Box(Modifier.fillMaxSize().recordGlassSource(inlineSource,rootView)) {
-            if(backgroundStyle==app.stak.nativeapp.data.BackgroundStyle.Glyph)Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()){app.stak.nativeapp.ui.components.GlyphBackground()}
+            if(backgroundStyle==app.stak.nativeapp.data.settings.BackgroundStyle.Glyph)Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()){app.stak.nativeapp.ui.components.GlyphBackground()}
             // The dot-matrix backdrop is the app-wide surface (tint comes from BackdropTint).
             // The retired "ambient" light animation is ignored on purpose.
             else app.stak.nativeapp.ui.components.StakBackdrop(Modifier.fillMaxSize())
@@ -525,7 +544,7 @@ fun StakApp() {
                             onOpenLibrary = { switchTab(Dest.Library) },
                             onOpenWatchlist = { switchTab(Dest.Watchlist) },
                             onBrowseSection = { id ->
-                                app.stak.nativeapp.data.HomeSections.defaults().find { it.id == id }?.let { section ->
+                                app.stak.nativeapp.data.catalog.HomeSections.defaults().find { it.id == id }?.let { section ->
                                     searchSeed = ""
                                     searchResultsViewModel.browse(section)
                                     push(Dest.Search)

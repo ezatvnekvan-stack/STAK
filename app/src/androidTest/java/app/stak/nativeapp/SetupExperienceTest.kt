@@ -12,6 +12,8 @@ import app.stak.nativeapp.ui.screens.*
 import app.stak.nativeapp.ui.theme.*
 import java.io.File
 import org.junit.*
+import app.stak.nativeapp.data.acquisition.StoredSourceSettings
+import app.stak.nativeapp.data.settings.SettingsStore
 
 class SetupExperienceTest{
     @get:Rule val compose=createComposeRule()

@@ -13,6 +13,17 @@ import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.StakProgress
 import app.stak.nativeapp.ui.theme.*
 import java.time.LocalDate
+import app.stak.nativeapp.data.catalog.completedAvailableSeries
+import app.stak.nativeapp.data.catalog.InsightBucket
+import app.stak.nativeapp.data.catalog.libraryGrowth
+import app.stak.nativeapp.data.catalog.libraryQuality
+import app.stak.nativeapp.data.catalog.monthActivity
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.library.IntelligenceData
+import app.stak.nativeapp.data.library.IntelligenceStore
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.tracking.JournalEntry
 
 @Composable fun MediaIntelligenceInsights(entries:List<JournalEntry>,library:List<MediaItem>,account:String,today:LocalDate){
     val store=remember{IntelligenceStore.get()}

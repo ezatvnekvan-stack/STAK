@@ -22,6 +22,18 @@ import kotlinx.coroutines.*
 import org.junit.*
 import java.io.File
 import java.time.*
+import app.stak.nativeapp.data.db.AppDatabase
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.SeriesPlan
+import app.stak.nativeapp.data.tracking.TrackerStore
+import app.stak.nativeapp.data.tracking.TrackingRepository
+import app.stak.nativeapp.data.tracking.watchedOn
+import app.stak.nativeapp.data.db.TrackingEntity
+import app.stak.nativeapp.data.tracking.trackingEntity
+import app.stak.nativeapp.data.db.TrackingDao
 
 @org.junit.Ignore("Interactive tracking retired in 1.3.4; replaced by PassiveTrackingUiTest")
 class WatchingHubUiTest {

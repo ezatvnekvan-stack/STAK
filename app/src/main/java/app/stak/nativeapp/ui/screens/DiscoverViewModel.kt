@@ -7,6 +7,22 @@ import com.google.gson.Gson
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import app.stak.nativeapp.data.catalog.correctedQuery
+import app.stak.nativeapp.data.catalog.discoveryCategories
+import app.stak.nativeapp.data.catalog.DiscoveryFilters
+import app.stak.nativeapp.data.catalog.DiscoveryOption
+import app.stak.nativeapp.data.catalog.DiscoveryState
+import app.stak.nativeapp.data.catalog.HomeSection
+import app.stak.nativeapp.data.catalog.MediaRepository
+import app.stak.nativeapp.data.catalog.normalizedSearch
+import app.stak.nativeapp.data.catalog.PersonSummary
+import app.stak.nativeapp.data.catalog.rankedSearch
+import app.stak.nativeapp.data.catalog.SearchIndex
+import app.stak.nativeapp.data.catalog.searchScore
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.DirectDiscovery
+import app.stak.nativeapp.data.net.DirectServices
 
 class DiscoverViewModel(private val repository: MediaRepository = MediaRepository()) : ViewModel() {
     private val saved = readSaved()

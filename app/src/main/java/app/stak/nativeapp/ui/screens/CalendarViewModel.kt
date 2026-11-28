@@ -6,6 +6,10 @@ import app.stak.nativeapp.data.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.time.*
+import app.stak.nativeapp.data.catalog.calendarCells
+import app.stak.nativeapp.data.catalog.CalendarRepository
+import app.stak.nativeapp.data.catalog.ReleaseFeed
+import app.stak.nativeapp.data.MediaItem
 
 class CalendarViewModel(private val repository:CalendarRepository=CalendarRepository(),private val loader:suspend(List<MediaItem>,LocalDate,LocalDate,Boolean)->ReleaseFeed={items,start,end,force->repository.load(items,start,end,force)}):ViewModel() {
     private val _feed=MutableStateFlow<ReleaseFeed?>(null);val feed:StateFlow<ReleaseFeed?> = _feed

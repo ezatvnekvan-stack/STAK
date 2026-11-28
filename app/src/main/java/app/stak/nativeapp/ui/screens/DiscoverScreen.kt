@@ -22,6 +22,14 @@ import androidx.compose.ui.unit.*
 import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.catalog.completionFor
+import app.stak.nativeapp.data.catalog.discoveryCategories
+import app.stak.nativeapp.data.catalog.DiscoveryFilters
+import app.stak.nativeapp.data.catalog.DiscoveryOption
+import app.stak.nativeapp.data.catalog.PublicTraktList
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.catalog.ImdbRating
 
 @Composable fun DiscoverScreen(
     onOpenTitle:(MediaItem,String)->Unit,sharedScope:SharedTransitionScope?,animatedScope:AnimatedVisibilityScope?,initialQuery:String,

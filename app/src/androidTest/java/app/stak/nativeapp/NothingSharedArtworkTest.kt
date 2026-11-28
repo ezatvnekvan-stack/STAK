@@ -20,6 +20,10 @@ import app.stak.nativeapp.ui.theme.*
 import org.junit.*
 import org.junit.Assert.*
 import java.io.File
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.TitleDetails
 
 class NothingSharedArtworkTest {
     @get:Rule val compose=createComposeRule()

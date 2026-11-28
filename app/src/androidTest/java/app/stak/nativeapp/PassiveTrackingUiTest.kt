@@ -20,6 +20,17 @@ import kotlinx.coroutines.runBlocking
 import org.junit.*
 import java.io.File
 import java.time.LocalDate
+import app.stak.nativeapp.data.db.AppDatabase
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.jellyfinScope
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.SeriesPlan
+import app.stak.nativeapp.data.tracking.TrackerStore
+import app.stak.nativeapp.data.tracking.watchedOn
+import app.stak.nativeapp.data.db.TrackingDao
 
 class PassiveTrackingUiTest {
     @get:Rule val compose=createComposeRule()

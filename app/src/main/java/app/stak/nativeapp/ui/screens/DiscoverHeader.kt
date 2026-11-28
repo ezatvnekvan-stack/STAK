@@ -18,6 +18,11 @@ import androidx.compose.ui.unit.*
 import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.catalog.completionFor
+import app.stak.nativeapp.data.catalog.discoveryCategories
+import app.stak.nativeapp.data.catalog.DiscoveryFilters
+import app.stak.nativeapp.data.catalog.discoverySorts
+import app.stak.nativeapp.data.net.text
 
 @Composable internal fun DiscoverHeading(activeCount:Int,onFilters:()->Unit){
     StakPageHeader("Discover",trailing={

@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import dev.chrisbanes.haze.*
+import app.stak.nativeapp.data.net.text
 
 /** Chrome occupies layout space, so no content or season control can sit underneath. */
 @Composable internal fun DetailHeader(title:String,haze:HazeState,onBack:()->Unit){

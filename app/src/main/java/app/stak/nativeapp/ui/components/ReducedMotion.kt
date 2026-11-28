@@ -3,6 +3,7 @@ package app.stak.nativeapp.ui.components
 import android.provider.Settings
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import app.stak.nativeapp.data.catalog.Appearance
 
 /**
  * Reduced motion follows the system accessibility setting unless the user has

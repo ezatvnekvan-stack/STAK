@@ -14,6 +14,9 @@ import app.stak.nativeapp.ui.screens.*
 import app.stak.nativeapp.ui.theme.*
 import org.junit.*
 import java.io.File
+import app.stak.nativeapp.data.library.ApprovalStore
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
 
 class ApprovalUiTest {
     @get:Rule val compose=createComposeRule();private var previous:SettingsStore?=null;private lateinit var prefix:String

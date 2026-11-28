@@ -11,6 +11,13 @@ import app.stak.nativeapp.ui.screens.*
 import app.stak.nativeapp.ui.theme.StakTheme
 import org.junit.*
 import java.io.File
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.TitleDetails
+import app.stak.nativeapp.data.TitlePerson
 
 class DetailsLayoutUiTest {
     @get:Rule val compose=createComposeRule()

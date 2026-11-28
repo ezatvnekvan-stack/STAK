@@ -27,6 +27,10 @@ import org.junit.Assert.*
 import java.time.*
 
 import java.io.File
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.SourceRelease
+import app.stak.nativeapp.data.tracking.JournalEntry
 
 class Presentation15UiTest{
 

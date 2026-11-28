@@ -21,6 +21,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.collect
 import kotlin.math.*
+import app.stak.nativeapp.data.settings.BackgroundStyle
 
 class CinematicMotion {
     var scrolling by mutableStateOf(false);private set
@@ -58,7 +59,7 @@ private val softLight:ImageBitmap by lazy {
 }
 private class LightPhase(var value:Float=.22f)
 @Composable fun CinematicBackground(tint:State<Color>,modifier:Modifier=Modifier,paused:()->Boolean={false},intensity:Float=1f){
-    if(LocalBackgroundStyle.current == app.stak.nativeapp.data.BackgroundStyle.Glyph){
+    if(LocalBackgroundStyle.current == app.stak.nativeapp.data.settings.BackgroundStyle.Glyph){
         GlyphBackground(modifier, paused)
         return
     }

@@ -14,8 +14,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.TitleDetails
-import app.stak.nativeapp.data.titleFactsLine
+import app.stak.nativeapp.data.catalog.titleFactsLine
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.tracking.runtimeMinutes
 
 /**
  * Genres first, then one compact wrapping line for film and series facts.

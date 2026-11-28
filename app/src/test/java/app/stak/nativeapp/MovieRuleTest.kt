@@ -3,6 +3,12 @@ package app.stak.nativeapp
 import app.stak.nativeapp.data.*
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.rules.WatcherCodec
+import app.stak.nativeapp.data.rules.WatcherConnection
+import app.stak.nativeapp.data.rules.WatcherDocument
+import app.stak.nativeapp.data.rules.watchRuleIdFor
+import app.stak.nativeapp.data.rules.watchRuleMatches
+import app.stak.nativeapp.data.rules.WatchRuleModel
 
 class MovieRuleTest {
     private fun movie()=WatchRuleModel(ruleId=watchRuleIdFor("imdb:tt1234567"),kind="movie",seriesImdb="tt1234567",

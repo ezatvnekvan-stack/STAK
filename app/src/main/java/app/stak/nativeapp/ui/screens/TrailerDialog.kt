@@ -39,6 +39,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.*
 import android.widget.FrameLayout
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.trailerEmbedHtml
+import app.stak.nativeapp.data.youtubeTrailerId
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable fun TrailerDialog(title:String,url:String,onDismiss:()->Unit,loadContent:(WebView,String,String)->Unit={view,html,origin->view.loadDataWithBaseURL(origin,html,"text/html","UTF-8",null)}){

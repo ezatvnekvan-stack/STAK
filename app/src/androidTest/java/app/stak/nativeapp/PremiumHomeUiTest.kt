@@ -20,6 +20,15 @@ import app.stak.nativeapp.ui.theme.StakTheme
 import org.junit.*
 import java.io.File
 import java.time.LocalDate
+import app.stak.nativeapp.data.catalog.ReleaseEvent
+import app.stak.nativeapp.data.catalog.ReleaseFeed
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.HomeFeed
+import app.stak.nativeapp.data.HomeRow
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.TitleDetails
 
 /** Isolated local artwork/catalog only; no owner accounts or acquisition calls. */
 class PremiumHomeUiTest {

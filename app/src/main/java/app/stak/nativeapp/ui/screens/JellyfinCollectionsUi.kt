@@ -13,6 +13,9 @@ import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.library.JellyfinCollection
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
 
 @Composable internal fun JellyfinCollectionSheet(browser:JellyfinBrowserViewModel,onDismiss:()->Unit) {
     val catalog by browser.catalog.collectAsState();val busy by browser.catalogBusy.collectAsState()

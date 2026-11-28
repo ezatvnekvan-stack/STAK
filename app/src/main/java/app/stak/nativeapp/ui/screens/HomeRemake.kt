@@ -26,6 +26,7 @@ import app.stak.nativeapp.ui.theme.*
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.stak.nativeapp.data.net.text
 
 /** The global release board: Trakt's anticipated list, TMDb dates where known. */
 @Composable

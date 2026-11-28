@@ -2,6 +2,12 @@ package app.stak.nativeapp.data
 import com.google.gson.JsonParser
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.acquisition.episodeMatches
+import app.stak.nativeapp.data.acquisition.filteredSources
+import app.stak.nativeapp.data.acquisition.parseSourceRelease
+import app.stak.nativeapp.data.acquisition.seasonPackMatches
+import app.stak.nativeapp.data.acquisition.SourceFilters
+import app.stak.nativeapp.data.acquisition.SourceRepository
 
 class SourceRepositoryTest {
     private val hash="a".repeat(40)

@@ -1,6 +1,23 @@
 # Architecture and development guide
 
-STAK is a standalone Kotlin/Jetpack Compose Android application. Keep the existing package structure, navigation, encrypted `SettingsStore` and Room schema/migrations. The installed application ID is `app.stak.nativeapp.parity` for the preview distribution.
+STAK is a standalone Kotlin/Jetpack Compose Android application. Keep the navigation, the encrypted `SettingsStore` and the Room schema/migrations. The installed application ID is `app.stak.nativeapp.parity` for the preview distribution.
+
+## Package layout
+
+`data/` is grouped by responsibility; put new code in the matching subpackage instead of the root.
+
+| Package | Holds |
+| --- | --- |
+| `data` (root) | shared models (`Models`, `WatchingModels`), the composition root (`AppServices`), `StakLog`, `DatabaseProvider`, sample data and two leftovers (`Presentation15`, `TrackingOverview`) that collide by name with UI declarations |
+| `data/net` | transport and provider clients: `HttpNetwork`, `DirectServices`, `DirectCatalog`, `DirectJellyfin`, `AddonSources`, `TorznabSources`, `MdbListRatings`, `WebDav`, the `JsonObject` helpers (`text`/`number`/`objects`) |
+| `data/settings` | `SettingsStore`, `SecureStorage`, `QualitySettings`, source settings, navigation/background preferences |
+| `data/cloud` | account sessions, snapshots, backup codec and local backup |
+| `data/catalog` | metadata, artwork, ratings, discovery, search ranking, home sections, calendar |
+| `data/library` | Jellyfin clients and sync, Torvia library, collections, delivery tracking, intelligence |
+| `data/acquisition` | Find Sources: cached session, source search, release parsing/specs, TorBox mutations |
+| `data/tracking` | journal, insights, stats, playback state, reminder planning |
+| `data/rules` | Auto-add rules, series center, watchlist |
+| `data/db` | Room entities, DAOs, the database and migrations |
 
 ## Data and services
 

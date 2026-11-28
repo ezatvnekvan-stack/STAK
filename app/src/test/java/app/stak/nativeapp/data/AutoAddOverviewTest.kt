@@ -5,6 +5,28 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.IOException
+import app.stak.nativeapp.data.rules.autoAddMode
+import app.stak.nativeapp.data.rules.HttpWatcherTransport
+import app.stak.nativeapp.data.rules.WatchEpisode
+import app.stak.nativeapp.data.rules.watchEpisodeReason
+import app.stak.nativeapp.data.rules.watchEpisodes
+import app.stak.nativeapp.data.rules.WatcherClient
+import app.stak.nativeapp.data.rules.WatcherCodec
+import app.stak.nativeapp.data.rules.WatcherConnection
+import app.stak.nativeapp.data.rules.WatcherDocument
+import app.stak.nativeapp.data.rules.WatcherFailure
+import app.stak.nativeapp.data.rules.watchFeatured
+import app.stak.nativeapp.data.rules.watchInProgress
+import app.stak.nativeapp.data.rules.WatchModes
+import app.stak.nativeapp.data.rules.watchNeedsAttention
+import app.stak.nativeapp.data.rules.WatchQualityProfile
+import app.stak.nativeapp.data.rules.watchRuleIdFor
+import app.stak.nativeapp.data.rules.WatchRuleModel
+import app.stak.nativeapp.data.rules.WatchRulePersistence
+import app.stak.nativeapp.data.rules.WatchRules
+import app.stak.nativeapp.data.rules.WatchRuleStatus
+import app.stak.nativeapp.data.rules.watchStatusLabel
+import app.stak.nativeapp.data.settings.NavigationPreferences
 
 class AutoAddOverviewTest {
     private val id=watchRuleIdFor("imdb:tt1234567")

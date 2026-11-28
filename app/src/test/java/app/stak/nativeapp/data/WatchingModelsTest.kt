@@ -3,6 +3,12 @@ package app.stak.nativeapp.data
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.*
+import app.stak.nativeapp.data.tracking.filterJournal
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.JournalPreferences
+import app.stak.nativeapp.data.tracking.SeriesPlan
+import app.stak.nativeapp.data.tracking.SeriesProgress
+import app.stak.nativeapp.data.tracking.seriesProgress
 
 class WatchingModelsTest {
     private val today=LocalDate.of(2026,10,29)

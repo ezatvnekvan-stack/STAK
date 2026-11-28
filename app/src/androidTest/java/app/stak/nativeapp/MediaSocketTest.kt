@@ -8,6 +8,10 @@ import java.net.*
 import java.security.MessageDigest
 import java.util.Base64
 import java.util.concurrent.*
+import app.stak.nativeapp.data.library.MediaLiveSync
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.settings.SettingsStore
 
 class MediaSocketTest {
     @Test fun authenticatedSocketTriggersReconciliationRespondsToKeepAliveAndStopsInBackground()=runBlocking {

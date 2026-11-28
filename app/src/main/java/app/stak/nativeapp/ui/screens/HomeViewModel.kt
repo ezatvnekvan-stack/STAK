@@ -3,13 +3,18 @@ package app.stak.nativeapp.ui.screens
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.stak.nativeapp.data.HomeFeed
-import app.stak.nativeapp.data.MediaRepository
+import app.stak.nativeapp.data.catalog.MediaRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.withPermit
 import app.stak.nativeapp.data.*
 import java.time.LocalDate
+import app.stak.nativeapp.data.catalog.ArtworkIndex
+import app.stak.nativeapp.data.catalog.CalendarRepository
+import app.stak.nativeapp.data.catalog.ReleaseFeed
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.UpcomingRelease
 
 class HomeViewModel(private val repository: MediaRepository = MediaRepository(),private val feedLoader:(suspend()->HomeFeed)? = null, private val calendar:CalendarRepository=CalendarRepository(), private val releaseLoader:suspend(List<MediaItem>,LocalDate,Boolean)->ReleaseFeed = {items,date,force->calendar.upcoming(items,date,force=force)},private val brandLoader:suspend(MediaItem)->MediaItem={repository.branding(it)}) : ViewModel() {
     private val _feed = MutableStateFlow<HomeFeed?>(null)

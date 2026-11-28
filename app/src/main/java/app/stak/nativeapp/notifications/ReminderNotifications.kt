@@ -13,7 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import app.stak.nativeapp.MainActivity
 import app.stak.nativeapp.R
-import app.stak.nativeapp.data.Reminder
+import app.stak.nativeapp.data.tracking.Reminder
 
 /**
  * Daily reminder channel and posting. Everything is best effort: a denied

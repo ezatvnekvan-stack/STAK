@@ -5,6 +5,11 @@ import androidx.lifecycle.viewModelScope
 import app.stak.nativeapp.data.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import app.stak.nativeapp.data.catalog.MediaRepository
+import app.stak.nativeapp.data.catalog.StreamingPicks
+import app.stak.nativeapp.data.DiscoverResult
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
 
 data class DiscoverShelf(val id:String,val items:List<MediaItem> = emptyList(),val loading:Boolean=true,val error:String?=null)
 data class DiscoverDeck(val shelves:List<DiscoverShelf> = listOf("top","trending","hidden").map{DiscoverShelf(it)})

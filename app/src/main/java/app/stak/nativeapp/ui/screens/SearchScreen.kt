@@ -27,6 +27,9 @@ import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.catalog.completionFor
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
 
 @Composable
 fun SearchScreen(viewModel: DiscoverViewModel, onOpenTitle: (MediaItem, String) -> Unit, watchIds: Set<String>, sharedScope: SharedTransitionScope?, animatedScope: AnimatedVisibilityScope?, onBack:()->Unit={}, onOpenPerson:(String)->Unit={}) {

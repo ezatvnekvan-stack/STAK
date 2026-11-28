@@ -3,6 +3,14 @@ package app.stak.nativeapp
 import app.stak.nativeapp.data.*
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.rules.WatcherCodec
+import app.stak.nativeapp.data.rules.WatchModes
+import app.stak.nativeapp.data.settings.QualityChoice
+import app.stak.nativeapp.data.settings.QualityPresets
+import app.stak.nativeapp.data.settings.summary
+import app.stak.nativeapp.data.settings.warnings
+import app.stak.nativeapp.data.settings.toRule
 
 class QualitySettingsTest {
     private fun movie()=MediaItem(id="tt1234567",imdbId="tt1234567",type="movie",name="A Movie")

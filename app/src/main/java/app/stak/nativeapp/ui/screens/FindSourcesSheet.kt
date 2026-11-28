@@ -42,6 +42,24 @@ import app.stak.nativeapp.ui.theme.*
 import coil.compose.AsyncImage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import app.stak.nativeapp.data.acquisition.filteredSources
+import app.stak.nativeapp.data.acquisition.resolutionStamp
+import app.stak.nativeapp.data.acquisition.seasonPackMatches
+import app.stak.nativeapp.data.acquisition.SourceFilters
+import app.stak.nativeapp.data.acquisition.SourceSpecs
+import app.stak.nativeapp.data.catalog.QualityReport
+import app.stak.nativeapp.data.catalog.sourceQualityReport
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.DirectServices
+import app.stak.nativeapp.data.net.number
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.net.TorBoxFile
+import app.stak.nativeapp.data.SourceRelease
+import app.stak.nativeapp.data.net.canImport
+import app.stak.nativeapp.data.net.sourceIdentity
+import app.stak.nativeapp.data.acquisition.sourceSpecs
 
 @Composable fun FindSourcesSheet(media:MediaItem,episodes:List<Episode>,viewModel:TitleViewModel,onDismiss:()->Unit,onOpenSettings:()->Unit,onOpenLibrary:()->Unit) {
     var qualityReport by remember{mutableStateOf<QualityReport?>(null)}

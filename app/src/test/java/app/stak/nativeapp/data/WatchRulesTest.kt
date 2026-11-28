@@ -6,6 +6,23 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.IOException
+import app.stak.nativeapp.data.cloud.cloudBackupKey
+import app.stak.nativeapp.data.rules.HttpWatcherTransport
+import app.stak.nativeapp.data.rules.watchEndpoint
+import app.stak.nativeapp.data.rules.WatcherClient
+import app.stak.nativeapp.data.rules.WatcherCodec
+import app.stak.nativeapp.data.rules.WatcherConnection
+import app.stak.nativeapp.data.rules.WatcherDocument
+import app.stak.nativeapp.data.rules.WatcherFailure
+import app.stak.nativeapp.data.rules.WatcherTokenError
+import app.stak.nativeapp.data.rules.WatchModes
+import app.stak.nativeapp.data.rules.watchRuleIdFor
+import app.stak.nativeapp.data.rules.WatchRuleModel
+import app.stak.nativeapp.data.rules.WatchRulePersistence
+import app.stak.nativeapp.data.rules.WatchRules
+import app.stak.nativeapp.data.rules.WatchRuleStatus
+import app.stak.nativeapp.data.rules.watchStatusFromRows
+import app.stak.nativeapp.data.rules.watchToken
 
 /**
  * Offline tests for the series-only Auto-add rules: payload shape (mirrors the

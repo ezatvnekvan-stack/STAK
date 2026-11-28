@@ -1,6 +1,7 @@
 package app.stak.nativeapp.data
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.catalog.titleFactsLine
 class TitleFactsTest {
     @Test fun yearRuntimeAndRatingAreOneLine(){
         assertEquals("2008 · 152 min · PG-13",titleFactsLine("2008","152 min","PG-13"))

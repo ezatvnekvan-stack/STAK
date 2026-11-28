@@ -5,6 +5,12 @@ import androidx.lifecycle.viewModelScope
 import app.stak.nativeapp.data.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import app.stak.nativeapp.data.library.JellyfinCatalog
+import app.stak.nativeapp.data.library.JellyfinCollection
+import app.stak.nativeapp.data.library.JellyfinCollections
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.DirectJellyfin
 
 class JellyfinBrowserViewModel(
     private val catalogLoader:suspend()->JellyfinCatalog={JellyfinCollections.catalog()},

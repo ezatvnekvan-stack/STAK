@@ -29,6 +29,13 @@ import org.junit.*
 import java.io.File
 import org.json.JSONObject
 import kotlin.math.abs
+import app.stak.nativeapp.data.catalog.HomeSections
+import app.stak.nativeapp.data.HomeFeed
+import app.stak.nativeapp.data.HomeRow
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.TitleDetails
 
 class PreviewTwelveTest {
     @get:Rule val compose=createComposeRule()

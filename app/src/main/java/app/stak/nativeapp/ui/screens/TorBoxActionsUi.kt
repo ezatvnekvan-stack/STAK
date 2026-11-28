@@ -16,6 +16,10 @@ import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.*
+import app.stak.nativeapp.data.acquisition.readTorrentUpload
+import app.stak.nativeapp.data.acquisition.TorrentUpload
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.net.TorBoxTorrent
 
 @Composable internal fun AddTorrentDialog(key:String,viewModel:TorBoxViewModel,onDismiss:()->Unit) {
     val busy by viewModel.actionBusy.collectAsState();val results by viewModel.addResults.collectAsState();val message by viewModel.actionMessage.collectAsState()

@@ -9,6 +9,23 @@ import kotlinx.coroutines.*
 import org.junit.*
 import org.junit.Assert.*
 import java.util.*
+import app.stak.nativeapp.data.cloud.CloudAccountController
+import app.stak.nativeapp.data.cloud.CloudBackupCodec
+import app.stak.nativeapp.data.cloud.CloudSnapshotStore
+import app.stak.nativeapp.data.db.AppDatabase
+import app.stak.nativeapp.data.db.PreferenceEntity
+import app.stak.nativeapp.data.db.WatchlistEntity
+import app.stak.nativeapp.data.net.CloudAccountGateway
+import app.stak.nativeapp.data.net.CloudAuth
+import app.stak.nativeapp.data.net.CloudConfig
+import app.stak.nativeapp.data.net.CloudFailure
+import app.stak.nativeapp.data.net.CloudRemote
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.db.TrackingEntity
+import app.stak.nativeapp.data.tracking.trackingEntity
+import app.stak.nativeapp.data.db.PreferenceDao
+import app.stak.nativeapp.data.db.TrackingDao
+import app.stak.nativeapp.data.db.WatchlistDao
 
 internal class FakeAccountCloud:CloudAccountGateway {
     override val config=CloudConfig("https://cloud.example.invalid","sb_publishable_synthetic")

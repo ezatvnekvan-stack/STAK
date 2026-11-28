@@ -14,10 +14,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.stak.nativeapp.data.CloudSnapshot
-import app.stak.nativeapp.data.CloudSnapshotStore
-import app.stak.nativeapp.data.LocalBackup
-import app.stak.nativeapp.data.LocalBackupException
+import app.stak.nativeapp.data.cloud.CloudSnapshot
+import app.stak.nativeapp.data.cloud.CloudSnapshotStore
+import app.stak.nativeapp.data.cloud.LocalBackup
+import app.stak.nativeapp.data.cloud.LocalBackupException
 import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.ui.components.GlassAlertDialog
 import app.stak.nativeapp.ui.components.StakButton
@@ -29,6 +29,7 @@ import app.stak.nativeapp.ui.theme.StakAccent
 import app.stak.nativeapp.ui.theme.StakText
 import app.stak.nativeapp.ui.theme.StakTextMuted
 import kotlinx.coroutines.launch
+import app.stak.nativeapp.data.net.text
 
 /**
  * Manual encrypted backup: the same logical snapshot the optional cloud account uses,

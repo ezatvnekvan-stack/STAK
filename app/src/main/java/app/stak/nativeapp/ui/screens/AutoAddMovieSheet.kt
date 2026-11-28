@@ -24,6 +24,17 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.rules.WatcherFailure
+import app.stak.nativeapp.data.rules.watchRuleError
+import app.stak.nativeapp.data.rules.WatchRules
+import app.stak.nativeapp.data.settings.QualityChoice
+import app.stak.nativeapp.data.settings.QualityPresets
+import app.stak.nativeapp.data.settings.QualityProfiles
+import app.stak.nativeapp.data.settings.summary
+import app.stak.nativeapp.data.settings.toRule
+import app.stak.nativeapp.data.settings.warnings
 
 /** Movie Auto-add, same shape as the series sheet: one status, one profile, one action. */
 @Composable fun AutoAddMovieSheet(media:MediaItem,onDismiss:()->Unit,onOpenSettings:()->Unit={}){

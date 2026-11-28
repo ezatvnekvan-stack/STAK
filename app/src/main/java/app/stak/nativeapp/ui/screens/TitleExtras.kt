@@ -30,6 +30,14 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import coil.compose.AsyncImage
 import kotlinx.coroutines.CancellationException
+import app.stak.nativeapp.data.catalog.MediaRepository
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.DirectServices
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.TitleDetails
+import app.stak.nativeapp.data.TitlePerson
+import app.stak.nativeapp.data.catalog.ImdbRating
 
 @Composable private fun ExtrasHeading(text: String) { Text(text.uppercase(), fontFamily = DotoFont, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, letterSpacing = 1.4.sp, color = StakText); Spacer(Modifier.height(12.dp)) }
 

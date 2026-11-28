@@ -15,6 +15,12 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import app.stak.nativeapp.data.library.DirectLibraryScanGateway
+import app.stak.nativeapp.data.library.LibraryScanGateway
+import app.stak.nativeapp.data.library.LibraryScanState
+import app.stak.nativeapp.data.library.reduceLibraryScan
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.tracking.jellyfinScope
 
 class LibraryScanViewModel(private val gateway:LibraryScanGateway=DirectLibraryScanGateway):ViewModel(){
     private val mutable=MutableStateFlow(LibraryScanState());val state:StateFlow<LibraryScanState> = mutable

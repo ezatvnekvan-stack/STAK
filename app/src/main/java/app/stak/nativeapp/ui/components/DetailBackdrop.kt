@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.sin
+import app.stak.nativeapp.data.net.array
 
 /**
  * Details backdrop: a vertical tint from the artwork palette, a sparse dot grid

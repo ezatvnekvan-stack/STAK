@@ -6,6 +6,18 @@ import org.junit.*
 import java.net.ServerSocket
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import app.stak.nativeapp.data.acquisition.DirectTorBoxMutations
+import app.stak.nativeapp.data.acquisition.parseMagnetInput
+import app.stak.nativeapp.data.acquisition.SourceMaterials
+import app.stak.nativeapp.data.acquisition.torrentInfoHash
+import app.stak.nativeapp.data.acquisition.TorrentUpload
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.NabFailure
+import app.stak.nativeapp.data.net.NabMaterial
+import app.stak.nativeapp.data.net.TorznabIndexer
+import app.stak.nativeapp.data.net.TorznabStore
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.SourceRelease
 
 class CachedPrivateProtocolTest {
  private lateinit var server:ServerSocket;private val worker=Executors.newSingleThreadExecutor();private var previous:SettingsStore?=null;private lateinit var prefix:String

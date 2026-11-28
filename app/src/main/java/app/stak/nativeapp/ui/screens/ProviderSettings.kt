@@ -27,6 +27,12 @@ import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.launch
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.catalog.ImdbRatingsCache
+import app.stak.nativeapp.data.catalog.ImdbRatingsScheduler
+import app.stak.nativeapp.data.catalog.ImdbRatingsWanted
+import app.stak.nativeapp.data.rules.watchRelative
 
 @Composable
 fun ProviderSettings(id: String, controller: ConnectionSettingsController, onBack: () -> Unit, backLabel:String="All settings") {
@@ -222,28 +228,28 @@ private fun JellyfinProviderSettings(c: ConnectionSettingsController, s: Connect
     var episodes by remember { mutableStateOf(settings.imdbEpisodeRatingsEnabled) }
     var wifiOnly by remember { mutableStateOf(settings.imdbRatingsWifiOnly) }
     var keepFiles by remember { mutableStateOf(settings.imdbRatingsKeepFiles) }
-    var snapshot by remember { mutableStateOf(app.stak.nativeapp.data.ImdbRatingsCache.snapshot()) }
+    var snapshot by remember { mutableStateOf(app.stak.nativeapp.data.catalog.ImdbRatingsCache.snapshot()) }
     var busy by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
-    fun reload() { snapshot = app.stak.nativeapp.data.ImdbRatingsCache.snapshot() }
+    fun reload() { snapshot = app.stak.nativeapp.data.catalog.ImdbRatingsCache.snapshot() }
 
     LaunchedEffect(busy) {
         if (!busy) return@LaunchedEffect
-        val before = app.stak.nativeapp.data.ImdbRatingsCache.snapshot()?.updated
+        val before = app.stak.nativeapp.data.catalog.ImdbRatingsCache.snapshot()?.updated
         repeat(45) {
             kotlinx.coroutines.delay(2000)
-            val current = app.stak.nativeapp.data.ImdbRatingsCache.snapshot()?.updated
+            val current = app.stak.nativeapp.data.catalog.ImdbRatingsCache.snapshot()?.updated
             if (current != null && current != before) {
-                snapshot = app.stak.nativeapp.data.ImdbRatingsCache.snapshot()
+                snapshot = app.stak.nativeapp.data.catalog.ImdbRatingsCache.snapshot()
                 busy = false
                 note = "Downloaded and filtered."
                 return@LaunchedEffect
             }
             if (!busy) return@LaunchedEffect
         }
-        snapshot = app.stak.nativeapp.data.ImdbRatingsCache.snapshot()
+        snapshot = app.stak.nativeapp.data.catalog.ImdbRatingsCache.snapshot()
         busy = false
         note = "It is still running in the background; check back later."
     }
@@ -259,8 +265,8 @@ private fun JellyfinProviderSettings(c: ConnectionSettingsController, s: Connect
             MetadataToggle("Daily IMDb ratings", enabled, true) {
                 enabled = it
                 settings.imdbDailyRatingsEnabled = it
-                if (!it) app.stak.nativeapp.data.ImdbRatingsCache.clear()
-                app.stak.nativeapp.data.ImdbRatingsScheduler.apply(context, it, wifiOnly)
+                if (!it) app.stak.nativeapp.data.catalog.ImdbRatingsCache.clear()
+                app.stak.nativeapp.data.catalog.ImdbRatingsScheduler.apply(context, it, wifiOnly)
                 reload()
             }
             MetadataToggle("Episode ratings", episodes, enabled) {
@@ -270,20 +276,20 @@ private fun JellyfinProviderSettings(c: ConnectionSettingsController, s: Connect
             MetadataToggle("Wi-Fi only", wifiOnly, enabled) {
                 wifiOnly = it
                 settings.imdbRatingsWifiOnly = it
-                app.stak.nativeapp.data.ImdbRatingsScheduler.apply(context, enabled, it)
+                app.stak.nativeapp.data.catalog.ImdbRatingsScheduler.apply(context, enabled, it)
             }
             MetadataToggle("Keep daily files (instant lookups)", keepFiles, enabled) {
                 keepFiles = it
                 settings.imdbRatingsKeepFiles = it
-                if (!it) app.stak.nativeapp.data.ImdbRatingsCache.removeRawFiles()
+                if (!it) app.stak.nativeapp.data.catalog.ImdbRatingsCache.removeRawFiles()
                 reload()
             }
         }
         Spacer(Modifier.height(8.dp))
         Text(
             snapshot?.let { value ->
-                "Updated ${app.stak.nativeapp.data.watchRelative(value.updated)} · ${value.titles.size} titles · ${value.episodes.size} episodes" +
-                    if (app.stak.nativeapp.data.ImdbRatingsCache.hasFiles()) " · files on device" else ""
+                "Updated ${app.stak.nativeapp.data.rules.watchRelative(value.updated)} · ${value.titles.size} titles · ${value.episodes.size} episodes" +
+                    if (app.stak.nativeapp.data.catalog.ImdbRatingsCache.hasFiles()) " · files on device" else ""
             } ?: if (busy) "Downloading the daily datasets…" else "Not downloaded yet. The first run keeps titles you open, follow or add to the watchlist.",
             fontFamily = SpaceMonoFont, fontSize = 10.sp, lineHeight = 15.sp, color = StakTextMuted
         )
@@ -292,12 +298,12 @@ private fun JellyfinProviderSettings(c: ConnectionSettingsController, s: Connect
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             StakButton(if (busy) "Working…" else "Update now", {
                 busy = true; note = null
-                scope.launch { app.stak.nativeapp.data.ImdbRatingsScheduler.syncNow(context, wifiOnly) }
+                scope.launch { app.stak.nativeapp.data.catalog.ImdbRatingsScheduler.syncNow(context, wifiOnly) }
             }, enabled = enabled && !busy, variant = StakButtonVariant.Ghost)
             StakButton("Refresh", { reload() }, variant = StakButtonVariant.Ghost)
             StakButton("Clear cache", {
-                app.stak.nativeapp.data.ImdbRatingsCache.clear()
-                app.stak.nativeapp.data.ImdbRatingsWanted.clear(settings)
+                app.stak.nativeapp.data.catalog.ImdbRatingsCache.clear()
+                app.stak.nativeapp.data.catalog.ImdbRatingsWanted.clear(settings)
                 reload(); note = "Removed. The next update starts collecting again."
             }, variant = StakButtonVariant.Ghost)
         }

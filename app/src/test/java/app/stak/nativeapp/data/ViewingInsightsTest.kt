@@ -6,6 +6,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneOffset
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.ViewingInsights
+import app.stak.nativeapp.data.tracking.viewingInsights
 
 class ViewingInsightsTest {
 

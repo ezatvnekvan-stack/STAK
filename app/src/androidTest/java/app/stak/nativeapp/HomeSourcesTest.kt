@@ -8,6 +8,12 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.screens.*
 import org.junit.*
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.HomeFeed
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.SourceRelease
 
 class HomeSourcesTest {
     @get:Rule val compose=createComposeRule()

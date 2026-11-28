@@ -17,6 +17,17 @@ import app.stak.nativeapp.ui.theme.StakTheme
 import kotlinx.coroutines.*
 import org.junit.*
 import java.io.File
+import app.stak.nativeapp.data.acquisition.MagnetInput
+import app.stak.nativeapp.data.acquisition.TorBoxMutations
+import app.stak.nativeapp.data.acquisition.TorrentOperation
+import app.stak.nativeapp.data.acquisition.TorrentUpload
+import app.stak.nativeapp.data.acquisition.UnconfirmedTorrentMutation
+import app.stak.nativeapp.data.library.JellyfinCatalog
+import app.stak.nativeapp.data.library.JellyfinCollection
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.TorBoxTorrent
+import app.stak.nativeapp.data.settings.SettingsStore
 
 class LibraryActionsExperienceTest {
     @get:Rule val compose=createComposeRule()

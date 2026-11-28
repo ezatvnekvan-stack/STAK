@@ -23,6 +23,11 @@ import coil.compose.AsyncImage
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.stak.nativeapp.data.catalog.CinematicArtwork
+import app.stak.nativeapp.data.catalog.ReleaseEvent
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
 
 @Composable internal fun ComingUpShelf(events:List<ReleaseEvent>,today:LocalDate,loading:Boolean,error:String?,retry:()->Unit,onOpen:(MediaItem)->Unit){
     Column(Modifier.fillMaxWidth().padding(bottom=26.dp)){

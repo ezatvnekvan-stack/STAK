@@ -5,6 +5,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.IOException
+import app.stak.nativeapp.data.net.DirectConnectionGateway
+import app.stak.nativeapp.data.net.normalizedCredential
 
 class ConnectionGatewayTest {
     @Test fun tmdbReadTokenUsesBearerWithoutApiQuery() = runBlocking {

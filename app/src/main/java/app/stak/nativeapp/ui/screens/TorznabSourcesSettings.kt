@@ -9,6 +9,14 @@ import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.*
+import app.stak.nativeapp.data.acquisition.SourceSettings
+import app.stak.nativeapp.data.acquisition.StoredSourceSettings
+import app.stak.nativeapp.data.net.NabFailure
+import app.stak.nativeapp.data.net.normalizeTorznabIndexer
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.net.TorznabClient
+import app.stak.nativeapp.data.net.TorznabIndexer
+import app.stak.nativeapp.data.settings.normalized
 
 @Composable fun TorznabSourcesSettings(sources:SourceSettings=StoredSourceSettings(),candidate:TorznabIndexer?=null,onConsumed:()->Unit={}){
     val loaded=remember(sources){runCatching{sources.indexers()}};var entries by remember{mutableStateOf(loaded.getOrDefault(emptyList()))};val scope=rememberCoroutineScope();var saving by remember{mutableStateOf(false)};var editor by remember{mutableStateOf<TorznabIndexer?>(null)}

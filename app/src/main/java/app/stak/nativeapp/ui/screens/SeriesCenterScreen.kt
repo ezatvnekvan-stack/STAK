@@ -28,6 +28,26 @@ import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.time.LocalDate
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.number
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.rules.autoAddMode
+import app.stak.nativeapp.data.rules.seriesCenterEntries
+import app.stak.nativeapp.data.rules.SeriesCenterEntry
+import app.stak.nativeapp.data.rules.SeriesCenterEpisode
+import app.stak.nativeapp.data.rules.seriesCenterEpisodes
+import app.stak.nativeapp.data.rules.SeriesCenterRepository
+import app.stak.nativeapp.data.rules.SeriesCenterSnapshot
+import app.stak.nativeapp.data.rules.watchEpisodeReason
+import app.stak.nativeapp.data.rules.watchNeedsAttention
+import app.stak.nativeapp.data.rules.watchQuality
+import app.stak.nativeapp.data.rules.WatchRules
+import app.stak.nativeapp.data.rules.WatchRuleStatus
+import app.stak.nativeapp.data.settings.summary
+import app.stak.nativeapp.data.tracking.jellyfinScope
+import app.stak.nativeapp.data.tracking.sameSeries
 
 data class SeriesCenterState(val identity:String="",val busy:Boolean=false,val snapshot:SeriesCenterSnapshot=SeriesCenterSnapshot(),val error:String?=null)
 class SeriesCenterViewModel(private val loader:suspend(MediaItem)->SeriesCenterSnapshot={SeriesCenterRepository().load(it)}):ViewModel(){

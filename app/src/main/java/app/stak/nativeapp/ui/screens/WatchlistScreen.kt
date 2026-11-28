@@ -17,6 +17,12 @@ import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.catalog.SearchIndex
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.tracking.filterSavedTitles
+import app.stak.nativeapp.data.tracking.WatchlistPreferences
 
 @Composable fun WatchlistScreen(onOpenTitle:(MediaItem,String)->Unit,onBrowseDiscover:()->Unit,viewModel:WatchlistViewModel,sharedScope:SharedTransitionScope?,animatedScope:AnimatedVisibilityScope?,watchedIds:Set<String> = emptySet()) {
     val all by viewModel.items.collectAsState();val prefs by viewModel.preferences.collectAsState();val busy by viewModel.busy.collectAsState();val error by viewModel.error.collectAsState()

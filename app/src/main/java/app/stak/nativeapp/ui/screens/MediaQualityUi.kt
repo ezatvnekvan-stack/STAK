@@ -12,6 +12,21 @@ import androidx.compose.ui.text.font.FontWeight
 import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.catalog.compatibilityWarnings
+import app.stak.nativeapp.data.catalog.FactConfidence
+import app.stak.nativeapp.data.catalog.QualityReport
+import app.stak.nativeapp.data.catalog.verifiedQuality
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.library.JellyfinIntelligence
+import app.stak.nativeapp.data.library.JellyfinPlayback
+import app.stak.nativeapp.data.library.readPlaybackDevice
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.settings.compactQualityConfidence
+import app.stak.nativeapp.data.settings.compactQualityFacts
+import app.stak.nativeapp.data.net.number
+import app.stak.nativeapp.data.net.objects
 
 @Composable fun MediaQualityDialog(report:QualityReport,onDismiss:()->Unit,alternatives:List<QualityReport> = emptyList()){
     var expanded by remember(report){mutableStateOf(false)};var compare by remember(report){mutableStateOf<QualityReport?>(null)}

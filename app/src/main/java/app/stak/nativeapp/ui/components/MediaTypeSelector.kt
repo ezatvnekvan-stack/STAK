@@ -16,6 +16,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.net.text
 
 /**
  * Content-type filters as the app's one glass segment bar: hairline dividers,

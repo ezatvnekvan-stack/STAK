@@ -16,6 +16,11 @@ import java.io.File
 import java.net.ServerSocket
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicReference
+import app.stak.nativeapp.data.library.ApprovalStore
+import app.stak.nativeapp.data.library.LibraryFilterConnection
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.torboxScope
 
 /** Emulator-only loopback service; never accesses an owner account. */
 class UnifiedLibraryUiTest {

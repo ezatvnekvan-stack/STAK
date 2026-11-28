@@ -5,6 +5,18 @@ import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.LocalDate
+import app.stak.nativeapp.data.catalog.CalendarRepository
+import app.stak.nativeapp.data.catalog.HomeSections
+import app.stak.nativeapp.data.catalog.parseTraktItems
+import app.stak.nativeapp.data.catalog.releaseCountdown
+import app.stak.nativeapp.data.catalog.ReleaseEvent
+import app.stak.nativeapp.data.catalog.ReleaseFeed
+import app.stak.nativeapp.data.catalog.TraktCatalog
+import app.stak.nativeapp.data.catalog.TraktPage
+import app.stak.nativeapp.data.catalog.upcomingHomeEvents
+import app.stak.nativeapp.data.catalog.upcomingLogo
+import app.stak.nativeapp.data.catalog.upcomingMovieRelease
+import app.stak.nativeapp.data.net.array
 
 class HomeIntelligenceTest {
     private val today=LocalDate.of(2026,10,28)

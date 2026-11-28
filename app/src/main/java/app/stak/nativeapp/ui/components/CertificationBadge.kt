@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.net.text
 
 /** Compact film-classification stamp. Keeps the provider's actual rating, never invents one. */
 @Composable fun CertificationBadge(value: String?, modifier: Modifier = Modifier) {

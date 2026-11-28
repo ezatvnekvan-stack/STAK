@@ -33,6 +33,21 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.individualWatches
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.movieResumeLabel
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.tracking.filterJournal
+import app.stak.nativeapp.data.tracking.historyDateLabel
+import app.stak.nativeapp.data.tracking.HistoryGroup
+import app.stak.nativeapp.data.tracking.journalDay
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.JournalPreferences
+import app.stak.nativeapp.data.tracking.streak
+import app.stak.nativeapp.data.tracking.ViewingInsights
+import app.stak.nativeapp.data.WatchingRow
+import app.stak.nativeapp.data.tracking.viewingInsights
 
 @Composable internal fun WatchingTitleRow(row:WatchingRow,onOpen:()->Unit,onMark:()->Unit,onMenu:()->Unit){
     Column{

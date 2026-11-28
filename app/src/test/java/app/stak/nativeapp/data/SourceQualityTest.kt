@@ -1,6 +1,8 @@
 package app.stak.nativeapp.data
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.catalog.bestQualityOrder
+import app.stak.nativeapp.data.catalog.sourceQualitySummary
 class SourceQualityTest {
     @Test fun resolutionOutranksSeedCountAndSize(){val hd=SourceRelease("1080p",resolution="1080p",seeders=999,sizeBytes=999999);val uhd=SourceRelease("2160p",resolution="2160p",seeders=1,sizeBytes=1);assertEquals(listOf(uhd,hd),bestQualityOrder(listOf(hd,uhd),emptySet(),false))}
     @Test fun remuxWinsWithinResolution(){val web=SourceRelease("Movie 2160p WEB-DL",resolution="2160p",webdl=true,dolbyVision=true);val remux=web.copy(name="Movie 2160p REMUX",remux=true,dolbyVision=false);assertEquals(remux,bestQualityOrder(listOf(web,remux),emptySet(),false).first())}

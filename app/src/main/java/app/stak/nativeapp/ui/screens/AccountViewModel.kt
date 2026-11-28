@@ -3,12 +3,17 @@ package app.stak.nativeapp.ui.screens
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.stak.nativeapp.data.ApiClient
-import app.stak.nativeapp.data.SettingsStore
+import app.stak.nativeapp.data.net.ApiClient
+import app.stak.nativeapp.data.settings.SettingsStore
 import app.stak.nativeapp.ui.theme.StakAccent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import app.stak.nativeapp.data.catalog.HomeSections
+import app.stak.nativeapp.data.settings.BackgroundStyle
+import app.stak.nativeapp.data.catalog.HomeSection
+import app.stak.nativeapp.data.net.DirectServices
+import app.stak.nativeapp.data.settings.NavigationPreferences
 
 enum class ConnectionState { Unknown, Checking, Online, Offline }
 
@@ -38,8 +43,8 @@ class AccountViewModel(private val settings: SettingsStore, private val onDailyR
     private val _haptics = MutableStateFlow(settings.haptics)
     val haptics: StateFlow<Boolean> = _haptics
     private val _backgroundStyle = MutableStateFlow(settings.backgroundStyle)
-    val backgroundStyle: StateFlow<app.stak.nativeapp.data.BackgroundStyle> = _backgroundStyle
-    fun setBackgroundStyle(value: app.stak.nativeapp.data.BackgroundStyle) {
+    val backgroundStyle: StateFlow<app.stak.nativeapp.data.settings.BackgroundStyle> = _backgroundStyle
+    fun setBackgroundStyle(value: app.stak.nativeapp.data.settings.BackgroundStyle) {
         settings.backgroundStyle = value
         _backgroundStyle.value = value
     }
@@ -48,12 +53,12 @@ class AccountViewModel(private val settings: SettingsStore, private val onDailyR
     private val _dailyReminder = MutableStateFlow(settings.dailyReminder)
     val dailyReminder: StateFlow<Boolean> = _dailyReminder
 
-    private val _navigation = MutableStateFlow(app.stak.nativeapp.data.NavigationPreferences.read(settings.navigationJson))
+    private val _navigation = MutableStateFlow(app.stak.nativeapp.data.settings.NavigationPreferences.read(settings.navigationJson))
     val navigation: StateFlow<List<String>> = _navigation
 
     fun setNavigation(id: String, enabled: Boolean) {
         val next = if (enabled) _navigation.value + id else _navigation.value.filter { it != id }
-        _navigation.value = app.stak.nativeapp.data.NavigationPreferences.normalize(next)
+        _navigation.value = app.stak.nativeapp.data.settings.NavigationPreferences.normalize(next)
         settings.navigationJson = com.google.gson.Gson().toJson(_navigation.value)
     }
 
@@ -67,8 +72,8 @@ class AccountViewModel(private val settings: SettingsStore, private val onDailyR
         settings.navigationJson = com.google.gson.Gson().toJson(next)
     }
 
-    private val _homeSections = MutableStateFlow(app.stak.nativeapp.data.HomeSections.read(settings.homeRowsJson))
-    val homeSections: StateFlow<List<app.stak.nativeapp.data.HomeSection>> = _homeSections
+    private val _homeSections = MutableStateFlow(app.stak.nativeapp.data.catalog.HomeSections.read(settings.homeRowsJson))
+    val homeSections: StateFlow<List<app.stak.nativeapp.data.catalog.HomeSection>> = _homeSections
 
     fun setHomeSection(id: String, enabled: Boolean) {
         _homeSections.value = _homeSections.value.map { if (it.id == id) it.copy(enabled = enabled) else it }
@@ -151,7 +156,7 @@ class AccountViewModel(private val settings: SettingsStore, private val onDailyR
                 _message.value = "No TorBox key configured"
                 return@launch
             }
-            val result = try { Result.success(app.stak.nativeapp.data.DirectServices.account(_torboxKey.value.trim())) }
+            val result = try { Result.success(app.stak.nativeapp.data.net.DirectServices.account(_torboxKey.value.trim())) }
             catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
             catch (error: Exception) { Result.failure(error) }
             if (result.isSuccess) {

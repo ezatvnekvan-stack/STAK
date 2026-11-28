@@ -6,6 +6,12 @@ import kotlinx.coroutines.runBlocking
 import org.junit.*
 import java.net.*
 import java.util.concurrent.*
+import app.stak.nativeapp.data.library.JellyfinJournal
+import app.stak.nativeapp.data.library.JellyfinPlayback
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.JellyfinHttpFailure
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.library.ContinueFeed
 
 class TrackingRecoveryProtocolTest {
     private lateinit var server:ServerSocket;private val executor=Executors.newSingleThreadExecutor();private var previous:SettingsStore?=null;private lateinit var prefix:String

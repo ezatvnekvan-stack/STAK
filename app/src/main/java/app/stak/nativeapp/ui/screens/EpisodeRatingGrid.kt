@@ -1,4 +1,4 @@
-﻿@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package app.stak.nativeapp.ui.screens
 
 import androidx.compose.foundation.background
@@ -22,6 +22,14 @@ import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.StakButton
 import app.stak.nativeapp.ui.components.StakButtonVariant
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.catalog.EpisodeGrid
+import app.stak.nativeapp.data.catalog.EpisodeRatingBands
+import app.stak.nativeapp.data.catalog.ImdbLocalIndex
+import app.stak.nativeapp.data.catalog.ImdbRatingsCache
+import app.stak.nativeapp.data.catalog.ImdbRatingsCoordinator
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.net.number
+import app.stak.nativeapp.data.net.text
 
 /**
  * The monochrome mark used instead of the "rating grid" label: the IMDb badge

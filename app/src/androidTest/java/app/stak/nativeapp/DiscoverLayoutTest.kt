@@ -16,6 +16,11 @@ import app.stak.nativeapp.ui.screens.*
 import app.stak.nativeapp.ui.theme.*
 import org.junit.*
 import java.io.File
+import app.stak.nativeapp.data.catalog.DiscoveryFilters
+import app.stak.nativeapp.data.catalog.DiscoveryOption
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
 
 class DiscoverLayoutTest {
     @get:Rule val compose=createComposeRule()

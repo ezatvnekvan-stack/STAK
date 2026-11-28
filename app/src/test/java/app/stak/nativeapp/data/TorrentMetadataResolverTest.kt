@@ -2,6 +2,11 @@ package app.stak.nativeapp.data
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.acquisition.TorrentMetadataResolver
+import app.stak.nativeapp.data.acquisition.TorrentTitleQuery
+import app.stak.nativeapp.data.net.TorBoxFile
+import app.stak.nativeapp.data.net.TorBoxTorrent
+import app.stak.nativeapp.data.acquisition.torrentTitleQuery
 
 class TorrentMetadataResolverTest {
     @Test fun aLaterSeasonYearCanMatchTheUniqueEarlierSeries()=runBlocking {

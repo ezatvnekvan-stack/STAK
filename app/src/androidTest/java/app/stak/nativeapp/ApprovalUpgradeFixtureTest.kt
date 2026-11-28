@@ -3,6 +3,11 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.stak.nativeapp.data.*
 import org.junit.Test
 import org.junit.Assert.*
+import app.stak.nativeapp.data.library.ApprovalStore
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SecureStorage
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.torboxScope
 
 /** Disposable emulator data, never shipped in the application APK. */
 class ApprovalUpgradeFixtureTest {

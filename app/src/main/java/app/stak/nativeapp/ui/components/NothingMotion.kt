@@ -22,6 +22,9 @@ import coil.request.ImageRequest
 import java.util.Locale
 import kotlin.math.roundToInt
 import androidx.compose.animation.*
+import app.stak.nativeapp.data.net.number
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.StakLog
 
 /** One entrance per saved screen/item identity, never a repeating scroll effect. */
 @Composable fun rememberNothingReveal(identity:String,order:Int=0,duration:Int=StakMotion.Standard):State<Float> {

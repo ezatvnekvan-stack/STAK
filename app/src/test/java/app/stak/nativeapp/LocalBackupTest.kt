@@ -5,6 +5,10 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.cloud.CloudBackupCodec
+import app.stak.nativeapp.data.cloud.LocalBackup
+import app.stak.nativeapp.data.cloud.LocalBackupException
+import app.stak.nativeapp.data.net.text
 
 class LocalBackupTest {
     private fun snapshot()=JsonParser.parseString("""

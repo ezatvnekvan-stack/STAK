@@ -4,6 +4,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import app.stak.nativeapp.data.catalog.Appearance
+import app.stak.nativeapp.data.net.text
 
 // STAK Nothing palette — mirrors src/index.css tokens.
 val StakBackground = Color(0xFF080808)

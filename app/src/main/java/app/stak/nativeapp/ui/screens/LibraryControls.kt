@@ -12,9 +12,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.stak.nativeapp.data.LibraryFilters
+import app.stak.nativeapp.data.library.LibraryFilters
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.net.text
 
 @Composable internal fun LibrarySearch(query:String,onQuery:(String) -> Unit,onFilters:()->Unit,torbox:Boolean=false) {
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {

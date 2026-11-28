@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.net.text
 
 @Composable internal fun WatchlistSummary(movies:Int,series:Int){
     val text="$movies ${if(movies==1)"movie"else "movies"} · $series series"

@@ -2,6 +2,7 @@ package app.stak.nativeapp.data
 
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.catalog.SearchRanking
 
 class SearchRankingTest {
     @Test fun identityResolutionRecognizesLegacySavedIdsWithoutMergingDifferentKinds() {

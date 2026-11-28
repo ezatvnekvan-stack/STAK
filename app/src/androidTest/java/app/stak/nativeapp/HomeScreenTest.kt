@@ -10,7 +10,7 @@ import app.stak.nativeapp.ui.screens.HomeScreen
 import app.stak.nativeapp.ui.screens.HomeViewModel
 import app.stak.nativeapp.data.HomeFeed
 import app.stak.nativeapp.data.NativeRuntime
-import app.stak.nativeapp.data.SettingsStore
+import app.stak.nativeapp.data.settings.SettingsStore
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
 import org.junit.Test

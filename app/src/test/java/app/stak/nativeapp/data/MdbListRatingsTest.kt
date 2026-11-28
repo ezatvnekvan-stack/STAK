@@ -3,6 +3,7 @@ import com.google.gson.JsonParser
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.net.MdbListRatings
 
 class MdbListRatingsTest {
     private fun json(s: String) = JsonParser.parseString(s).asJsonObject

@@ -2,6 +2,11 @@ package app.stak.nativeapp.data
 
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.rules.WatchModes
+import app.stak.nativeapp.data.settings.QualityChoice
+import app.stak.nativeapp.data.settings.QualityPresets
+import app.stak.nativeapp.data.settings.QualityProfileCodec
+import app.stak.nativeapp.data.settings.QualityProfileDocument
 
 class QualityProfileDocumentTest {
     private val empty = QualityProfileDocument()

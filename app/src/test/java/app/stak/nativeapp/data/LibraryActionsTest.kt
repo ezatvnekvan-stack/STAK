@@ -4,6 +4,13 @@ import com.google.gson.Gson
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.ByteArrayInputStream
+import app.stak.nativeapp.data.acquisition.MAX_TORRENT_BYTES
+import app.stak.nativeapp.data.acquisition.parseMagnetBatch
+import app.stak.nativeapp.data.acquisition.parseMagnetInput
+import app.stak.nativeapp.data.acquisition.readTorrentUpload
+import app.stak.nativeapp.data.acquisition.TorrentUpload
+import app.stak.nativeapp.data.acquisition.validateTorrentUpload
+import app.stak.nativeapp.data.library.groupJellyfinVersions
 
 class LibraryActionsTest {
     private val hash="a".repeat(40)

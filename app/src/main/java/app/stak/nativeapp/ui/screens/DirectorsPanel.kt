@@ -16,6 +16,9 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.DirectServices
+import app.stak.nativeapp.data.net.text
 
 @Composable
 fun DirectorsPanel(onOpenTitle: (MediaItem, String) -> Unit) {

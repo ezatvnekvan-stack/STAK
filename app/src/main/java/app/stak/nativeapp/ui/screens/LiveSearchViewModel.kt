@@ -5,6 +5,13 @@ import androidx.lifecycle.viewModelScope
 import app.stak.nativeapp.data.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import app.stak.nativeapp.data.catalog.jellyfinIdentityKeys
+import app.stak.nativeapp.data.catalog.MediaRepository
+import app.stak.nativeapp.data.catalog.normalizedSearch
+import app.stak.nativeapp.data.catalog.providerSearchQuery
+import app.stak.nativeapp.data.catalog.rankedSearch
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.sameIdentity
 
 class LiveSearchViewModel(private val loader:suspend(String)->List<MediaItem> = {q->MediaRepository().discover("all","popular",q,1).items}):ViewModel(){
     private val _query=MutableStateFlow("");val query:StateFlow<String> = _query

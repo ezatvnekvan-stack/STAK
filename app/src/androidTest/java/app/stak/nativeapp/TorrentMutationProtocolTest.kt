@@ -7,6 +7,11 @@ import org.junit.*
 import java.net.ServerSocket
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import app.stak.nativeapp.data.acquisition.DirectTorBoxMutations
+import app.stak.nativeapp.data.acquisition.parseMagnetInput
+import app.stak.nativeapp.data.acquisition.TorrentOperation
+import app.stak.nativeapp.data.acquisition.TorrentUpload
+import app.stak.nativeapp.data.acquisition.UnconfirmedTorrentMutation
 
 class TorrentMutationProtocolTest {
     private lateinit var server:ServerSocket;private val executor=Executors.newSingleThreadExecutor()

@@ -2,16 +2,43 @@ package app.stak.nativeapp.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.stak.nativeapp.data.canImport
-import app.stak.nativeapp.data.sourceIdentity
+import app.stak.nativeapp.data.net.canImport
+import app.stak.nativeapp.data.net.sourceIdentity
 import app.stak.nativeapp.data.Episode
-import app.stak.nativeapp.data.MediaRepository
+import app.stak.nativeapp.data.catalog.MediaRepository
 import app.stak.nativeapp.data.TitleDetails
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import app.stak.nativeapp.data.catalog.CinematicArtwork
+import app.stak.nativeapp.data.catalog.ImdbRating
+import app.stak.nativeapp.data.acquisition.CachedSourceSession
+import app.stak.nativeapp.data.acquisition.CachedSourceSnapshot
+import app.stak.nativeapp.data.acquisition.episodeMatches
+import app.stak.nativeapp.data.acquisition.PreparedSource
+import app.stak.nativeapp.data.acquisition.seasonPackMatches
+import app.stak.nativeapp.data.acquisition.SourceMaterials
+import app.stak.nativeapp.data.acquisition.SourceRepository
+import app.stak.nativeapp.data.acquisition.SourceSearch
+import app.stak.nativeapp.data.acquisition.UnconfirmedTorrentMutation
+import app.stak.nativeapp.data.library.DeliveryTracking
+import app.stak.nativeapp.data.library.JellyfinPlayback
+import app.stak.nativeapp.data.library.TorviaLibrary
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.AddonSearchResult
+import app.stak.nativeapp.data.net.NabFailure
+import app.stak.nativeapp.data.net.NabQuery
+import app.stak.nativeapp.data.net.sharedMdbList
+import app.stak.nativeapp.data.net.StreamAddonStore
+import app.stak.nativeapp.data.net.TorznabStore
+import app.stak.nativeapp.data.settings.warnings
+import app.stak.nativeapp.data.SourceRelease
+import app.stak.nativeapp.data.tracking.credentialScope
+import app.stak.nativeapp.data.tracking.jellyfinScope
+import app.stak.nativeapp.data.tracking.torboxScope
 
-class TitleViewModel(private val repository: MediaRepository = MediaRepository(), private val detailsLoader: suspend (String, String) -> TitleDetails = repository::fastDetails, private val sourceLoader: (suspend (String, String, Episode?) -> List<app.stak.nativeapp.data.SourceRelease>)? = null, private val cacheLoader:suspend(List<String>,String)->Set<String> = app.stak.nativeapp.data.SourceRepository::cached, private val addLoader:suspend(app.stak.nativeapp.data.SourceRelease,String)->String = app.stak.nativeapp.data.SourceRepository::add,private val packSizeLoader:suspend(List<String>,String)->Map<String,Long> = app.stak.nativeapp.data.SourceRepository::torrentSizes,private val materialLoader:suspend(app.stak.nativeapp.data.SourceRelease,String)->app.stak.nativeapp.data.PreparedSource=app.stak.nativeapp.data.SourceMaterials::prepare,private val seasonLoader:suspend(String,Int)->List<Episode> = repository::seasonDetails,private val progressiveSearch:(suspend(app.stak.nativeapp.data.NabQuery,suspend(app.stak.nativeapp.data.AddonSearchResult)->Unit)->app.stak.nativeapp.data.AddonSearchResult)?=null) : ViewModel() {
+class TitleViewModel(private val repository: MediaRepository = MediaRepository(), private val detailsLoader: suspend (String, String) -> TitleDetails = repository::fastDetails, private val sourceLoader: (suspend (String, String, Episode?) -> List<app.stak.nativeapp.data.SourceRelease>)? = null, private val cacheLoader:suspend(List<String>,String)->Set<String> = app.stak.nativeapp.data.acquisition.SourceRepository::cached, private val addLoader:suspend(app.stak.nativeapp.data.SourceRelease,String)->String = app.stak.nativeapp.data.acquisition.SourceRepository::add,private val packSizeLoader:suspend(List<String>,String)->Map<String,Long> = app.stak.nativeapp.data.acquisition.SourceRepository::torrentSizes,private val materialLoader:suspend(app.stak.nativeapp.data.SourceRelease,String)->app.stak.nativeapp.data.acquisition.PreparedSource=app.stak.nativeapp.data.acquisition.SourceMaterials::prepare,private val seasonLoader:suspend(String,Int)->List<Episode> = repository::seasonDetails,private val progressiveSearch:(suspend(app.stak.nativeapp.data.net.NabQuery,suspend(app.stak.nativeapp.data.net.AddonSearchResult)->Unit)->app.stak.nativeapp.data.net.AddonSearchResult)?=null) : ViewModel() {
     private val _detail = MutableStateFlow<TitleDetails?>(null)
     val detail: StateFlow<TitleDetails?> = _detail
     private val _loading = MutableStateFlow(false)
@@ -69,7 +96,7 @@ class TitleViewModel(private val repository: MediaRepository = MediaRepository()
             // If the identity is already an IMDb id, warm the critic scores while the
             // metadata loads, so the ratings row fills in without a second wait.
             val quickImdb=source?.imdbId?.takeIf{it.matches(Regex("tt\\d+"))} ?: id.takeIf{it.matches(Regex("tt\\d+"))}
-            if(quickImdb!=null&&type.isNotBlank())viewModelScope.launch{runCatching{app.stak.nativeapp.data.sharedMdbList.prefetch(quickImdb,type)}}
+            if(quickImdb!=null&&type.isNotBlank())viewModelScope.launch{runCatching{app.stak.nativeapp.data.net.sharedMdbList.prefetch(quickImdb,type)}}
             runCatching { detailsLoader(type, id) }
                 .onSuccess {
                     if (token != detailToken) return@onSuccess
@@ -89,7 +116,7 @@ class TitleViewModel(private val repository: MediaRepository = MediaRepository()
                     if(runCatching{app.stak.nativeapp.data.NativeRuntime.settings.jellyfinConnected}.getOrDefault(false)) {
                         val sourceId=if(source?.isSeries==true&&source.episode!=null)source.jellyfinSeriesId else source?.jellyfinId
                         val media=it.item.copy(jellyfinId=sourceId ?: it.item.jellyfinId,jellyfinSeriesId=source?.jellyfinSeriesId ?: it.item.jellyfinSeriesId)
-                        remoteJob=viewModelScope.launch {try {val states=app.stak.nativeapp.data.JellyfinPlayback.watchedStates(media);if(token==detailToken)_remoteWatched.value=states}catch(cancelled:kotlinx.coroutines.CancellationException){throw cancelled}catch(_:Exception){}}
+                        remoteJob=viewModelScope.launch {try {val states=app.stak.nativeapp.data.library.JellyfinPlayback.watchedStates(media);if(token==detailToken)_remoteWatched.value=states}catch(cancelled:kotlinx.coroutines.CancellationException){throw cancelled}catch(_:Exception){}}
                     }
                 }
                 .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; if (token == detailToken) _error.value = "Could not load this title. Check the metadata settings and retry." }
@@ -117,14 +144,14 @@ class TitleViewModel(private val repository: MediaRepository = MediaRepository()
     val foundSources:StateFlow<Int> = _foundSources
     private val _cacheProgress=MutableStateFlow(0)
     val cacheProgress:StateFlow<Int> = _cacheProgress
-    private var cacheSession:app.stak.nativeapp.data.CachedSourceSession?=null
+    private var cacheSession:app.stak.nativeapp.data.acquisition.CachedSourceSession?=null
     private var sourceAccount=""
     private var sessionKey=""
     private var providerWarnings=emptyList<String>()
     private var packSizes=emptyMap<String,Long>()
     private val cacheMemo=linkedMapOf<String,Pair<Long,Boolean>>()
     private suspend fun memoCheck(hashes:List<String>,key:String):Set<String>{
-        val account=app.stak.nativeapp.data.credentialScope(key);val now=System.currentTimeMillis()
+        val account=app.stak.nativeapp.data.tracking.credentialScope(key);val now=System.currentTimeMillis()
         cacheMemo.entries.removeAll{now-it.value.first>300000}
         val fresh=hashes.filter{"$account:$it" !in cacheMemo}
         if(fresh.isNotEmpty()){
@@ -143,9 +170,9 @@ class TitleViewModel(private val repository: MediaRepository = MediaRepository()
     private val _addError=MutableStateFlow<String?>(null)
     val addError:StateFlow<String?> = _addError
 
-    private fun publishSources(snapshot:app.stak.nativeapp.data.CachedSourceSnapshot,token:Int){
+    private fun publishSources(snapshot:app.stak.nativeapp.data.acquisition.CachedSourceSnapshot,token:Int){
         if(token!=sourceToken)return
-        if(sourceAccount!=app.stak.nativeapp.data.torboxScope()){
+        if(sourceAccount!=app.stak.nativeapp.data.tracking.torboxScope()){
             _sources.value=emptyList();_cached.value=emptySet();_remainingSources.value=0;_foundSources.value=0
             throw kotlinx.coroutines.CancellationException("TorBox account changed")
         }
@@ -155,7 +182,7 @@ class TitleViewModel(private val repository: MediaRepository = MediaRepository()
     }
     private suspend fun packSizes(token:Int,type:String){
         if(type!="series")return
-        val hashes=_sources.value.filter{app.stak.nativeapp.data.seasonPackMatches(it.name,_season.value)&&it.infoHash !in packSizes}.mapNotNull{it.infoHash}.distinct()
+        val hashes=_sources.value.filter{app.stak.nativeapp.data.acquisition.seasonPackMatches(it.name,_season.value)&&it.infoHash !in packSizes}.mapNotNull{it.infoHash}.distinct()
         if(hashes.isEmpty())return
         val sizes=try{packSizeLoader(hashes,sessionKey)}catch(c:kotlinx.coroutines.CancellationException){throw c}catch(_:Exception){emptyMap()}
         if(token==sourceToken){packSizes=packSizes+sizes;cacheSession?.snapshot()?.let{publishSources(it,token)}}
@@ -163,8 +190,8 @@ class TitleViewModel(private val repository: MediaRepository = MediaRepository()
     private var searchFingerprint=""
     private var searchFinishedAt=0L
     fun loadSources(type:String,id:String,force:Boolean=false){
-        val account=app.stak.nativeapp.data.torboxScope();val settings=app.stak.nativeapp.data.NativeRuntime.settings;val key=settings.torboxKey.orEmpty()
-        val config=app.stak.nativeapp.data.credentialScope(com.google.gson.Gson().toJson(app.stak.nativeapp.data.StreamAddonStore(settings).all())+com.google.gson.Gson().toJson(app.stak.nativeapp.data.TorznabStore(settings).all()))
+        val account=app.stak.nativeapp.data.tracking.torboxScope();val settings=app.stak.nativeapp.data.NativeRuntime.settings;val key=settings.torboxKey.orEmpty()
+        val config=app.stak.nativeapp.data.tracking.credentialScope(com.google.gson.Gson().toJson(app.stak.nativeapp.data.net.StreamAddonStore(settings).all())+com.google.gson.Gson().toJson(app.stak.nativeapp.data.net.TorznabStore(settings).all()))
         val fingerprint="$account:$config:$type:$id:${_season.value}:${_episode.value?.episode}:${_packMode.value}"
         if(searchFingerprint!=fingerprint&&(_sourceLoading.value||_cacheLoading.value))invalidateSources()
         if(_sourceLoading.value||_cacheLoading.value)return
@@ -183,12 +210,12 @@ class TitleViewModel(private val repository: MediaRepository = MediaRepository()
             val resolveFilter:(app.stak.nativeapp.data.SourceRelease)->Boolean={ source->
                 when{
                     type!="series"->true
-                    _packMode.value->app.stak.nativeapp.data.seasonPackMatches(source.name,_season.value)
-                    else->{val selected=_episode.value;selected==null||app.stak.nativeapp.data.episodeMatches(source.name,selected.season,selected.episode)}
+                    _packMode.value->app.stak.nativeapp.data.acquisition.seasonPackMatches(source.name,_season.value)
+                    else->{val selected=_episode.value;selected==null||app.stak.nativeapp.data.acquisition.episodeMatches(source.name,selected.season,selected.episode)}
                 }
             }
-            val session=app.stak.nativeapp.data.CachedSourceSession(key,::memoCheck,materialLoader,resolveFilter);cacheSession=session
-            val batches=kotlinx.coroutines.channels.Channel<app.stak.nativeapp.data.AddonSearchResult>(16)
+            val session=app.stak.nativeapp.data.acquisition.CachedSourceSession(key,::memoCheck,materialLoader,resolveFilter);cacheSession=session
+            val batches=kotlinx.coroutines.channels.Channel<app.stak.nativeapp.data.net.AddonSearchResult>(16)
             val metadata=kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
             val verifier=launch{
                 var totalAttempted=0
@@ -207,8 +234,8 @@ class TitleViewModel(private val repository: MediaRepository = MediaRepository()
             }
             val producer=launch{
                 try{
-                    val result=if(sourceLoader!=null)app.stak.nativeapp.data.AddonSearchResult(sourceLoader.invoke(type,id,episode))
-                    else (progressiveSearch?:{ q, emit -> app.stak.nativeapp.data.SourceSearch.search(q,emit) })(app.stak.nativeapp.data.NabQuery(type,id,_detail.value?.item?.name,_detail.value?.item?.year,episode?.season,episode?.episode,_packMode.value)){batches.send(it)}
+                    val result=if(sourceLoader!=null)app.stak.nativeapp.data.net.AddonSearchResult(sourceLoader.invoke(type,id,episode))
+                    else (progressiveSearch?:{ q, emit -> app.stak.nativeapp.data.acquisition.SourceSearch.search(q,emit) })(app.stak.nativeapp.data.net.NabQuery(type,id,_detail.value?.item?.name,_detail.value?.item?.year,episode?.season,episode?.episode,_packMode.value)){batches.send(it)}
                     batches.send(result)
                 }catch(c:kotlinx.coroutines.CancellationException){throw c}catch(e:Exception){batches.close(e)}finally{batches.close()}
             }
@@ -250,8 +277,8 @@ class TitleViewModel(private val repository: MediaRepository = MediaRepository()
 
     fun refreshWatched(media:app.stak.nativeapp.data.MediaItem){
         if(!app.stak.nativeapp.data.NativeRuntime.settings.jellyfinConnected)return
-        val token=detailToken;val account=app.stak.nativeapp.data.jellyfinScope()
-        remoteJob?.cancel();remoteJob=viewModelScope.launch{try{val values=app.stak.nativeapp.data.JellyfinPlayback.watchedStates(media);if(token==detailToken&&account==app.stak.nativeapp.data.jellyfinScope())_remoteWatched.value=values}catch(cancelled:kotlinx.coroutines.CancellationException){throw cancelled}catch(_:Exception){}}
+        val token=detailToken;val account=app.stak.nativeapp.data.tracking.jellyfinScope()
+        remoteJob?.cancel();remoteJob=viewModelScope.launch{try{val values=app.stak.nativeapp.data.library.JellyfinPlayback.watchedStates(media);if(token==detailToken&&account==app.stak.nativeapp.data.tracking.jellyfinScope())_remoteWatched.value=values}catch(cancelled:kotlinx.coroutines.CancellationException){throw cancelled}catch(_:Exception){}}
     }
     fun selectSeason(season: Int) {
         invalidateSources()
@@ -325,23 +352,23 @@ class TitleViewModel(private val repository: MediaRepository = MediaRepository()
     }
     fun setPackMode(value:Boolean) { if(value!=_packMode.value){invalidateSources();_packMode.value=value} }
     fun addSource(source:app.stak.nativeapp.data.SourceRelease) {
-        if(!source.canImport||source.infoHash !in _cached.value||sourceAccount!=app.stak.nativeapp.data.torboxScope())return
+        if(!source.canImport||source.infoHash !in _cached.value||sourceAccount!=app.stak.nativeapp.data.tracking.torboxScope())return
         val hash=source.sourceIdentity
         if(_adding.value!=null||hash in _added.value)return
         _adding.value=hash;_addError.value=null
         val selectedMedia=_detail.value?.item;val selectedEpisode=_episode.value
-        val accountScope=app.stak.nativeapp.data.torboxScope();val addKey=app.stak.nativeapp.data.NativeRuntime.settings.torboxKey.orEmpty()
+        val accountScope=app.stak.nativeapp.data.tracking.torboxScope();val addKey=app.stak.nativeapp.data.NativeRuntime.settings.torboxKey.orEmpty()
         viewModelScope.launch {
-            try { val id=addLoader(source,addKey);if(accountScope==app.stak.nativeapp.data.torboxScope()){
+            try { val id=addLoader(source,addKey);if(accountScope==app.stak.nativeapp.data.tracking.torboxScope()){
                     _added.value=_added.value+(hash to id)
-                    runCatching{app.stak.nativeapp.data.DeliveryTracking.record(id,app.stak.nativeapp.data.NativeRuntime.settings.torboxKey.orEmpty(),selectedMedia,selectedEpisode,source)}.onFailure{_addError.value="Added to TorBox, but the local delivery record could not be saved. Do not add it again."}
+                    runCatching{app.stak.nativeapp.data.library.DeliveryTracking.record(id,app.stak.nativeapp.data.NativeRuntime.settings.torboxKey.orEmpty(),selectedMedia,selectedEpisode,source)}.onFailure{_addError.value="Added to TorBox, but the local delivery record could not be saved. Do not add it again."}
                     // STAK library: tag the confirmed add, then start the sync chain in the
                     // background (the Library screen reloads when Jellyfin indexes it).
-                    runCatching{app.stak.nativeapp.data.TorviaLibrary.afterAdd(id,selectedMedia?.isSeries==true)}
+                    runCatching{app.stak.nativeapp.data.library.TorviaLibrary.afterAdd(id,selectedMedia?.isSeries==true)}
                 } }
             catch(cancelled:kotlinx.coroutines.CancellationException){throw cancelled}
-            catch(error:app.stak.nativeapp.data.NabFailure){_addError.value=error.message}
-            catch(_:app.stak.nativeapp.data.UnconfirmedTorrentMutation){_addError.value="The request may have reached TorBox. Refresh your TorBox library before attempting to add it again."}
+            catch(error:app.stak.nativeapp.data.net.NabFailure){_addError.value=error.message}
+            catch(_:app.stak.nativeapp.data.acquisition.UnconfirmedTorrentMutation){_addError.value="The request may have reached TorBox. Refresh your TorBox library before attempting to add it again."}
             catch(_:Exception){_addError.value="Could not add this release to TorBox. Check your key, account limits and connection."}
             finally{_adding.value=null}
         }

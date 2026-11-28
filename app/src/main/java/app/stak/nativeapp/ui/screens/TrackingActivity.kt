@@ -29,6 +29,17 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.WeekFields
 import java.util.Locale
+import app.stak.nativeapp.data.activityLabel
+import app.stak.nativeapp.data.ActivitySlice
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.tracking.activityRangeLabel
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.watchesOn
+import app.stak.nativeapp.data.tracking.weekLabel
+import app.stak.nativeapp.data.trackingActivity
+import app.stak.nativeapp.data.tracking.activityDays as trackingActivityDays
+import app.stak.nativeapp.data.Episode
 
 @Composable internal fun TrackingActivity(slices:List<ActivitySlice>,monthly:Boolean,onMonthly:(Boolean)->Unit,entries:List<JournalEntry> = emptyList(),onOpen:(MediaItem)->Unit={},today:LocalDate=LocalDate.now()){
     var chosen by remember(slices,monthly){mutableIntStateOf(slices.indexOfLast{it.count>0}.coerceAtLeast(0))}
@@ -63,7 +74,7 @@ import java.util.Locale
                 Text(if(monthly)slices.first().start.format(DateTimeFormatter.ofPattern("MMM",Locale.ENGLISH))else weekLabel(slices.first().start),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
                 Text(if(monthly)slices.last().start.format(DateTimeFormatter.ofPattern("MMM",Locale.ENGLISH))else weekLabel(slices.last().start),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
             }
-            val days=remember(current,entries,today){activityDays(current,entries,today=today)}
+            val days=remember(current,entries,today){trackingActivityDays(current,entries,today=today)}
             if(!monthly){
                 LazyRow(horizontalArrangement=Arrangement.spacedBy(4.dp)){
                     items(days,key={it.date.toString()}){item->

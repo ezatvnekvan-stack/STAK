@@ -4,6 +4,8 @@ import com.google.gson.JsonParser
 import org.junit.Assert.*
 import org.junit.Test
 import java.nio.file.Files
+import app.stak.nativeapp.data.catalog.PublicMetadataCache
+import app.stak.nativeapp.data.settings.NavigationPreferences
 
 class PreferencesAndCacheTest {
     @Test fun navigationMigratesHistoryAndPreservesMandatoryDestinations() {

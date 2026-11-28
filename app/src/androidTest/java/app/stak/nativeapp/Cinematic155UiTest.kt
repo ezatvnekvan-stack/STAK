@@ -22,6 +22,14 @@ import app.stak.nativeapp.ui.theme.*
 import org.junit.*
 import org.junit.Assert.*
 import java.io.File
+import app.stak.nativeapp.data.acquisition.SourceFilters
+import app.stak.nativeapp.data.catalog.CinematicArtwork
+import app.stak.nativeapp.data.catalog.ImdbRating
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.TitleDetails
 
 /** Local images and pure presentation callbacks only; no owner services or acquisition. */
 class Cinematic155UiTest {

@@ -23,6 +23,11 @@ import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.stak.nativeapp.data.catalog.ReleaseEvent
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.number
+import app.stak.nativeapp.data.settings.SettingsStore
 
 class HomePolishUiTest {
     @get:Rule val compose=createComposeRule()

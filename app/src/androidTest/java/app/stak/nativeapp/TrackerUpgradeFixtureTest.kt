@@ -5,6 +5,17 @@ import app.stak.nativeapp.data.*
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import java.time.LocalDate
+import app.stak.nativeapp.data.DatabaseProvider
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.JournalPreferences
+import app.stak.nativeapp.data.tracking.SeriesPlan
+import app.stak.nativeapp.data.tracking.TrackerStore
+import app.stak.nativeapp.data.tracking.watchedOn
+import app.stak.nativeapp.data.db.TrackingEntity
+import app.stak.nativeapp.data.tracking.trackingEntity
+import app.stak.nativeapp.data.db.TrackingDao
 
 /** Explicitly invoked only on the disposable emulator for optimized in-place-upgrade verification. */
 class TrackerUpgradeFixtureTest {

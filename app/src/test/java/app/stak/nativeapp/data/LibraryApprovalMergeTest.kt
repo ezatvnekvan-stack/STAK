@@ -3,6 +3,10 @@ package app.stak.nativeapp.data
 import com.google.gson.JsonObject
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.library.ApprovalDocument
+import app.stak.nativeapp.data.library.approvalMedia
+import app.stak.nativeapp.data.library.LibraryApproval
+import app.stak.nativeapp.data.library.mergeFilterApprovals
 
 class LibraryApprovalMergeTest {
     private val account="a".repeat(64)

@@ -28,8 +28,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
-import app.stak.nativeapp.data.BackgroundStyle
+import app.stak.nativeapp.data.settings.BackgroundStyle
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.net.text
 
 enum class GlyphLayout { Home, Detail, General }
 class GlyphSignals {

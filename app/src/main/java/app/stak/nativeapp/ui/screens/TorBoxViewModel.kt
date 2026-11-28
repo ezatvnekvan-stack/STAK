@@ -6,6 +6,23 @@ import app.stak.nativeapp.data.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import app.stak.nativeapp.data.acquisition.DirectTorBoxMutations
+import app.stak.nativeapp.data.acquisition.parseMagnetBatch
+import app.stak.nativeapp.data.acquisition.TorBoxMutations
+import app.stak.nativeapp.data.acquisition.TorrentAddResult
+import app.stak.nativeapp.data.acquisition.TorrentMetadataResolver
+import app.stak.nativeapp.data.acquisition.TorrentMutationResult
+import app.stak.nativeapp.data.acquisition.TorrentOperation
+import app.stak.nativeapp.data.acquisition.TorrentUpload
+import app.stak.nativeapp.data.acquisition.UnconfirmedTorrentMutation
+import app.stak.nativeapp.data.acquisition.validateTorrentUpload
+import app.stak.nativeapp.data.library.TorBoxLibraryEntry
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.DirectServices
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.net.TorBoxTorrent
+import app.stak.nativeapp.data.library.LibraryFilters
 
 class TorBoxViewModel(
     private val loader:suspend(String,suspend(List<TorBoxTorrent>,Int?)->Unit)->List<TorBoxTorrent> = {key,page->DirectServices.torrents(key,page)},
@@ -79,9 +96,9 @@ class TorBoxViewModel(
             }finally{if(token==operationGeneration)_actionBusy.value=false}
         }
     }
-    private val _filters=MutableStateFlow(app.stak.nativeapp.data.LibraryFilters(sort="newest"))
-    val filters:StateFlow<app.stak.nativeapp.data.LibraryFilters> = _filters
-    fun setFilters(value:app.stak.nativeapp.data.LibraryFilters){_filters.value=value}
+    private val _filters=MutableStateFlow(app.stak.nativeapp.data.library.LibraryFilters(sort="newest"))
+    val filters:StateFlow<app.stak.nativeapp.data.library.LibraryFilters> = _filters
+    fun setFilters(value:app.stak.nativeapp.data.library.LibraryFilters){_filters.value=value}
     private val _rows=MutableStateFlow<List<TorBoxLibraryEntry>>(emptyList());val rows:StateFlow<List<TorBoxLibraryEntry>> = _rows
     private val _loading=MutableStateFlow(false);val loading:StateFlow<Boolean> = _loading
     private val _matching=MutableStateFlow(false);val matching:StateFlow<Boolean> = _matching
@@ -89,7 +106,7 @@ class TorBoxViewModel(
     private var account:String?=null;private var generation=0;private var job:Job?=null
     fun refresh(key:String) {
         val token=++generation;job?.cancel()
-        if(account!=key){mutationJob?.cancel();operationGeneration++;_actionBusy.value=false;_selected.value=emptySet();_actionMessage.value=null;_addResults.value=emptyList();deleted=emptySet();_filters.value=app.stak.nativeapp.data.LibraryFilters(sort="newest");_rows.value=emptyList();account=key}
+        if(account!=key){mutationJob?.cancel();operationGeneration++;_actionBusy.value=false;_selected.value=emptySet();_actionMessage.value=null;_addResults.value=emptyList();deleted=emptySet();_filters.value=app.stak.nativeapp.data.library.LibraryFilters(sort="newest");_rows.value=emptyList();account=key}
         _error.value=null;_matching.value=false;_loading.value=false
         if(key.isBlank())return
         val known=_rows.value.associate{it.torrent.id to it.metadata}

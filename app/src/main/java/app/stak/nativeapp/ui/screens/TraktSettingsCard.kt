@@ -10,6 +10,10 @@ import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.*
+import app.stak.nativeapp.data.catalog.TraktCatalog
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.settings.SettingsStore
 
 @Composable internal fun TraktSettingsCard(settings:SettingsStore=NativeRuntime.settings){
     var draft by remember{mutableStateOf("")};var saved by remember{mutableStateOf(!settings.traktClientId.isNullOrBlank())};var busy by remember{mutableStateOf(false)};var notice by remember{mutableStateOf<String?>(null)}

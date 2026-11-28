@@ -17,6 +17,11 @@ import kotlinx.coroutines.*
 import org.junit.*
 import org.junit.Assert.*
 import java.io.File
+import app.stak.nativeapp.data.cloud.CloudAccountController
+import app.stak.nativeapp.data.cloud.CloudSnapshotStore
+import app.stak.nativeapp.data.net.CloudAccountApi
+import app.stak.nativeapp.data.net.CloudConfig
+import app.stak.nativeapp.data.settings.SettingsStore
 
 class CloudAccountUiTest {
     @get:Rule val compose=createComposeRule()

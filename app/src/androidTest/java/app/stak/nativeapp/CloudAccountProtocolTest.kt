@@ -7,6 +7,11 @@ import org.junit.Assert.*
 import java.net.*
 import java.io.Closeable
 import java.util.concurrent.CopyOnWriteArrayList
+import app.stak.nativeapp.data.cloud.CloudBackupCodec
+import app.stak.nativeapp.data.net.CloudAccountApi
+import app.stak.nativeapp.data.net.CloudAuth
+import app.stak.nativeapp.data.net.CloudConfig
+import app.stak.nativeapp.data.net.CloudFailure
 
 class CloudAccountProtocolTest {
     data class Call(val path:String,val headers:Map<String,String>,val body:String)

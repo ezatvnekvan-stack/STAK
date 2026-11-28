@@ -17,6 +17,12 @@ import app.stak.nativeapp.ui.theme.StakTheme
 import kotlinx.coroutines.*
 import org.junit.*
 import java.io.File
+import app.stak.nativeapp.data.library.LibraryFilters
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.TorBoxFile
+import app.stak.nativeapp.data.net.TorBoxTorrent
+import app.stak.nativeapp.data.settings.SettingsStore
 
 class LibraryExperienceTest {
     @get:Rule val compose=createComposeRule()

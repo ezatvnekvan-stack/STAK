@@ -5,6 +5,13 @@ import app.stak.nativeapp.data.db.PreferenceEntity
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.Assert.*
+import app.stak.nativeapp.data.DatabaseProvider
+import app.stak.nativeapp.data.library.approvalConnectionId
+import app.stak.nativeapp.data.library.ApprovalStore
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.torboxScope
+import app.stak.nativeapp.data.db.PreferenceDao
 
 /** Emulator-only fixture for the optimized connection path. */
 class FilterUpgradeFixtureTest {

@@ -3,6 +3,13 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.stak.nativeapp.data.*
 import org.junit.Test
 import org.junit.Assert.*
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.StreamAddon
+import app.stak.nativeapp.data.net.StreamAddonStore
+import app.stak.nativeapp.data.net.TorznabIndexer
+import app.stak.nativeapp.data.net.TorznabStore
+import app.stak.nativeapp.data.settings.SecureStorage
+import app.stak.nativeapp.data.settings.SettingsStore
 class CachedUpgradeFixtureTest {
  @Test fun seed(){
   val context=InstrumentationRegistry.getInstrumentation().targetContext;val settings=SettingsStore(context);NativeRuntime.settings=settings

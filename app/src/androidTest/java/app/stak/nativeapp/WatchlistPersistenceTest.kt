@@ -4,12 +4,13 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.stak.nativeapp.data.MediaItem
-import app.stak.nativeapp.data.WatchlistRepository
+import app.stak.nativeapp.data.rules.WatchlistRepository
 import app.stak.nativeapp.data.db.AppDatabase
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
+import app.stak.nativeapp.data.db.WatchlistDao
 
 @RunWith(AndroidJUnit4::class)
 class WatchlistPersistenceTest {

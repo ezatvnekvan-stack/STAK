@@ -25,6 +25,12 @@ import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import java.time.LocalDate
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.journalSeriesIdentity
+import app.stak.nativeapp.data.tracking.SeriesProgress
 
 fun progressEpisode(media:MediaItem,ep:Episode,played:Boolean=false)=JournalEntry(media.copy(season=ep.season,episode=ep.episode,runtime=ep.runtime?:media.runtime,jellyfinSeriesId=media.jellyfinSeriesId?:media.jellyfinId,jellyfinId=null),null,played)
 

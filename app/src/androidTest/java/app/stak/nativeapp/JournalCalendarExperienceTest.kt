@@ -22,6 +22,20 @@ import org.junit.*
 import java.io.File
 import java.time.*
 import java.util.Locale
+import app.stak.nativeapp.data.catalog.ReleaseEvent
+import app.stak.nativeapp.data.catalog.ReleaseFeed
+import app.stak.nativeapp.data.db.AppDatabase
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.rules.WatchlistRepository
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.JournalPreferences
+import app.stak.nativeapp.data.tracking.WatchlistPreferences
+import app.stak.nativeapp.data.db.TrackingEntity
+import app.stak.nativeapp.data.tracking.trackingEntity
+import app.stak.nativeapp.data.db.WatchlistDao
 
 @org.junit.Ignore("Interactive tracking retired in 1.3.4; replaced by PassiveTrackingUiTest")
 class JournalCalendarExperienceTest {

@@ -1,9 +1,9 @@
 package app.stak.nativeapp.ui.screens
 
-import app.stak.nativeapp.data.DEFAULT_TORRENTIO_MANIFEST
-import app.stak.nativeapp.data.SourceSettings
-import app.stak.nativeapp.data.StreamAddon
-import app.stak.nativeapp.data.TorznabIndexer
+import app.stak.nativeapp.data.net.DEFAULT_TORRENTIO_MANIFEST
+import app.stak.nativeapp.data.acquisition.SourceSettings
+import app.stak.nativeapp.data.net.StreamAddon
+import app.stak.nativeapp.data.net.TorznabIndexer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

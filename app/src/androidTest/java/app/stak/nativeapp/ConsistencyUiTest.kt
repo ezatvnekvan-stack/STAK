@@ -21,6 +21,14 @@ import org.junit.*
 import java.io.File
 import java.time.LocalDate
 import com.google.gson.JsonParser
+import app.stak.nativeapp.data.catalog.TraktLists
+import app.stak.nativeapp.data.catalog.TraktPage
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.TitleDetails
 
 /** Offline interaction/geometry checks, with isolated settings and no acquisition calls. */
 class ConsistencyUiTest {

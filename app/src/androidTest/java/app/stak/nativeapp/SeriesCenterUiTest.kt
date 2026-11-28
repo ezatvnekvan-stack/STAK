@@ -17,6 +17,13 @@ import app.stak.nativeapp.ui.theme.*
 import org.junit.*
 import java.io.File
 import java.time.LocalDate
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.rules.SeriesCenterEntry
+import app.stak.nativeapp.data.rules.seriesCenterEpisodes
+import app.stak.nativeapp.data.rules.SeriesCenterSnapshot
+import app.stak.nativeapp.data.rules.WatchRuleModel
 
 class SeriesCenterUiTest{
  @get:Rule val compose=createComposeRule()

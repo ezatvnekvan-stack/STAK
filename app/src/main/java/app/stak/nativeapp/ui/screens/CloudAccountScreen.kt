@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.*
 import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.cloud.CloudAccountController
+import app.stak.nativeapp.data.net.text
 
 private fun savedLabel(stamp:Long):String=if(stamp<=0)"Waiting for first save"else "Saved "+java.time.Instant.ofEpochMilli(stamp).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("MMM d · HH:mm",java.util.Locale.ENGLISH))
 

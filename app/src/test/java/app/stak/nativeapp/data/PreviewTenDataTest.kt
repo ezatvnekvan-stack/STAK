@@ -4,6 +4,11 @@ import com.google.gson.JsonParser
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.acquisition.filteredSources
+import app.stak.nativeapp.data.acquisition.SourceFilters
+import app.stak.nativeapp.data.acquisition.SourceRepository
+import app.stak.nativeapp.data.catalog.jellyfinIdentityKeys
+import app.stak.nativeapp.data.net.DirectCatalog
 
 class PreviewTenDataTest {
     private fun json(raw:String)=JsonParser.parseString(raw)

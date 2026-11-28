@@ -5,6 +5,10 @@ import org.junit.Assert.*
 import org.junit.Test
 
 import java.time.*
+import app.stak.nativeapp.data.catalog.ReleaseEvent
+import app.stak.nativeapp.data.catalog.ReleaseFeed
+import app.stak.nativeapp.data.rules.WatchRuleModel
+import app.stak.nativeapp.data.tracking.JournalEntry
 
 class Presentation15Test{
 

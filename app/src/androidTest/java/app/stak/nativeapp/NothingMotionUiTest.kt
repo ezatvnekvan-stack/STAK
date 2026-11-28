@@ -23,6 +23,10 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneId
 import java.io.File
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.ViewingInsights
+import app.stak.nativeapp.data.tracking.viewingInsights
 
 class NothingMotionUiTest {
     @get:Rule val compose=createComposeRule()

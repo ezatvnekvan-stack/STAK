@@ -2,6 +2,8 @@ package app.stak.nativeapp.data
 
 import androidx.compose.runtime.Immutable
 import com.google.gson.annotations.SerializedName
+import app.stak.nativeapp.data.catalog.CinematicArtwork
+import app.stak.nativeapp.data.catalog.ImdbRating
 
 /**
  * One media shape shared by Home, Discover, Watchlist, Library, Tracking and Title.

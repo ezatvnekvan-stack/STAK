@@ -8,16 +8,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.stak.nativeapp.data.QualityChoice
-import app.stak.nativeapp.data.QualityProfileDocument
-import app.stak.nativeapp.data.QualityProfiles
-import app.stak.nativeapp.data.QualityPresets
-import app.stak.nativeapp.data.summary
-import app.stak.nativeapp.data.warnings
+import app.stak.nativeapp.data.settings.QualityChoice
+import app.stak.nativeapp.data.settings.QualityProfileDocument
+import app.stak.nativeapp.data.settings.QualityProfiles
+import app.stak.nativeapp.data.settings.QualityPresets
+import app.stak.nativeapp.data.settings.summary
+import app.stak.nativeapp.data.settings.warnings
 import app.stak.nativeapp.ui.components.StakButton
 import app.stak.nativeapp.ui.components.StakButtonVariant
 import app.stak.nativeapp.ui.components.StakChip
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.net.text
 
 /**
  * Auto-add starts from a named profile: pick one, or open the details for a

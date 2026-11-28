@@ -7,6 +7,11 @@ import app.stak.nativeapp.data.db.*
 import com.google.gson.JsonParser
 import kotlinx.coroutines.runBlocking
 import org.junit.*
+import app.stak.nativeapp.data.net.AddonSourceClient
+import app.stak.nativeapp.data.net.StreamAddon
+import app.stak.nativeapp.data.net.StreamAddonStore
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.settings.warnings
 
 class AddonSourcesProtocolTest {
     @Test fun aioAndTorrentioResponsesAreNormalizedWithoutResolvingPlaybackUrls()=runBlocking {

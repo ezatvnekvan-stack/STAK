@@ -2,6 +2,21 @@ package app.stak.nativeapp.data
 
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.acquisition.mergeSourceCandidates
+import app.stak.nativeapp.data.acquisition.parseSourceRelease
+import app.stak.nativeapp.data.net.NabCaps
+import app.stak.nativeapp.data.net.NabFailure
+import app.stak.nativeapp.data.net.NabItem
+import app.stak.nativeapp.data.net.NabQuery
+import app.stak.nativeapp.data.net.nabQueryParameters
+import app.stak.nativeapp.data.net.nabRelease
+import app.stak.nativeapp.data.net.NabSearch
+import app.stak.nativeapp.data.net.normalizeTorznabIndexer
+import app.stak.nativeapp.data.net.parseNabCaps
+import app.stak.nativeapp.data.net.parseNabPage
+import app.stak.nativeapp.data.net.TorznabIndexer
+import app.stak.nativeapp.data.net.canImport
+import app.stak.nativeapp.data.net.sourceIdentity
 class TorznabTest {
     private val hash="a".repeat(40)
     private val caps="""<caps><limits max="200"/><searching><search available="no" supportedParams="q"/><movie-search available="yes" supportedParams="imdbid,tmdbid"/><tv-search available="yes" supportedParams="imdbid,tvdbid,season,ep"/></searching></caps>"""

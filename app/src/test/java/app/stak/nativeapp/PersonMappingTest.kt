@@ -1,20 +1,21 @@
 package app.stak.nativeapp
 
-import app.stak.nativeapp.data.Acting
-import app.stak.nativeapp.data.Appearance
-import app.stak.nativeapp.data.Directing
-import app.stak.nativeapp.data.Writing
-import app.stak.nativeapp.data.mapPersonPage
-import app.stak.nativeapp.data.mapPersonSummary
-import app.stak.nativeapp.data.personNameMatches
-import app.stak.nativeapp.data.personPortrait
-import app.stak.nativeapp.data.personThumb
+import app.stak.nativeapp.data.catalog.Acting
+import app.stak.nativeapp.data.catalog.Appearance
+import app.stak.nativeapp.data.catalog.Directing
+import app.stak.nativeapp.data.catalog.Writing
+import app.stak.nativeapp.data.catalog.mapPersonPage
+import app.stak.nativeapp.data.catalog.mapPersonSummary
+import app.stak.nativeapp.data.catalog.personNameMatches
+import app.stak.nativeapp.data.catalog.personPortrait
+import app.stak.nativeapp.data.catalog.personThumb
 import com.google.gson.JsonParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import app.stak.nativeapp.data.settings.summary
 
 class PersonMappingTest {
     private fun json(value: String) = JsonParser.parseString(value).asJsonObject

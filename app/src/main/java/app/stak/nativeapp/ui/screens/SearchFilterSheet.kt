@@ -16,6 +16,11 @@ import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.catalog.DiscoveryFilters
+import app.stak.nativeapp.data.catalog.DiscoveryOption
+import app.stak.nativeapp.data.catalog.ImdbRating
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.net.number
 
 @Composable
 fun SearchFilterSheet(value: DiscoveryFilters, genres: List<DiscoveryOption>, onDismiss: () -> Unit, onApply: (DiscoveryFilters) -> Unit) {

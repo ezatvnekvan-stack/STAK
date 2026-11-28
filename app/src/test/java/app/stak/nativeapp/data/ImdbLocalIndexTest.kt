@@ -6,6 +6,10 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import app.stak.nativeapp.data.catalog.ImdbLocalIndex
+import app.stak.nativeapp.data.catalog.ImdbRatingsCache
+import app.stak.nativeapp.data.catalog.ImdbRatingsSnapshot
+import app.stak.nativeapp.data.catalog.ImdbScore
 
 class ImdbLocalIndexTest {
     @get:Rule val temp = TemporaryFolder()

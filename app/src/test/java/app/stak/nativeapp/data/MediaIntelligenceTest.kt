@@ -5,6 +5,32 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.*
+import app.stak.nativeapp.data.catalog.compatibilityWarnings
+import app.stak.nativeapp.data.catalog.completedAvailableSeries
+import app.stak.nativeapp.data.catalog.FactConfidence
+import app.stak.nativeapp.data.catalog.inferredQuality
+import app.stak.nativeapp.data.catalog.libraryQuality
+import app.stak.nativeapp.data.catalog.monthActivity
+import app.stak.nativeapp.data.catalog.verifiedQuality
+import app.stak.nativeapp.data.library.indexedFileMatches
+import app.stak.nativeapp.data.library.IntelligenceData
+import app.stak.nativeapp.data.library.legacyJellyfinRoute
+import app.stak.nativeapp.data.library.mappedMediaPath
+import app.stak.nativeapp.data.library.matchDavPack
+import app.stak.nativeapp.data.library.observeMedia
+import app.stak.nativeapp.data.library.PlaybackDevice
+import app.stak.nativeapp.data.library.ServerSession
+import app.stak.nativeapp.data.library.syncBackoff
+import app.stak.nativeapp.data.library.syncMessage
+import app.stak.nativeapp.data.library.ZurgConnection
+import app.stak.nativeapp.data.net.davEndpoint
+import app.stak.nativeapp.data.net.DavEntry
+import app.stak.nativeapp.data.net.parseDavListing
+import app.stak.nativeapp.data.net.TorBoxFile
+import app.stak.nativeapp.data.net.TorBoxTorrent
+import app.stak.nativeapp.data.settings.warnings
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.library.serverSession
 
 class MediaIntelligenceTest {
     private fun obj(s:String)=JsonParser.parseString(s).asJsonObject

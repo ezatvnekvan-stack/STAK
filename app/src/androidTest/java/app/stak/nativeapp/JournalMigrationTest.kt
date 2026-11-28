@@ -7,6 +7,15 @@ import app.stak.nativeapp.data.db.*
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
 import org.junit.*
+import app.stak.nativeapp.data.db.AppDatabase
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.LIBRARY_JOURNAL_MIGRATION
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.rules.WatchlistRepository
+import app.stak.nativeapp.data.db.TrackingDao
+import app.stak.nativeapp.data.db.WatchlistDao
+import app.stak.nativeapp.data.tracking.toJournal
 
 class JournalMigrationTest {
     @Test fun previewSevenDatabaseUpgradePreservesSavedTitlesEpisodesAndExistingPreferences()=runBlocking {

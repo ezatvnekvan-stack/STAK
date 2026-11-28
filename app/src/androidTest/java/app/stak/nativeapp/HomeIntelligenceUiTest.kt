@@ -18,6 +18,19 @@ import kotlinx.coroutines.*
 import org.junit.*
 import java.time.LocalDate
 import java.io.File
+import app.stak.nativeapp.data.catalog.MediaRepository
+import app.stak.nativeapp.data.catalog.ReleaseEvent
+import app.stak.nativeapp.data.catalog.ReleaseFeed
+import app.stak.nativeapp.data.catalog.TraktCatalog
+import app.stak.nativeapp.data.catalog.TraktPage
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.HomeFeed
+import app.stak.nativeapp.data.HomeRow
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.TorznabIndexer
+import app.stak.nativeapp.data.net.TorznabStore
+import app.stak.nativeapp.data.settings.SettingsStore
 
 class HomeIntelligenceUiTest {
     @get:Rule val compose=createComposeRule()

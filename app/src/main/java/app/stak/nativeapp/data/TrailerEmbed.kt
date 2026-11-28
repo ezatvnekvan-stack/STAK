@@ -3,6 +3,7 @@ package app.stak.nativeapp.data
 import java.net.URI
 import java.net.URLDecoder
 import java.net.URLEncoder
+import app.stak.nativeapp.data.net.text
 fun youtubeTrailerId(url:String):String?=runCatching{
     val uri=URI(url)
     if(uri.scheme!="https"||uri.userInfo!=null)return@runCatching null

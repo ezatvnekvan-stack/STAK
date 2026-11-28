@@ -25,6 +25,19 @@ import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import java.util.Locale
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.journalSeriesTitle
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.SeriesActivity
+import app.stak.nativeapp.data.tracking.GenreShare
+import app.stak.nativeapp.data.tracking.HistoryGroup
+import app.stak.nativeapp.data.tracking.HistorySeason
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.journalSeriesIdentity
+import app.stak.nativeapp.data.tracking.ViewingInsights
+import app.stak.nativeapp.data.trackingGenres
+import app.stak.nativeapp.data.net.number
 
 @Composable internal fun JournalSummary(insights:ViewingInsights){
     val runtime=when{

@@ -33,6 +33,15 @@ import coil.compose.AsyncImage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import app.stak.nativeapp.data.catalog.Acting
+import app.stak.nativeapp.data.catalog.PersonCredit
+import app.stak.nativeapp.data.catalog.PersonPage
+import app.stak.nativeapp.data.catalog.PersonProfile
+import app.stak.nativeapp.data.catalog.PersonSummary
+import app.stak.nativeapp.data.catalog.SearchIndex
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.DirectServices
+import app.stak.nativeapp.data.net.text
 
 /** Person page loader; the shared metadata cache answers a repeat visit. */
 class PersonViewModel : ViewModel() {

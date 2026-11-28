@@ -2,6 +2,7 @@ package app.stak.nativeapp.data
 import app.stak.nativeapp.ui.components.*
 import org.junit.Assert.*
 import org.junit.Test
+import app.stak.nativeapp.data.net.text
 class PremiumMaterialTest {
     @Test fun matrixOpacityStaysSubtleAndFadesAtEdges(){for(x in 0..10)for(y in 0..20)for(t in 0..10){val alpha=dotMatrixOpacity(x/10f,y/20f,t/10f);assertTrue(alpha in 0f..0.281f)};assertEquals(0f,dotMatrixOpacity(.5f,0f,.2f),0f);assertEquals(0f,dotMatrixOpacity(.5f,1f,.2f),0f)}
     @Test fun stoppedAndReducedClocksDoNotAdvance(){assertEquals(.35f,advanceDotPhase(.35f,1f,false),.0001f);assertEquals(.35f,advanceDotPhase(.35f,Float.NaN),.0001f)}

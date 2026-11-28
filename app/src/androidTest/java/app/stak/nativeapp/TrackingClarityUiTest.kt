@@ -21,6 +21,17 @@ import kotlinx.coroutines.runBlocking
 import org.junit.*
 import java.io.File
 import java.time.*
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.HomeFeed
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.SeriesPlan
+import app.stak.nativeapp.data.tracking.SeriesProgress
+import app.stak.nativeapp.data.trackingActivity
+import app.stak.nativeapp.data.WatchingRow
+import app.stak.nativeapp.data.tracking.seriesProgress
 
 @org.junit.Ignore("Interactive tracking retired in 1.3.4; replaced by PassiveTrackingUiTest")
 class TrackingClarityUiTest {

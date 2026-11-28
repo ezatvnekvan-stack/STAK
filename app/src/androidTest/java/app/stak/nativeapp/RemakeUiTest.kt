@@ -21,6 +21,16 @@ import org.junit.*
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
+import app.stak.nativeapp.data.catalog.DiscoveryOption
+import app.stak.nativeapp.data.catalog.ImdbRating
+import app.stak.nativeapp.data.catalog.PublicTraktList
+import app.stak.nativeapp.data.DiscoverResult
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.TitleDetails
+import app.stak.nativeapp.data.TitlePerson
 
 /** Local fixtures only: no real provider, account, torrent or watched mutation. */
 class RemakeUiTest{

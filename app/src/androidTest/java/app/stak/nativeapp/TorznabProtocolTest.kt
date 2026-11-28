@@ -7,6 +7,17 @@ import org.junit.*
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import java.net.*
 import java.util.concurrent.*
+import app.stak.nativeapp.data.acquisition.SourceSearch
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.NabFailure
+import app.stak.nativeapp.data.net.NabMaterial
+import app.stak.nativeapp.data.net.NabQuery
+import app.stak.nativeapp.data.net.StreamAddonStore
+import app.stak.nativeapp.data.net.TorznabClient
+import app.stak.nativeapp.data.net.TorznabIndexer
+import app.stak.nativeapp.data.net.TorznabStore
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.SourceRelease
 
 class TorznabProtocolTest {
     private var previous:SettingsStore?=null;private lateinit var prefix:String

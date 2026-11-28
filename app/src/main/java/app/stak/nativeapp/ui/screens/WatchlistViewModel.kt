@@ -9,6 +9,17 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import app.stak.nativeapp.data.acquisition.SourceRepository
+import app.stak.nativeapp.data.catalog.ImdbRatingsCache
+import app.stak.nativeapp.data.db.WatchlistDao
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.DirectCatalog
+import app.stak.nativeapp.data.net.DirectServices
+import app.stak.nativeapp.data.net.sharedMdbList
+import app.stak.nativeapp.data.rules.WatchlistRepository
+import app.stak.nativeapp.data.tracking.WatchlistPreferences
+import app.stak.nativeapp.data.catalog.ImdbScore
 
 class WatchlistViewModel(
     dao:WatchlistDao,

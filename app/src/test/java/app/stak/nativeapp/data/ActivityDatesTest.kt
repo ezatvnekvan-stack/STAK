@@ -4,6 +4,10 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.time.*
 import java.util.Locale
+import app.stak.nativeapp.data.tracking.activityRangeLabel
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.activityDays as trackingActivityDays
+import app.stak.nativeapp.data.tracking.watchesOn
 
 class ActivityDatesTest {
     private val monday=LocalDate.of(2026,10,26)
@@ -14,9 +18,9 @@ class ActivityDatesTest {
     @Test fun monthUsesReadableFullNameInEnglish(){val before=Locale.getDefault();try{Locale.setDefault(Locale.forLanguageTag("hu-HU"));assertEquals("October 2026",activityRangeLabel(slice,true))}finally{Locale.setDefault(before)}}
     @Test fun dailyBreakdownKeepsGapsAndCountsSeparateRewatches(){
         val rows=listOf(event("a",monday),event("b",monday),event("unknown",null),event("outside",monday.minusDays(1)))
-        assertEquals(listOf(2,0,0,0,0,0,0),activityDays(slice,rows).map{it.count})
+        assertEquals(listOf(2,0,0,0,0,0,0),trackingActivityDays(slice,rows).map{it.count})
         assertEquals(2,watchesOn(rows,monday).size)
     }
-    @Test fun dailyBreakdownDoesNotCountUnwatchedEntriesOrDuplicateEvents(){val e=event("one",monday);assertEquals(1,activityDays(slice,listOf(e,e,event("no",monday).copy(played=false))).first().count)}
-    @Test fun monthlyBreakdownUsesActualMonthLength(){val feb=ActivitySlice(LocalDate.of(2028,2,1),LocalDate.of(2028,2,29),0);assertEquals(29,activityDays(feb,emptyList()).size)}
+    @Test fun dailyBreakdownDoesNotCountUnwatchedEntriesOrDuplicateEvents(){val e=event("one",monday);assertEquals(1,trackingActivityDays(slice,listOf(e,e,event("no",monday).copy(played=false))).first().count)}
+    @Test fun monthlyBreakdownUsesActualMonthLength(){val feb=ActivitySlice(LocalDate.of(2028,2,1),LocalDate.of(2028,2,29),0);assertEquals(29,trackingActivityDays(feb,emptyList()).size)}
 }

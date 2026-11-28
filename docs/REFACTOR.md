@@ -4,8 +4,8 @@ The goal is not a rewrite: the app works, and every step below has to end with a
 working APK and no behaviour change. Each stage is independently useful and can be stopped at any
 point.
 
-Status: **1 done, 2 started (sources slice), 3 started (sources screen, the reference pattern),
-4 done, 6 done.** Stages 2, 3 and 5 continue incrementally.
+Status: **all six stages done.** Stages 2 and 3 keep their shape for new code (narrow interfaces,
+state holders); stage 5 is complete for `data/`.
 
 ## 1. Safety net — done
 
@@ -55,12 +55,22 @@ with tokens (`StakSurface`, `StakSurface2`, `StakCardTint`, `StakHairline`, `Sta
 `PaletteBudgetTest` caps the remaining literals at 118 and may only be lowered: a new
 `Color(0x...)` in a screen fails the build until it becomes a token.
 
-## 5. Package structure — not started
+## 5. Package structure — done
 
-`data/` is 103 flat files and `ui/screens/` is 77. Moving them is mechanical but produces a large
-diff, so it happens last, in small groups, with the tests as the safety net. Intended groups:
-`data/net`, `data/settings`, `data/catalog`, `data/library`, `data/acquisition`; `ui/screens` by
-feature. No Gradle module split: the 1–2 minute build does not justify it.
+`data/` went from 103 flat files to nine subpackages (`net`, `settings`, `cloud`, `catalog`,
+`library`, `acquisition`, `tracking`, `rules`, `db`) plus nine shared files in the root. The move was
+scripted (declaration scan, package rewrite, import repair) and then fixed by hand for the two name
+collisions (`activityDays` lives in both `data` and `data.tracking`; `TrackingOverview` has a UI
+twin). Behaviour is unchanged: 678 tests green, the APK installs and the app is verified on the
+phone.
+
+`ui/screens` deliberately stays flat: screens are already named per feature and are reached through
+`Dest`, so grouping them would add imports without improving navigation. `docs/ARCHITECTURE.md` has
+the package table; new code goes into the matching subpackage.
+
+Rules that keep it that way: a new data file goes into the subpackage that owns its responsibility,
+`data` root only holds shared models and the composition root, and a name that exists in both a data
+and a UI package gets a distinct name instead of a second overload set.
 
 ## 6. Documentation and version — done
 

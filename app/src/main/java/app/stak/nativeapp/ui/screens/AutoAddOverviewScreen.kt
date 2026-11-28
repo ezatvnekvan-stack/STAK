@@ -30,6 +30,23 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.followingSummary
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.rules.autoAddMode
+import app.stak.nativeapp.data.rules.ServerEvent
+import app.stak.nativeapp.data.rules.WatchEpisode
+import app.stak.nativeapp.data.rules.watchEpisodeReason
+import app.stak.nativeapp.data.rules.watchEventLabel
+import app.stak.nativeapp.data.rules.watchNeedsAttention
+import app.stak.nativeapp.data.rules.watchQuality
+import app.stak.nativeapp.data.rules.watchRelative
+import app.stak.nativeapp.data.rules.watchRuleError
+import app.stak.nativeapp.data.rules.WatchRuleModel
+import app.stak.nativeapp.data.rules.WatchRules
+import app.stak.nativeapp.data.rules.WatchRuleStatus
+import app.stak.nativeapp.data.rules.watchStatusLabel
 
 @Composable fun AutoAddOverviewScreen(onLibrary:()->Unit,onTorBox:()->Unit,onSettings:()->Unit,
                                       onOpenTitle:(MediaItem)->Unit={},refreshEnabled:Boolean=true,

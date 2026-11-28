@@ -32,6 +32,11 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import coil.compose.AsyncImage
 import java.util.Locale
+import app.stak.nativeapp.data.catalog.DiscoveryFilters
+import app.stak.nativeapp.data.catalog.DiscoveryOption
+import app.stak.nativeapp.data.catalog.ImdbRating
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.net.number
 
 @Composable
 fun DiscoverySelect(label: String, value: String, options: List<Pair<String,String>>, onChange: (String) -> Unit, modifier: Modifier = Modifier, fieldHeight: Int = 48, labelSize: Int = 13, enabled: Boolean = true, accessibilityLabel:String?=null, selectedText:String?=null, classification:Boolean=false) {

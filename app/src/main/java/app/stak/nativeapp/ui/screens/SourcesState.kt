@@ -1,7 +1,7 @@
 package app.stak.nativeapp.ui.screens
 
-import app.stak.nativeapp.data.SourceSettings
-import app.stak.nativeapp.data.StreamAddon
+import app.stak.nativeapp.data.acquisition.SourceSettings
+import app.stak.nativeapp.data.net.StreamAddon
 import kotlinx.coroutines.CancellationException
 
 /**

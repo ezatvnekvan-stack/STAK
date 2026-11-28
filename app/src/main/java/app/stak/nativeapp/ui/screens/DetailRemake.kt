@@ -23,6 +23,11 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.rules.autoAddMode
+import app.stak.nativeapp.data.rules.WatchRuleModel
 
 @Composable internal fun DetailActionRow(identity:String,saved:Boolean,busy:Boolean,trailer:Boolean,onSources:()->Unit,onTrailer:()->Unit,onWatchlist:()->Unit){
     val fontScale=androidx.compose.ui.platform.LocalDensity.current.fontScale

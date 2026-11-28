@@ -28,6 +28,19 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlin.math.roundToInt
+import app.stak.nativeapp.data.catalog.CinematicArtwork
+import app.stak.nativeapp.data.catalog.ContinueArtwork
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.library.jellyfinMediaItem
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.DirectCatalog
+import app.stak.nativeapp.data.net.DirectJellyfin
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.tracking.credentialScope
+import app.stak.nativeapp.data.tracking.jellyfinScope
+import app.stak.nativeapp.data.catalog.continueBackground
+import app.stak.nativeapp.data.catalog.continueImageFallback
 
 @Composable internal fun ContinueRail(items:List<MediaItem>,
     artworkLoader:suspend(MediaItem)->ContinueArtwork={DirectCatalog().continueArtwork(it,::continueSeriesMetadata)},onOpenTitle:(MediaItem)->Unit){

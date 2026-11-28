@@ -22,6 +22,10 @@ import app.stak.nativeapp.R
 import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
+import app.stak.nativeapp.data.acquisition.sourcesSummary
+import app.stak.nativeapp.data.acquisition.StoredSourceSettings
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.settings.SettingsStore
 
 @Composable fun SetupScreen(settings:SettingsStore,controller:ConnectionSettingsController,onFinish:()->Unit){
     var accountOpen by remember{mutableStateOf(false)}

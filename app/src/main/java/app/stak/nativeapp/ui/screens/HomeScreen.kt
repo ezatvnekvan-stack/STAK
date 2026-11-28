@@ -5,10 +5,10 @@ package app.stak.nativeapp.ui.screens
 import app.stak.nativeapp.ui.components.edgeToEdge
 import androidx.compose.animation.animateContentSize
 import app.stak.nativeapp.ui.components.MediaTypeSelector
-import app.stak.nativeapp.data.WatchRules
+import app.stak.nativeapp.data.rules.WatchRules
 import app.stak.nativeapp.data.followingMedia
 import app.stak.nativeapp.data.followingUpcomingEvents
-import app.stak.nativeapp.data.SearchIndex
+import app.stak.nativeapp.data.catalog.SearchIndex
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import app.stak.nativeapp.ui.components.recordGlassSource
@@ -101,6 +101,10 @@ import app.stak.nativeapp.ui.theme.StakTextSoft
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.lifecycle.repeatOnLifecycle
+import app.stak.nativeapp.data.net.text
+import app.stak.nativeapp.data.tracking.runtimeMinutes
+import app.stak.nativeapp.data.catalog.HomeSections
+import app.stak.nativeapp.data.NativeRuntime
 
 @Composable
 fun HomeScreen(
@@ -129,7 +133,7 @@ fun HomeScreen(
     val loading by viewModel.loading.collectAsState()
     val error by viewModel.error.collectAsState()
     val settings = app.stak.nativeapp.data.NativeRuntime.settings
-    val sections = app.stak.nativeapp.data.HomeSections.read(settings.homeRowsJson)
+    val sections = app.stak.nativeapp.data.catalog.HomeSections.read(settings.homeRowsJson)
     LaunchedEffect(feed,watchlist,knownTitles){searchViewModel.knownTitles(knownTitles+watchlist+feed?.hero.orEmpty()+feed?.rows.orEmpty().flatMap{it.items})}
 
     val followingRevision by WatchRules.revision.collectAsState()

@@ -7,6 +7,18 @@ import org.junit.*
 import java.net.ServerSocket
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import app.stak.nativeapp.data.DatabaseProvider
+import app.stak.nativeapp.data.library.ApprovalStore
+import app.stak.nativeapp.data.library.filterToken
+import app.stak.nativeapp.data.library.LibraryApprovals
+import app.stak.nativeapp.data.library.LibraryFilterClient
+import app.stak.nativeapp.data.library.LibraryFilterConnection
+import app.stak.nativeapp.data.library.libraryFilterError
+import app.stak.nativeapp.data.library.LibraryFilterFailure
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.torboxScope
+import app.stak.nativeapp.data.db.PreferenceDao
 
 class FilterConnectionTest {
  private lateinit var prefix:String

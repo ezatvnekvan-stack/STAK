@@ -20,6 +20,13 @@ import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.*
 import java.io.File
+import app.stak.nativeapp.data.catalog.TraktLists
+import app.stak.nativeapp.data.catalog.TraktPage
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.TitleDetails
 
 class ListsAndFloatingUiTest {
     @get:Rule val compose=createComposeRule()

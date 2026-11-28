@@ -5,6 +5,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.IOException
+import app.stak.nativeapp.data.net.DirectCatalog
+import app.stak.nativeapp.data.catalog.ImdbRating
 
 class TitleMetadataTest {
     private fun json(raw: String) = JsonParser.parseString(raw).asJsonObject

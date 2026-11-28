@@ -14,6 +14,8 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import org.junit.*
 import java.io.File
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
 
 class NavigationPolishTest {
     @get:Rule val compose=createComposeRule()

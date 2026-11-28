@@ -25,6 +25,7 @@ import app.stak.nativeapp.ui.theme.SpaceMonoFont
 import app.stak.nativeapp.ui.theme.StakText
 import app.stak.nativeapp.ui.theme.StakTextMuted
 import kotlin.math.roundToInt
+import app.stak.nativeapp.data.net.text
 
 /**
  * The shared segmented selector used by the Details season bar and the source

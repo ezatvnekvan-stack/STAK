@@ -7,6 +7,22 @@ import app.stak.nativeapp.data.db.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import org.junit.*
+import app.stak.nativeapp.data.db.AppDatabase
+import app.stak.nativeapp.data.db.PreferenceEntity
+import app.stak.nativeapp.data.Episode
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.JournalEntry
+import app.stak.nativeapp.data.tracking.SeriesPlan
+import app.stak.nativeapp.data.tracking.TrackerState
+import app.stak.nativeapp.data.tracking.TrackerStore
+import app.stak.nativeapp.data.tracking.TrackingRepository
+import app.stak.nativeapp.data.tracking.WatchEvent
+import app.stak.nativeapp.data.db.TrackingEntity
+import app.stak.nativeapp.data.tracking.trackingEntity
+import app.stak.nativeapp.data.db.PreferenceDao
+import app.stak.nativeapp.data.db.TrackingDao
 
 class PersonalTrackerStoreTest {
     private lateinit var db:AppDatabase;private lateinit var store:TrackerStore

@@ -4,6 +4,12 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import app.stak.nativeapp.data.catalog.ImdbRatingsCache
+import app.stak.nativeapp.data.catalog.ImdbRatingsFormat
+import app.stak.nativeapp.data.catalog.ImdbRatingsSnapshot
+import app.stak.nativeapp.data.catalog.ImdbRatingsSync
+import app.stak.nativeapp.data.catalog.ImdbRatingsWanted
+import app.stak.nativeapp.data.catalog.ImdbScore
 
 class ImdbRatingsFormatTest {
     @get:Rule val temp = TemporaryFolder()

@@ -5,6 +5,15 @@ import kotlinx.coroutines.runBlocking
 import org.junit.*
 import java.net.ServerSocket
 import java.net.SocketTimeoutException
+import app.stak.nativeapp.data.library.JellyfinIntelligence
+import app.stak.nativeapp.data.library.JellyfinPlayback
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.net.DirectJellyfin
+import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.tracking.jellyfinScope
+import app.stak.nativeapp.data.tracking.PlaybackRecord
+import app.stak.nativeapp.data.tracking.PlaybackStore
 
 class PassiveTrackingProtocolTest {
     private var previous:SettingsStore?=null;private lateinit var prefix:String;private lateinit var server:ServerSocket
