@@ -99,7 +99,13 @@ data class SourceRelease(
     val torrentFileUrl:String?=null,
     val magnetUrl:String?=null,
     val sourceToken:String?=null,
-    val addonName:String?=null
+    val addonName:String?=null,
+    /** Provider-reported upscale flag (Zilean), used to demote a fake 2160p release. */
+    val upscaled:Boolean=false,
+    /** Provider-reported trash flag (Zilean), a demotion only. */
+    val trash:Boolean=false,
+    /** Every provider that returned this infohash; more than one is a confidence signal. */
+    val providers:Set<String> = emptySet()
 )
 
 @Immutable

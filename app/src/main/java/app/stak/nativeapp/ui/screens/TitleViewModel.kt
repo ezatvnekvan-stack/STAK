@@ -38,7 +38,7 @@ import app.stak.nativeapp.data.tracking.credentialScope
 import app.stak.nativeapp.data.tracking.jellyfinScope
 import app.stak.nativeapp.data.tracking.torboxScope
 
-class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisition.AcquisitionSettings = app.stak.nativeapp.data.acquisition.StoredAcquisitionSettings(), private val library: app.stak.nativeapp.data.library.LibrarySettings = app.stak.nativeapp.data.library.StoredLibrarySettings(), private val repository: MediaRepository = MediaRepository(), private val detailsLoader: suspend (String, String) -> TitleDetails = repository::fastDetails, private val sourceLoader: (suspend (String, String, Episode?) -> List<app.stak.nativeapp.data.SourceRelease>)? = null, private val cacheLoader:suspend(List<String>,String)->Set<String> = app.stak.nativeapp.data.acquisition.SourceRepository::cached, private val addLoader:suspend(app.stak.nativeapp.data.SourceRelease,String)->String = app.stak.nativeapp.data.acquisition.SourceRepository::add,private val packSizeLoader:suspend(List<String>,String)->Map<String,Long> = app.stak.nativeapp.data.acquisition.SourceRepository::torrentSizes,private val materialLoader:suspend(app.stak.nativeapp.data.SourceRelease,String)->app.stak.nativeapp.data.acquisition.PreparedSource=app.stak.nativeapp.data.acquisition.SourceMaterials::prepare,private val seasonLoader:suspend(String,Int)->List<Episode> = repository::seasonDetails,private val progressiveSearch:(suspend(app.stak.nativeapp.data.net.NabQuery,suspend(app.stak.nativeapp.data.net.AddonSearchResult)->Unit)->app.stak.nativeapp.data.net.AddonSearchResult)?=null) : ViewModel() {
+class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisition.AcquisitionSettings = app.stak.nativeapp.data.acquisition.StoredAcquisitionSettings(), private val library: app.stak.nativeapp.data.library.LibrarySettings = app.stak.nativeapp.data.library.StoredLibrarySettings(), private val repository: MediaRepository = MediaRepository(), private val detailsLoader: suspend (String, String) -> TitleDetails = repository::fastDetails, private val sourceLoader: (suspend (String, String, Episode?) -> List<app.stak.nativeapp.data.SourceRelease>)? = null, private val cacheLoader:suspend(List<String>,String)->Set<String> = app.stak.nativeapp.data.acquisition.SourceRepository::cached, private val addLoader:suspend(app.stak.nativeapp.data.SourceRelease,String)->String = app.stak.nativeapp.data.acquisition.SourceRepository::add,private val uncachedAddLoader:suspend(app.stak.nativeapp.data.SourceRelease,String)->String = { source, key -> app.stak.nativeapp.data.acquisition.SourceRepository.add(source, key, requireCached = false) },private val packSizeLoader:suspend(List<String>,String)->Map<String,Long> = app.stak.nativeapp.data.acquisition.SourceRepository::torrentSizes,private val materialLoader:suspend(app.stak.nativeapp.data.SourceRelease,String)->app.stak.nativeapp.data.acquisition.PreparedSource=app.stak.nativeapp.data.acquisition.SourceMaterials::prepare,private val seasonLoader:suspend(String,Int)->List<Episode> = repository::seasonDetails,private val progressiveSearch:(suspend(app.stak.nativeapp.data.net.NabQuery,suspend(app.stak.nativeapp.data.net.AddonSearchResult)->Unit)->app.stak.nativeapp.data.net.AddonSearchResult)?=null) : ViewModel() {
     private val _detail = MutableStateFlow<TitleDetails?>(null)
     val detail: StateFlow<TitleDetails?> = _detail
     private val _loading = MutableStateFlow(false)
@@ -345,15 +345,16 @@ class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisitio
         _cacheLoading.value=false;_cacheError.value=null;_cached.value=emptySet()
     }
     fun setPackMode(value:Boolean) { if(value!=_packMode.value){invalidateSources();_packMode.value=value} }
-    fun addSource(source:app.stak.nativeapp.data.SourceRelease) {
-        if(!app.stak.nativeapp.data.acquisition.canAddSource(source.canImport,source.infoHash in _cached.value,sourceAccount==app.stak.nativeapp.data.tracking.torboxScope()))return
+    fun addSource(source:app.stak.nativeapp.data.SourceRelease,allowUncached:Boolean=false) {
+        val isCached=source.infoHash in _cached.value
+        if(!app.stak.nativeapp.data.acquisition.canAddSource(source.canImport,isCached,sourceAccount==app.stak.nativeapp.data.tracking.torboxScope(),allowUncached))return
         val hash=source.sourceIdentity
         if(_adding.value!=null||hash in _added.value)return
         _adding.value=hash;_addError.value=null
         val selectedMedia=_detail.value?.item;val selectedEpisode=_episode.value
         val accountScope=app.stak.nativeapp.data.tracking.torboxScope();val addKey=acquisition.torboxKey()
         viewModelScope.launch {
-            try { val id=addLoader(source,addKey);if(accountScope==app.stak.nativeapp.data.tracking.torboxScope()){
+            try { val id=if(allowUncached&&!isCached)uncachedAddLoader(source,addKey) else addLoader(source,addKey);if(accountScope==app.stak.nativeapp.data.tracking.torboxScope()){
                     _added.value=_added.value+(hash to id)
                     runCatching{app.stak.nativeapp.data.library.DeliveryTracking.record(id,acquisition.torboxKey(),selectedMedia,selectedEpisode,source)}.onFailure{_addError.value="Added to TorBox, but the local delivery record could not be saved. Do not add it again."}
                     // STAK library: tag the confirmed add, then start the sync chain in the

@@ -92,22 +92,27 @@ object SourceRepository {
         return if(data.isJsonArray)data.asJsonArray.mapNotNull{item->if(item.isJsonPrimitive)item.asString else if(item.isJsonObject && item.asJsonObject.get("cached")?.takeIf{it.isJsonPrimitive}?.asBoolean!=false)item.asJsonObject.text("hash") else null}.map{it.lowercase()}.filter{it in requested}.toSet()
         else data.asJsonObject.entrySet().filter{it.key.lowercase() in requested && !it.value.isJsonNull && ((it.value.isJsonObject&&it.value.asJsonObject.get("cached")?.takeIf{value->value.isJsonPrimitive}?.asBoolean!=false) || (it.value.isJsonArray&&it.value.asJsonArray.size()>0) || (it.value.isJsonPrimitive&&it.value.asString=="true"))}.map{it.key.lowercase()}.toSet()
     }
-    suspend fun add(source:SourceRelease,key:String):String=addCachedSource(source,key)
+    suspend fun add(source:SourceRelease,key:String,requireCached:Boolean=true):String=addCachedSource(source,key,requireCached=requireCached)
 }
 
-/** Recheck at confirmation and enforce the provider-side cutoff; never fall back to uncached. */
+/**
+ * Recheck at confirmation and enforce the provider-side cutoff. With `requireCached = false` the
+ * TorBox cache check is skipped on purpose (the sheet asked for the uncached path) but the account
+ * and metadata checks stay: a stale hash never reaches TorBox unnoticed.
+ */
 suspend fun addCachedSource(source:SourceRelease,key:String,
     prepare:suspend(SourceRelease,String)->PreparedSource=SourceMaterials::prepare,
     check:suspend(List<String>,String)->Set<String> = SourceRepository::cached,
     torrentAdd:suspend(String,TorrentUpload)->String={k,f->DirectTorBoxMutations().uploadCached(k,f)},
     magnetAdd:suspend(String,MagnetInput)->String={k,m->DirectTorBoxMutations().addMagnetCached(k,m)},
-    currentKey:()->String={NativeRuntime.settings.torboxKey.orEmpty()}
+    currentKey:()->String={NativeRuntime.settings.torboxKey.orEmpty()},
+    requireCached:Boolean=true
 ):String {
     if(key.isBlank()||key!=currentKey())throw NabFailure("TorBox account changed. Refresh sources.")
     val expected=source.infoHash?.lowercase()?.takeIf{it.matches(Regex("[a-f0-9]{40}"))}?:throw NabFailure("This release has not passed cache verification.")
     val ready=prepare(source,key)
     if(ready.source.infoHash!=expected)throw NabFailure("Torrent metadata changed. Refresh sources.")
-    if(expected !in check(listOf(expected),key))throw NabFailure("This release is no longer confirmed cached on TorBox. Refresh sources.")
+    if(requireCached&&expected !in check(listOf(expected),key))throw NabFailure("This release is no longer confirmed cached on TorBox. Refresh sources.")
     kotlinx.coroutines.currentCoroutineContext().ensureActive()
     if(key!=currentKey())throw NabFailure("TorBox account changed. Refresh sources.")
     return when(val material=ready.material){

@@ -50,7 +50,7 @@ class FindSourcesStateTest {
             sourcesEmptyBody(0)
         )
         assertEquals(
-            "12 releases were found, but none are confirmed in the TorBox cache. Check the tracker's own site, or try a more popular release.",
+            "12 releases were found, but none are confirmed in the TorBox cache. Turn on Show uncached in Source filters, or try a more popular release.",
             sourcesEmptyBody(12)
         )
     }

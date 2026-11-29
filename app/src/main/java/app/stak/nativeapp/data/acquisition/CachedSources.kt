@@ -75,7 +75,11 @@ class CachedSourceSession(private val key:String,private val check:suspend(List<
             }?:source
         }
     }
-    fun snapshot():CachedSourceSnapshot=synchronized(guard){CachedSourceSnapshot(mergeSourceCandidates(candidates.values.filter{it.infoHash in cached}),cached.toSet(),candidates.count{(id,s)->s.infoHash==null&&id !in attempted&&resolveFilter(s)},checked.size,failures,candidates.size)}
+    /**
+     * Every candidate that resolved to an infohash, cached or not. The sheet's `cachedOnly` filter
+     * decides what is shown, so the CACHED / ALL switch never needs a second search.
+     */
+    fun snapshot():CachedSourceSnapshot=synchronized(guard){CachedSourceSnapshot(mergeSourceCandidates(candidates.values.filter{it.infoHash!=null}),cached.toSet(),candidates.count{(id,s)->s.infoHash==null&&id !in attempted&&resolveFilter(s)},checked.size,failures,candidates.size)}
     suspend fun known(update:suspend(CachedSourceSnapshot)->Unit){
         checking.lock()
         try{

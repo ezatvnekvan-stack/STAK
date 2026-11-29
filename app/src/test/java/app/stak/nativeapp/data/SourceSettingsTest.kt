@@ -30,6 +30,9 @@ class SourceSettingsTest {
         }
         override fun indexers(): List<TorznabIndexer> = items
         override fun saveIndexers(items: List<TorznabIndexer>) { this.items = items }
+        private var zileanSource: app.stak.nativeapp.data.acquisition.ZileanSource? = null
+        override fun zilean(): app.stak.nativeapp.data.acquisition.ZileanSource? = zileanSource
+        override fun saveZilean(source: app.stak.nativeapp.data.acquisition.ZileanSource) { zileanSource = source }
     }
 
     private fun indexer(name: String, enabled: Boolean = true) =

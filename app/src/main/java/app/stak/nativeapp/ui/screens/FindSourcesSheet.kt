@@ -78,6 +78,7 @@ import app.stak.nativeapp.data.acquisition.sourceSpecs
     }
     var filters by remember(media.mediaKey){mutableStateOf(SourceFilters())};var advanced by remember{mutableStateOf(false)};var showAll by remember(season){mutableStateOf(false)}
     var fileId by remember{mutableStateOf<String?>(null)};var files by remember{mutableStateOf<List<TorBoxFile>>(emptyList())};var fileBusy by remember{mutableStateOf(false)};var fileError by remember{mutableStateOf<String?>(null)}
+    var confirmUncached by remember{mutableStateOf<app.stak.nativeapp.data.SourceRelease?>(null)}
     val scope=rememberCoroutineScope();val context=LocalContext.current
     val key=remember{app.stak.nativeapp.data.acquisition.StoredAcquisitionSettings().torboxKey()}
     val shown=remember(all,cached,filters,season,packs,showAll,media.isSeries){filteredSources(all,cached,filters,season,packs&&media.isSeries,showAll)}
@@ -148,7 +149,7 @@ import app.stak.nativeapp.data.acquisition.sourceSpecs
                 Row(Modifier.fillMaxWidth().padding(top=2.dp),verticalAlignment=Alignment.Bottom){
                     Text("RELEASES",fontFamily=DotoFont,fontWeight=FontWeight.Bold,fontSize=15.sp,color=StakText)
                     Spacer(Modifier.weight(1f))
-                    Text(sourcesCountLabel(shown.size,found),fontFamily=SpaceMonoFont,fontSize=9.5.sp,color=StakTextMuted)
+                    Text(sourcesCountLabel(shown.size,found,filters.cachedOnly),fontFamily=SpaceMonoFont,fontSize=9.5.sp,color=StakTextMuted)
                 }
             }
             if(key.isBlank())item(key="nokey") {Text("Set your TorBox API key in Settings to check cache and add torrents.",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted);StakButton("Configure TorBox",{onDismiss();onOpenSettings()})}
@@ -168,10 +169,10 @@ import app.stak.nativeapp.data.acquisition.sourceSpecs
             }
             itemsIndexed(shown,key={_,source->source.sourceIdentity}){_,source->
                 val torrentId=added[source.sourceIdentity]
-                SourceReleaseCard(source,source.infoHash in cached,torrentId!=null,adding==source.sourceIdentity,onAdd={viewModel.addSource(source)},onFiles={
+                SourceReleaseCard(source,source.infoHash in cached,torrentId!=null,adding==source.sourceIdentity,onAdd={if(source.infoHash in cached)viewModel.addSource(source) else confirmUncached=source},onFiles={
                     if(torrentId!=null){fileId=torrentId;files=emptyList();fileBusy=true;fileError=null;scope.launch{try{files=DirectServices.torrents(key).firstOrNull{it.id==torrentId}?.files.orEmpty()}catch(cancelled:CancellationException){throw cancelled}catch(_:Exception){fileError="Could not load the added release. Open your TorBox library or retry."}finally{fileBusy=false}}}
 
-                },canAdd=key.isNotBlank()&&source.canImport&&source.infoHash in cached,suggested=false,season=if(media.isSeries)season else null,episodeCount=episodes.count{it.season==season},onInspect={qualityReport=sourceQualityReport(source.copy(cached=source.infoHash in cached))})
+                },canAdd=key.isNotBlank()&&source.canImport&&(source.infoHash in cached||!filters.cachedOnly),suggested=false,season=if(media.isSeries)season else null,episodeCount=episodes.count{it.season==season},onInspect={qualityReport=sourceQualityReport(source.copy(cached=source.infoHash in cached))})
             }
             if(media.isSeries&&packs)item(key="showall") {
                 val hidden=sourcesHiddenEpisodes(all,cached,filters,season)
@@ -183,12 +184,24 @@ import app.stak.nativeapp.data.acquisition.sourceSpecs
         }
     }
     qualityReport?.let{val comparisons=remember(all,cached){all.take(200).map{release->sourceQualityReport(release.copy(cached=release.infoHash in cached))}};MediaQualityDialog(it,{qualityReport=null},comparisons)}
+    confirmUncached?.let{source->GlassAlertDialog(
+        onDismissRequest={confirmUncached=null},
+        title={Text("Download this release?")},
+        text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Text("This release is not confirmed in the TorBox cache.",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp)
+            Text("TorBox will download it from peers: it can take hours, may stall at 0%, and a download with no progress is removed after two days. Files are kept for 30 days after the last download.",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
+            Text(source.name,fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=15.sp,color=StakTextMuted,maxLines=3)
+        }},
+        confirmButton={StakButton("Add uncached",{val target=source;confirmUncached=null;viewModel.addSource(target,allowUncached=true)})},
+        dismissButton={StakButton("Cancel",{confirmUncached=null})}
+    )}
     if(advanced)GlassAlertDialog(onDismissRequest={advanced=false},title={Text("Source filters")},text={Column{
         StakChip("Dolby Vision",filters.dv,{filters=filters.copy(dv=!filters.dv)})
         StakChip("HUN first",filters.preferHun,{filters=filters.copy(preferHun=!filters.preferHun)})
+        StakChip("Show uncached",!filters.cachedOnly,{filters=filters.copy(cachedOnly=!filters.cachedOnly)})
         Spacer(Modifier.height(8.dp));DiscoverySelect("Maximum source size",filters.maxGb?.toString().orEmpty(),listOf("" to "Any size")+listOf(5,10,20,50).map{it.toString() to "≤ $it GB"},{filters=filters.copy(maxGb=it.toIntOrNull())})
-        Text("TorBox cached only",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakText)
-        Text("Unconfirmed releases stay hidden. The RELEASES line shows how many releases the sources returned. Quality badges are inferred from release names; cache badges require a successful TorBox check.",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp)
+        Text(if(filters.cachedOnly)"TorBox cached only" else "All releases, cached or not",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakText)
+        Text(if(filters.cachedOnly)"Unconfirmed releases stay hidden. The RELEASES line shows how many releases the sources returned. Quality badges are inferred from release names; cache badges require a successful TorBox check." else "An uncached release starts a TorBox download from peers when you add it, and asks for confirmation first. TorBox removes a download with no progress after two days.",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp)
     }},confirmButton={StakButton("Done",{advanced=false})},dismissButton={StakButton("Reset",{filters=SourceFilters()})})
     fileId?.let{id->GlassAlertDialog(onDismissRequest={if(!fileBusy)fileId=null},title={Text("Choose a file")},text={Column{
         if(fileBusy)Text("Preparing files…")

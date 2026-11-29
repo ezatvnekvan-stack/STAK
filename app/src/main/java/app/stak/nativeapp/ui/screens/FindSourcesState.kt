@@ -13,8 +13,11 @@ import app.stak.nativeapp.data.net.number
  * The sheet itself only streams state and draws; every sentence a user reads about releases,
  * filters, progress and empty results comes from here, so it can be tested without Compose.
  */
-fun sourcesCountLabel(shown: Int, found: Int): String =
-    listOfNotNull("$shown cached", if (found > shown) "$found found" else null).joinToString(" · ")
+fun sourcesCountLabel(shown: Int, found: Int, cachedOnly: Boolean = true): String =
+    listOfNotNull(
+        "$shown ${if (cachedOnly) "cached" else "shown"}",
+        if (found > shown) "$found found" else null
+    ).joinToString(" · ")
 
 fun sourcesEmptyTitle(filters: SourceFilters, packs: Boolean, isSeries: Boolean, showAll: Boolean, remaining: Int): String = when {
     packs && isSeries && !showAll -> "No matching season pack"
@@ -24,7 +27,7 @@ fun sourcesEmptyTitle(filters: SourceFilters, packs: Boolean, isSeries: Boolean,
 }
 
 fun sourcesEmptyBody(found: Int): String = if (found > 0) {
-    "$found releases were found, but none are confirmed in the TorBox cache. Check the tracker's own site, or try a more popular release."
+    "$found releases were found, but none are confirmed in the TorBox cache. Turn on Show uncached in Source filters, or try a more popular release."
 } else {
     "Refresh cache checks, search individual episodes, or adjust the source filters."
 }

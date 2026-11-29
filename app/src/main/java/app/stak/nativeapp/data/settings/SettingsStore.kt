@@ -51,6 +51,10 @@ class SettingsStore(context: Context, namespace:String = "") {
         get()=secure.getSecret("torznab_indexers_v1")
         set(value)=secure.putSecret("torznab_indexers_v1",value)
     internal fun saveTorznabIndexersChecked(value:String)=secure.putSecretChecked("torznab_indexers_v1",value)
+    var zileanSourceJson:String?
+        get()=secure.getSecret("zilean_source_v1")
+        set(value)=secure.putSecret("zilean_source_v1",value)
+    internal fun saveZileanSourceChecked(value:String)=secure.putSecretChecked("zilean_source_v1",value)
     internal fun removeLegacySources(){
         runCatching{secure.removeSecretChecked("unit3d_trackers_v1")}
         runCatching{secure.removeSecretChecked("aio_streams_v1")}

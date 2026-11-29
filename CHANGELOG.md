@@ -1,3 +1,14 @@
+# 1.20.0 (code133) - ZILEAN, TRaSH RANGSOR, CACHED / ALL
+
+App only. 768 unit tests green (a próba külön fut).
+
+- **A Zilean beépített forrás lett.** Settings -> Search sources alatt saját kártyája van (cím szerkeszthető, alapból `http://192.168.0.5:8181`, kikapcsolva). A Find Sources a Torrentióval és a Torznab indexerekkel párhuzamosan kérdezi, és infohash szerint vonja össze: a sorok mellé bekerül, hány forrás hozta ugyanazt.
+- **Epizód és évadpack nem keveredik.** A provider a strukturált `/dmm/filtered` végpontot használja: a `seasons`/`episodes` tömbök döntenek, a pack soha nem lesz epizód. Ha az IMDb-id nem ad találatot, `t=search&q=` a tartalék — így a régi sorozat-ID-ra mutató metaadat sem hoz üres listát.
+- **A rangsor most a TRaSH-t ismeri.** 12 hivatalos tier JSON + az LQ lista generált, statikus táblába került (`TrustedGroups.kt`, 2026-11-30). Sorrend: felbontás -> forrás (remux > Blu-ray > WEB-DL > WEBRip) -> group-tier -> méret-józanész -> HDR/hang -> források száma -> cache -> valódi seeder. Az FGT/GHD/BTM/YIFY/GalaxyRG az LQ listáról hátrébb kerül, de nem tűnik el.
+- **Hamis 4K nem nyer.** A 2160p BRRip/BDRip és a Zilean `upscaled` jelzője 1080p-kosárba esik, a 4 GB-os „2160p" pedig a méret-józanész miatt csúszik lejjebb.
+- **CACHED / ALL.** A Source filters alatt új `Show uncached` kapcsoló: a nem cache-elt sorok is látszanak, hozzáadásuk külön megerősítést kér (TorBox letöltés, 2 nap előrelépés nélkül törlés). Az Auto-add változatlanul csak cache-eltet venne fel.
+- **768 teszt zöld**, APK **3,77 MB**.
+
 # 1.19.11 (code132) - HOME WALL
 
 App only. 739 unit tests green.

@@ -869,11 +869,11 @@ private fun ConnectionsCard(
 
 
 
-            detail = runCatching{val sources=app.stak.nativeapp.data.acquisition.StoredSourceSettings(app.stak.nativeapp.data.NativeRuntime.settings);app.stak.nativeapp.data.acquisition.sourcesSummary(sources.torrentio(),sources.indexers())}.getOrDefault("Sources unavailable"),
+            detail = runCatching{val sources=app.stak.nativeapp.data.acquisition.StoredSourceSettings(app.stak.nativeapp.data.NativeRuntime.settings);app.stak.nativeapp.data.acquisition.sourcesSummary(sources.torrentio(),sources.indexers(),sources.zilean())}.getOrDefault("Sources unavailable"),
 
 
 
-            ok = runCatching{val sources=app.stak.nativeapp.data.acquisition.StoredSourceSettings(app.stak.nativeapp.data.NativeRuntime.settings);app.stak.nativeapp.data.acquisition.sourcesReady(sources.torrentio(),sources.indexers())}.getOrDefault(false),
+            ok = runCatching{val sources=app.stak.nativeapp.data.acquisition.StoredSourceSettings(app.stak.nativeapp.data.NativeRuntime.settings);app.stak.nativeapp.data.acquisition.sourcesReady(sources.torrentio(),sources.indexers(),sources.zilean())}.getOrDefault(false),
 
 
 

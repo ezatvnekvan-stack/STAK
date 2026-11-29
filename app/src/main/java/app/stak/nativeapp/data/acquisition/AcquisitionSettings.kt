@@ -20,8 +20,9 @@ class StoredAcquisitionSettings(private val store: SettingsStore = NativeRuntime
 }
 
 /**
- * The single gate in front of `addSource`: only an importable release that the session has already
- * confirmed in the TorBox cache, for the account the sources were loaded with, may be added.
+ * The single gate in front of `addSource`. Cached-only is still the default: an uncached release is
+ * only allowed when the sheet explicitly asked for it (`allowUncached`), and always for the account
+ * the sources were loaded with.
  */
-fun canAddSource(canImport: Boolean, cached: Boolean, accountMatches: Boolean): Boolean =
-    canImport && cached && accountMatches
+fun canAddSource(canImport: Boolean, cached: Boolean, accountMatches: Boolean, allowUncached: Boolean = false): Boolean =
+    canImport && (cached || allowUncached) && accountMatches

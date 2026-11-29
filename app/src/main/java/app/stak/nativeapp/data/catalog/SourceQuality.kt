@@ -1,5 +1,4 @@
 package app.stak.nativeapp.data.catalog
-import app.stak.nativeapp.data.net.text
 import app.stak.nativeapp.data.SourceRelease
 private val uhd=Regex("(?i)2160p|\\b4K\\b")
 private val fullHd=Regex("(?i)1080p")
@@ -11,6 +10,7 @@ private val discName=Regex("(?i)BLU[ -]?RAY|BDRIP|BDMV|BDREMUX")
 private val webName=Regex("(?i)WEB[ -]?DL|\\bWEB\\b")
 private val broadcastName=Regex("(?i)WEBRIP|HDTV")
 private val losslessName=Regex("(?i)TRUE[ .-]?HD|DTS[ .-]?(?:HD|X)|\\bFLAC\\b|\\bPCM\\b")
+private val fakeUhdName=Regex("(?i)\\b(?:BRRIP|BDRIP)\\b|\\bAI[ ._-]?UPSCAL")
 fun sourceResolutionRank(source:SourceRelease):Int {
     val text=source.resolution+" "+source.name
     return when{uhd.containsMatchIn(text)->4;fullHd.containsMatchIn(text)->3;hd.containsMatchIn(text)->2;sd.containsMatchIn(text)->1;else->0}
@@ -25,11 +25,117 @@ private fun sourceTier(source:SourceRelease):Int {
     return 1
 }
 private fun losslessAudio(source:SourceRelease)=losslessName.containsMatchIn(source.name)
-private data class QualityKey(val source:SourceRelease,val clean:Int,val resolution:Int,val tier:Int,val dynamicRange:Int,val audio:Int,val atmos:Int,val cached:Int,val hun:Int)
+
+/** A 2160p BRRip/BDRip or an explicit AI upscale is not a real UHD release. */
+private fun effectiveResolution(source:SourceRelease):Int {
+    val rank=sourceResolutionRank(source)
+    return if(rank>=4&&(source.upscaled||fakeUhdName.containsMatchIn(source.name)))3 else rank
+}
+
+/** Release kind: 5 remux, 4 Blu-ray, 3 WEB-DL, 2 WEBRip/HDTV, 1 anything else. */
+private fun sourceKind(source:SourceRelease):Int {
+    val facts=releaseFacts(source.name)
+    return when{
+        source.remux||facts.remux->5
+        facts.bluRay->4
+        source.webdl||facts.webDl->3
+        facts.webRip->2
+        else->1
+    }
+}
+
+private fun groupCategory(kind:Int,resolution:Int):GroupCategory=when{
+    kind==5->GroupCategory.REMUX
+    kind<=3->GroupCategory.WEB
+    resolution>=4->GroupCategory.UHD_BLURAY
+    else->GroupCategory.HD_BLURAY
+}
+
+/** 3 for TRaSH tier 1, 2 for tier 2, 1 for tier 3, 0 unknown, -2 for the TRaSH LQ list. */
+private fun groupScore(source:SourceRelease,category:GroupCategory):Int {
+    val group=releaseFacts(source.name).group?:return 0
+    if(isTrashLq(group))return-2
+    val tier=trashTier(group,category)?:return 0
+    return (4-tier).coerceIn(1,3)
+}
+
+/** A 2160p film under ~8 GB (or an episode under ~2.5 GB) is a micro encode, not a quality pick. */
+private fun sizePlausible(source:SourceRelease,resolution:Int):Int {
+    val bytes=(source.sizeBytes?:source.torrentSizeBytes)?:return 1
+    if(bytes<100L*1024*1024)return 1
+    val gb=bytes/1073741824.0
+    val episodic=releaseEpisode(source.name)!=null
+    val minimum=when{
+        resolution>=4->if(episodic)2.5 else 8.0
+        resolution==3->if(episodic)0.35 else 1.2
+        else->0.0
+    }
+    return if(gb>=minimum)1 else 0
+}
+
+/** Zilean reports a placeholder 999 for every row; only 1..998 is treated as a real count. */
+private fun realSeeders(seeders:Int):Int = if(seeders in 1..998) seeders else 0
+
+private data class QualityKey(
+    val source:SourceRelease,
+    val clean:Int,
+    val resolution:Int,
+    val kind:Int,
+    val group:Int,
+    val trust:Int,
+    val sizeOk:Int,
+    val dynamicRange:Int,
+    val audio:Int,
+    val atmos:Int,
+    val providers:Int,
+    val cached:Int,
+    val hun:Int,
+    val seeders:Int
+)
+
+/**
+ * Resolution first (the owner's choice), then source kind, TRaSH group tier, a size sanity check,
+ * HDR/audio, how many providers carried the same infohash, cache state and finally seeders.
+ *
+ * The sort is stable: two releases that tie keep the provider order, so the UI never shuffles rows
+ * between refreshes.
+ */
 fun bestQualityOrder(items:List<SourceRelease>,cached:Set<String>,preferHun:Boolean):List<SourceRelease> = items.map{source->
     val tier=sourceTier(source)
-    QualityKey(source,if(tier<0)0 else 1,sourceResolutionRank(source),tier,if(source.dolbyVision)2 else if(source.hdr)1 else 0,if(losslessAudio(source))1 else 0,if(source.atmos)1 else 0,if(source.infoHash in cached)1 else 0,if(preferHun&&"HUN" in source.languages)1 else 0)
-}.sortedWith(compareByDescending<QualityKey>{it.clean}.thenByDescending{it.resolution}.thenByDescending{it.tier}.thenByDescending{it.dynamicRange}.thenByDescending{it.audio}.thenByDescending{it.atmos}.thenByDescending{it.cached}.thenByDescending{it.hun}).map{it.source}
+    val resolution=effectiveResolution(source)
+    val kind=sourceKind(source)
+    val category=groupCategory(kind,resolution)
+    QualityKey(
+        source=source,
+        clean=if(tier<0)0 else 1,
+        resolution=resolution,
+        kind=kind,
+        group=groupScore(source,category),
+        trust=if(source.trash)0 else 1,
+        sizeOk=sizePlausible(source,resolution),
+        dynamicRange=if(source.dolbyVision)2 else if(source.hdr)1 else 0,
+        audio=if(losslessAudio(source))1 else 0,
+        atmos=if(source.atmos)1 else 0,
+        providers=source.providers.size,
+        cached=if(source.infoHash in cached)1 else 0,
+        hun=if(preferHun&&"HUN" in source.languages)1 else 0,
+        seeders=realSeeders(source.seeders)
+    )
+}.sortedWith(
+    compareByDescending<QualityKey>{it.clean}
+        .thenByDescending{it.resolution}
+        .thenByDescending{it.kind}
+        .thenByDescending{it.group}
+        .thenByDescending{it.trust}
+        .thenByDescending{it.sizeOk}
+        .thenByDescending{it.dynamicRange}
+        .thenByDescending{it.audio}
+        .thenByDescending{it.atmos}
+        .thenByDescending{it.providers}
+        .thenByDescending{it.cached}
+        .thenByDescending{it.hun}
+        .thenByDescending{it.seeders}
+).map{it.source}
 fun sourceQualitySummary(source:SourceRelease):String=listOfNotNull(
     when(sourceResolutionRank(source)){4->"4K";3->"1080p";2->"720p";1->"480p";else->null},
     if(sourceTier(source)==5)"Remux" else if(sourceTier(source)==4)"Blu-ray" else if(source.webdl)"WEB-DL" else null,

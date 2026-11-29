@@ -34,8 +34,8 @@ class CachedSourcesTest {
     @Test fun knownHashesAreBatchedAndPublishedProgressively()=runBlocking{
         val batches=mutableListOf<Int>();val progress=mutableListOf<Int>()
         val session=CachedSourceSession("key",{hashes,k->assertEquals("key",k);batches+=hashes.size;hashes.toSet()+"f".repeat(40)})
-        session.accept((1..81).map(::release));session.known{progress+=it.releases.size}
-        assertEquals(listOf(80,1),batches);assertEquals(80,progress.first());assertEquals(81,session.snapshot().releases.size);assertEquals(81,session.snapshot().found)
+        session.accept((1..81).map(::release));session.known{progress+=it.hashes.size}
+        assertEquals(listOf(80,1),batches);assertEquals(80,progress.first());assertEquals(81,session.snapshot().releases.size);assertEquals(81,session.snapshot().hashes.size);assertEquals(81,session.snapshot().found)
     }
     @Test fun metadataIsBoundedAndMoreDoesNotRepeatEarlierRequests()=runBlocking{
         val fetched=mutableListOf<String>();val session=CachedSourceSession("key",{hashes,_->hashes.toSet()},{s,_->fetched+=s.sourceToken!!;prepared(s,s.sourceToken!!.toInt())})
@@ -46,7 +46,12 @@ class CachedSourcesTest {
     @Test fun missesFailuresAndPlaybackLinksNeverBecomeCached()=runBlocking{
         val session=CachedSourceSession("key",{_,_->emptySet()},{_,_->throw NabFailure("Unavailable")})
         session.accept(listOf(release(1),unknown(2),SourceRelease("Playback",infoHash=null,streamUrl="https://media.invalid/movie.mkv")))
-        session.known{};session.more{};assertTrue(session.snapshot().releases.isEmpty());assertEquals(1,session.snapshot().metadataFailures)
+        session.known{};session.more{}
+        // The snapshot now carries uncached candidates too (the sheet filters them); the hashes set
+        // still contains only what TorBox confirmed, and the playback link never gets one.
+        assertEquals(1,session.snapshot().releases.size)
+        assertTrue(session.snapshot().hashes.isEmpty())
+        assertEquals(1,session.snapshot().metadataFailures)
     }
     @Test fun duplicateHashesPreferPrivateMetadataAndAreCheckedOnce()=runBlocking{
         var requests=0;val plain=release(1);val private=plain.copy(torznabIndexerId="tl",torrentFileUrl="https://indexer.invalid/1.torrent")

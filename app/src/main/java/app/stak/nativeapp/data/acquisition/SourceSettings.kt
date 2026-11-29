@@ -5,12 +5,36 @@ import app.stak.nativeapp.data.net.StreamAddonStore
 import app.stak.nativeapp.data.net.TorznabIndexer
 import app.stak.nativeapp.data.net.TorznabStore
 import app.stak.nativeapp.data.settings.SettingsStore
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+
+/** The built-in Zilean source: a self-hosted DMM indexer, off until the owner points it at a host. */
+data class ZileanSource(val enabled: Boolean = false, val url: String = DEFAULT_ZILEAN_URL)
+
+/** The owner's reference deployment; editable in Settings -> Search sources. */
+const val DEFAULT_ZILEAN_URL = "http://192.168.0.5:8181"
+
+object ZileanSourceJson {
+    fun decode(raw: String): ZileanSource = runCatching {
+        val row = JsonParser.parseString(raw).asJsonObject
+        ZileanSource(
+            enabled = row.get("enabled")?.takeIf { it.isJsonPrimitive }?.asBoolean ?: false,
+            url = row.get("url")?.takeIf { it.isJsonPrimitive }?.asString?.takeIf { it.isNotBlank() } ?: DEFAULT_ZILEAN_URL
+        )
+    }.getOrElse { ZileanSource() }
+
+    fun encode(source: ZileanSource): String = JsonObject().apply {
+        addProperty("enabled", source.enabled)
+        addProperty("url", source.url.trim())
+    }.toString()
+}
+
 /**
- * The sources a Find Sources run may use: the built-in Torrentio entry and the Torznab indexers.
+ * The sources a Find Sources run may use: the built-in Torrentio entry, the built-in Zilean
+ * instance and the Torznab indexers.
  *
  * Feature code takes this interface instead of reading [SettingsStore] directly, so the rules that
- * decide what is searched can be exercised with a fake. The stored implementation is the only place
- * that knows about the encrypted preference keys.
+ * decide what is searched can be exercised with a fake.
  */
 interface SourceSettings {
     /** The built-in Torrentio entry, or null when the store could not be read. */
@@ -22,6 +46,11 @@ interface SourceSettings {
     fun indexers(): List<TorznabIndexer>
 
     fun saveIndexers(items: List<TorznabIndexer>)
+
+    /** The built-in Zilean source; null only when the stored value cannot be read. */
+    fun zilean(): ZileanSource?
+
+    fun saveZilean(source: ZileanSource)
 }
 
 class StoredSourceSettings(private val store: SettingsStore = NativeRuntime.settings) : SourceSettings {
@@ -39,6 +68,14 @@ class StoredSourceSettings(private val store: SettingsStore = NativeRuntime.sett
     override fun indexers(): List<TorznabIndexer> = torznab.all()
 
     override fun saveIndexers(items: List<TorznabIndexer>) = torznab.save(items)
+
+    override fun zilean(): ZileanSource? = store.zileanSourceJson?.let(ZileanSourceJson::decode)
+
+    override fun saveZilean(source: ZileanSource) {
+        val json = ZileanSourceJson.encode(source)
+        store.saveZileanSourceChecked(json)
+        check(ZileanSourceJson.decode(json) == source) { "Zilean storage verification failed." }
+    }
 }
 
 /** Enabled indexers only; the Find Sources run never asks a disabled one. */
@@ -51,15 +88,19 @@ fun indexerCountLabel(count: Int): String = when (count) {
     else -> "$count indexers"
 }
 
-/** One line for the Sources card: `Torrentio + 2 indexers`, `Torrentio off + no indexers`. */
-fun sourcesSummary(torrentio: StreamAddon?, indexers: List<TorznabIndexer>): String {
-    val addon = if (torrentio?.enabled == true) "Torrentio" else "Torrentio off"
-    return "$addon + ${indexerCountLabel(enabledIndexers(indexers).size)}"
+/** One line for the Sources card: `Torrentio + Zilean + 2 indexers`. */
+fun sourcesSummary(torrentio: StreamAddon?, indexers: List<TorznabIndexer>, zilean: ZileanSource? = null): String {
+    val parts = buildList {
+        add(if (torrentio?.enabled == true) "Torrentio" else "Torrentio off")
+        if (zilean?.enabled == true) add("Zilean")
+        add(indexerCountLabel(enabledIndexers(indexers).size))
+    }
+    return parts.joinToString(" + ")
 }
 
 /** True when at least one source would actually be searched. */
-fun sourcesReady(torrentio: StreamAddon?, indexers: List<TorznabIndexer>): Boolean =
-    torrentio?.enabled == true || enabledIndexers(indexers).isNotEmpty()
+fun sourcesReady(torrentio: StreamAddon?, indexers: List<TorznabIndexer>, zilean: ZileanSource? = null): Boolean =
+    torrentio?.enabled == true || zilean?.enabled == true || enabledIndexers(indexers).isNotEmpty()
 
 /** The message Find Sources shows when every source is switched off. */
-const val NO_SOURCE_ENABLED = "Torrentio is disabled and no Torznab indexer is enabled."
+const val NO_SOURCE_ENABLED = "Torrentio, Zilean and every Torznab indexer are switched off."
