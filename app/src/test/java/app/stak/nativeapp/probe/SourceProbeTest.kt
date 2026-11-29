@@ -55,6 +55,27 @@ class SourceProbeTest {
 
     private data class Timed(val releases: List<ProviderRelease>, val millis: Long, val error: String?)
 
+    /** Optional custom bank: `kind|title|year|imdb|season|episode` per line, `#` comments. */
+    private fun bankFromFile(): List<Question>? {
+        val file = File("build/probe-bank.txt")
+        if (!file.exists()) return null
+        return file.readLines().mapNotNull { line ->
+            val text = line.trim().trimStart('\uFEFF')
+            if (text.isEmpty() || text.startsWith("#")) null
+            else {
+                val parts = text.split("|")
+                Question(
+                    kind = parts.getOrElse(0) { "movie" }.trim(),
+                    title = parts.getOrElse(1) { "" }.trim(),
+                    year = parts.getOrNull(2)?.trim()?.takeIf { it.isNotEmpty() },
+                    imdb = parts.getOrNull(3)?.trim()?.takeIf { it.isNotEmpty() },
+                    season = parts.getOrNull(4)?.toIntOrNull(),
+                    episode = parts.getOrNull(5)?.toIntOrNull()
+                )
+            }
+        }.takeIf { it.isNotEmpty() }
+    }
+
     /** Deliberately file-based: a long-lived Gradle daemon keeps its environment, so an env var is not reliable. */
     private fun probeEnabled(): Boolean = File("build/probe.enabled").exists()
 
@@ -85,8 +106,9 @@ class SourceProbeTest {
         var topFiveTrusted = 0
         var topFiveCount = 0
 
+        val questions = bankFromFile() ?: bank
         runBlocking {
-            for (question in bank) {
+            for (question in questions) {
                 val query = ProviderQuery(question.title, question.year, question.imdb, question.season, question.episode)
                 val timed = coroutineScope {
                     SOURCE_PROVIDERS.map { provider ->
@@ -162,7 +184,7 @@ class SourceProbeTest {
             }
         }
 
-        val total = bank.size
+        val total = questions.size
         fun p95(values: List<Long>): Long = values.sorted().let { sorted -> if (sorted.isEmpty()) 0 else sorted[((sorted.size - 1) * 0.95).toInt()] }
 
         val summary = StringBuilder()

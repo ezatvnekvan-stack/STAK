@@ -30,6 +30,8 @@ private val RES_720 = Regex("(?i)(?<![a-z0-9])720p(?![a-z0-9])")
 private val REMUX = Regex("(?i)(?<![a-z0-9])remux(?![a-z0-9])")
 private val WEB_DL = Regex("(?i)(?<![a-z0-9])web[ ._-]?dl(?![a-z0-9])")
 private val WEB_RIP = Regex("(?i)(?<![a-z0-9])web[ ._-]?rip(?![a-z0-9])")
+private val WEB_ANY = Regex("(?i)(?<![a-z0-9])web(?![a-z0-9])")
+private val BRRIP = Regex("(?i)(?<![a-z0-9])(brrip|bdrip)(?![a-z0-9])")
 private val BLURAY = Regex("(?i)(?<![a-z0-9])(blu[ ._-]?ray|bdrip|brrip|bdremux)(?![a-z0-9])")
 private val HDR = Regex("(?i)(?<![a-z0-9])(hdr10\\+?|hdr|hlg)(?![a-z0-9])")
 private val DV = Regex("(?i)(?<![a-z0-9])(dv|dovi|dolby[ ._-]?vision)(?![a-z0-9])")
@@ -57,7 +59,7 @@ fun releaseFacts(name: String): ReleaseFacts {
     return ReleaseFacts(
         resolution = resolution,
         remux = has(REMUX),
-        webDl = has(WEB_DL),
+        webDl = has(WEB_DL) || (has(WEB_ANY) && !has(WEB_RIP)),
         webRip = has(WEB_RIP),
         bluRay = has(BLURAY),
         hdr = has(HDR),
@@ -73,6 +75,8 @@ fun releaseTier(name: String): Int {
     val facts = releaseFacts(name)
     if (facts.rejected) return 0
     val resolution = facts.resolution ?: return 4
+    // A "2160p BRRip/BDRip" is an upscale of a smaller source, not a UHD release.
+    if (resolution >= 2160 && BRRIP.containsMatchIn(name)) return 4
     return when {
         resolution >= 2160 && facts.remux -> 1
         resolution >= 2160 && (facts.webDl || facts.bluRay) -> 2
