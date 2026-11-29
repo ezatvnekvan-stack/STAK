@@ -1,3 +1,13 @@
+# 1.19.10 (code131) - PROJEKTOR hero
+
+App only. 724 unit tests green.
+
+- **The home artwork is now a halftone print.** The hero renders the textless artwork as a dot field on a hexagonal 2.2 dp grid: dot size follows luminance between a clamped black and white point, and the colour is the artwork's own, desaturated to a whisper (`SATURATION = 0.12`) so it reads as a monochrome print with a faint temperature instead of a coloured LED wall.
+- **It assembles, then lives.** A page's dots gather out of a horizontal light slit when the artwork is ready (620 ms), and the photograph underneath dissolves into them. Afterwards the field breathes by 0.4% over 12 s with a half-dp gate weave and a faint static grain - the film-print texture, never a flicker. Everything is drawn in the draw phase, so the hero does not recompose while it moves.
+- **The title stays sacred.** Inside the title safe zone the dots dim to 22% of their brightness (and are bucketed separately), which opens the field under the logo instead of laying a grey gradient over it. Reduced motion draws a static field and skips the assemble.
+- **Switchable.** Settings -> Appearance -> `Projector hero`. Off returns the plain photograph immediately; the choice is stored in `projector_hero_v1` so it survives updates and backups.
+- **724 tests green**, APK **3.74 MB**.
+
 # 1.19.9 (code130) - structural refactor, no visual change
 
 App only. 716 unit tests green (42 files touched, +74 tests since 1.19.8).

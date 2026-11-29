@@ -227,6 +227,11 @@ class SettingsStore(context: Context, namespace:String = "") {
         get() = prefs.getBoolean("ambient", true)
         set(value) = prefs.edit().putBoolean("ambient", value).apply()
 
+    /** Home hero renders the artwork as a halftone dot field (PROJEKTOR) instead of a photograph. */
+    var projectorHero: Boolean
+        get() = prefs.getBoolean("projector_hero_v1", true)
+        set(value) = prefs.edit().putBoolean("projector_hero_v1", value).apply()
+
     /** Daily reminder; off until the owner enables it (needs the notification permission). */
     var dailyReminder: Boolean
         get() = prefs.getBoolean("daily_reminder", false)

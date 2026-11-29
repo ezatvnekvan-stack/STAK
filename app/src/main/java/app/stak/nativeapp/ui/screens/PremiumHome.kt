@@ -74,6 +74,7 @@ import app.stak.nativeapp.data.catalog.cinematicImageFallback
         if(autoAllowed){delay(8500);if(!pager.isScrollInProgress)pager.animateScrollToPage((pager.currentPage+1).coerceAtMost(count+1),animationSpec=tween(760,easing=StakMotion.Ease))}
     }
     val height=homeHeroHeight(LocalConfiguration.current.screenHeightDp,androidx.compose.ui.platform.LocalDensity.current.fontScale).dp
+    val projector=remember{NativeRuntime.settings.projectorHero}
     Box(modifier.fillMaxWidth().height(height).testTag("home-hero").clickable { onOpenTitle(current) }
         .semantics{stateDescription="Featured ${index+1} of $count"}){
         Box(Modifier.fillMaxSize().graphicsLayer{compositingStrategy=CompositingStrategy.Offscreen;clip=true}.drawWithCache{
@@ -90,12 +91,14 @@ import app.stak.nativeapp.data.catalog.cinematicImageFallback
                 alpha=(1f-abs(offset)).coerceIn(0f,1f)
             }){
                 val shared=if(page==pager.settledPage)Modifier.stakSharedElement(sharedScope,animatedScope,"hero-${item.mediaKey}")else Modifier
-                StakArtwork(item.cinematicImage,null,Modifier.fillMaxSize().then(shared).graphicsLayer{
+                val artLayer=Modifier.fillMaxSize().then(shared).graphicsLayer{
                     val offset=(pager.currentPage-page)+pager.currentPageOffsetFraction
                     transformOrigin=TransformOrigin(.5f,0f)
                     scaleX=if(reduced)1f else 1f+abs(offset)*.02f;scaleY=scaleX
                     translationX=if(reduced)0f else offset*size.width*.045f
-                },alignment=Alignment.TopCenter,fallbackModel=item.cinematicImageFallback)
+                }
+                if(projector)app.stak.nativeapp.ui.components.ProjectorArtwork(item.cinematicImage,null,artLayer,alignment=Alignment.TopCenter,fallbackModel=item.cinematicImageFallback,animate=!reduced)
+                else StakArtwork(item.cinematicImage,null,artLayer,alignment=Alignment.TopCenter,fallbackModel=item.cinematicImageFallback)
             }
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Black.copy(alpha=.56f),.22f to Color.Transparent,.48f to Color.Black.copy(alpha=.08f),.72f to Color.Black.copy(alpha=.48f),1f to Color.Black.copy(alpha=.78f))))
