@@ -55,11 +55,12 @@ class SourceProbeTest {
 
     private data class Timed(val releases: List<ProviderRelease>, val millis: Long, val error: String?)
 
-    private fun probeEnabled(): Boolean = System.getenv("STAK_PROBE") == "1" || System.getProperty("stak.probe") == "1" || File("build/probe.enabled").exists()
+    /** Deliberately file-based: a long-lived Gradle daemon keeps its environment, so an env var is not reliable. */
+    private fun probeEnabled(): Boolean = File("build/probe.enabled").exists()
 
     @Test
     fun probe() {
-        assumeTrue("Set STAK_PROBE=1 (or create app/build/probe.enabled) to run the live source probe", probeEnabled())
+        assumeTrue("Create app/build/probe.enabled to run the live source probe", probeEnabled())
         val client = OkHttpClient.Builder()
             .connectTimeout(8, TimeUnit.SECONDS)
             .readTimeout(12, TimeUnit.SECONDS)

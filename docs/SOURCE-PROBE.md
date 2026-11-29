@@ -42,11 +42,14 @@ only the provider.
 ## Running it
 
 ```
-$env:STAK_PROBE="1"
+New-Item app/build/probe.enabled            # opt in
 .\gradlew.bat :app:testPreviewUnitTest --tests "*SourceProbeTest*" --console=plain
+Remove-Item app/build/probe.enabled          # opt out again
 ```
 
-The test is skipped unless `STAK_PROBE=1` (or `app/build/probe.enabled` exists). It writes
+The test is skipped unless `app/build/probe.enabled` exists. It is a file rather than an environment
+variable on purpose: test workers inherit the Gradle daemon's environment, so a variable set later in
+a shell is not a reliable switch. It writes
 `app/build/reports/source-probe.md`: a per-title table (tier, group, resolution, size, seeders,
 provider, release) and a summary.
 
