@@ -48,8 +48,8 @@ android {
         applicationId = "app.stak.nativeapp"
         minSdk = 26
         targetSdk = 35
-        versionCode = 131
-        versionName = "1.19.10"
+        versionCode = 132
+        versionName = "1.19.11"
         buildConfigField("String", "STAK_CLOUD_URL", configString(stakCloudUrl))
         buildConfigField("String", "STAK_CLOUD_PUBLIC_KEY", configString(stakCloudKey))
         buildConfigField("String", "MDBLIST_KEY", configString(mdbListKey))

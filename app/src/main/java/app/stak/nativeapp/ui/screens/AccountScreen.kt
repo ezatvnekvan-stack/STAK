@@ -1312,6 +1312,8 @@ private fun SettingsDetail(
                         AppearancePreview(accent)
 
                         Spacer(Modifier.height(18.dp))
+                        HomeStyleSetting()
+                        Spacer(Modifier.height(12.dp))
                         ProjectorHeroSetting()
                         Spacer(Modifier.height(18.dp))
 

@@ -168,6 +168,20 @@ fun HomeScreen(
     val heroTint=app.stak.nativeapp.ui.components.rememberArtworkTint(heroArt)
     LaunchedEffect(heroTint.value){app.stak.nativeapp.ui.components.BackdropTint.tint=heroTint.value}
     androidx.compose.runtime.DisposableEffect(Unit){onDispose{app.stak.nativeapp.ui.components.BackdropTint.tint=null}}
+    if(parseHomeStyle(settings.homeStyle)=="wall"){
+        HomeWall(
+            items=knownTitles,
+            continueItem=continueWatching.firstOrNull(),
+            coming=comingEvents.firstOrNull(),
+            onOpenTitle=onOpenTitle,
+            onSearch={onSearch("")},
+            onOpenSettings=onOpenAccount,
+            onOpenLibrary=onOpenLibrary,
+            reducedMotion=reducedMotion,
+            loading=knownTitles.isEmpty()&&(continueLoading||continueWatching.isEmpty())
+        )
+        return
+    }
     LazyColumn(
         state=homeScroll,
         modifier = Modifier.fillMaxSize().testTag("home-feed"),

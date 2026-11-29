@@ -47,3 +47,15 @@ val StakCardTint = Color(0x600A0C10)
 val StakHairline = Color(0x24FFFFFF)
 
 val StakOnAccent:Color get() = if(StakAccent.red*.299f+StakAccent.green*.587f+StakAccent.blue*.114f>.68f)StakSurface else Color.White
+
+// Home wall surfaces and scrims (PROJEKTOR).
+val StakTilePlaceholder = Color(0xFF141519)
+val StakWallBand = Color(0xFF0B0C0F)
+val StakTopScrim = Color(0xEB06070A)
+val StakTopScrimFade = Color(0xA806070A)
+val StakChipScrim = Color(0x8C06070A)
+val StakActionScrim = Color(0xC706070A)
+val StakCaptionFade = Color(0xE6040506)
+val StakCaptionMid = Color(0x8C040506)
+val StakContinueFade = Color(0xDB040506)
+val StakContinueMid = Color(0x59040506)

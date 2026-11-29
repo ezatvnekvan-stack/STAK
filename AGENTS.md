@@ -213,3 +213,11 @@ The owner's DMM catalogue comes in through a **self-hosted Comet** on the server
 - **Palette ratchet.** `ui/theme/Color.kt` is the only file that defines literal colours. `PaletteBudgetTest` caps the remaining raw literals and may only be lowered: a new `Color(0x...)` in a screen fails the build until it becomes a token.
 - **Package layout.** `data/` is grouped by responsibility (`net`, `settings`, `cloud`, `catalog`, `library`, `acquisition`, `tracking`, `rules`, `db`); the root keeps shared models, `AppServices`, `StakLog`, `DatabaseProvider`, `SampleData` and the two collision leftovers. Put new data code in the matching subpackage. Do not create a name that already exists in another package's purpose (that is how `activityDays` and `TrackingOverview` became ambiguous).
 - **Version.** `app/build.gradle.kts` is the single source; the top `CHANGELOG.md` entry and the exported APK name follow it, and `verify.ps1` reports drift.
+
+### 1.19.11 HOME WALL (overrides the "fixed six-block Home" rule)
+
+`SettingsStore.homeStyle` (`home_style_v1`) chooses the home: **wall** (default) or **classic**. The classic home is the previous six-block page and its `HomeSections` config, untouched; the wall is `ui/screens/HomeWall.kt` with `HomeWallState.kt` behind it.
+
+The wall is one `LazyVerticalGrid` of three columns with a 3 dp gap, 2:3 tiles, a 16:9 continue insert first, the Coming band after the third row and a closing count row. Its order is `wallOrder()`: fresh (14 days) -> unwatched by last played -> watched by last played, stable on ties. Captions are the year plus one fact; the corner stamp only exists when the resolution is known - never "unknown" or a dash. Long press expands a tile to two columns with `MEGNYITÁS` / `BEZÁRÁS`; scrolling or back collapses it; reduced motion is instant.
+
+Rules: do not add a hero, autoplay, section headers, shadows, glass or gradients to the wall; do not invent a fact in a caption; keep the accent for progress, the continue ring and the dock indicator only. The projector hero applies to the continue insert when `projectorHero` is on. New tests for the wall belong in `HomeWallStateTest`.

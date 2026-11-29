@@ -1,3 +1,14 @@
+# 1.19.11 (code132) - HOME WALL
+
+App only. 739 unit tests green.
+
+- **The home is a poster wall.** No hero, no shelves, no autoplay: three columns, 3 dp gaps, 135 x 202 dp tiles, and the library itself is the screen. A continue insert opens the wall (16:9, progress ring and a 2 dp accent line), the Coming band sits after the third row, and a closing row reads `24 CÍM · KÖNYVTÁR` with `ÖSSZES`.
+- **Long press expands a tile in place.** The tile grows to two columns (16:9) with two real actions (`MEGNYITÁS` / `BEZÁRÁS`), everything else dims to 35%, a light haptic tick confirms it, and scrolling or back closes it. Reduced motion makes it instant.
+- **Ordering is deterministic and curated:** titles added in the last 14 days, then unwatched by last played, then watched by last played; identical timestamps keep a stable order. No shuffle.
+- **Nothing is invented.** The caption is the year plus one fact (`2026 · 4K`, series: `2024 · S03`), the corner stamp shows a resolution only when the item really has one, and a title without artwork gets a placeholder tile instead of a grey box. Empty library: one concrete "FORRÁS KERESÉSE" tile, not an empty grid.
+- **Switchable.** Settings -> Appearance -> `Home style` (`Wall` / `Classic`), stored in `home_style_v1`; Classic is the previous six-block home, untouched. The projector hero applies to the wall's continue insert and to the classic hero.
+- **739 tests green**, APK **3.76 MB**.
+
 # 1.19.10 (code131) - PROJEKTOR hero
 
 App only. 724 unit tests green.

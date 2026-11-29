@@ -232,6 +232,11 @@ class SettingsStore(context: Context, namespace:String = "") {
         get() = prefs.getBoolean("projector_hero_v1", true)
         set(value) = prefs.edit().putBoolean("projector_hero_v1", value).apply()
 
+    /** Home layout: "wall" (library wall) or "classic" (hero + shelves). */
+    var homeStyle: String
+        get() = prefs.getString("home_style_v1", "wall") ?: "wall"
+        set(value) = prefs.edit().putString("home_style_v1", value).apply()
+
     /** Daily reminder; off until the owner enables it (needs the notification permission). */
     var dailyReminder: Boolean
         get() = prefs.getBoolean("daily_reminder", false)
