@@ -9,6 +9,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
 import app.stak.nativeapp.data.catalog.bestQualityOrder
+import app.stak.nativeapp.data.catalog.normalizeTitle
+import app.stak.nativeapp.data.net.sourceIdentity
 import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.net.NabFailure
@@ -47,12 +49,43 @@ fun episodeMatches(name:String,season:Int,episode:Int):Boolean {
         Regex("(?i)\\b$season[ ._-]?x0*$episode\\b").containsMatchIn(text) ||
         Regex("(?i)\\bSeason[ ._-]*0*$season\\b[ ._-]*(?:Episode|Ep)[ ._-]*0*$episode\\b").containsMatchIn(text)
 }
+/** Only real 1080p/2160p releases: no upscales, no 720p or lower, no flagged trash. */
+private val droppedName=Regex("(?i)\\b(?:BRRIP)\\b|\\bAI[ ._-]?UPSCAL")
+fun releaseAllowed(source:SourceRelease):Boolean {
+    if(source.upscaled||source.trash)return false
+    if(source.resolution.lowercase() !in setOf("1080p","2160p"))return false
+    if(droppedName.containsMatchIn(source.name))return false
+    return true
+}
+
+/** One row per upload *variant*: the same release re-uploaded under several infohashes. */
+fun mergeReleaseVariants(items:List<SourceRelease>,cached:Set<String>):List<SourceRelease> {
+    if(items.size<2)return items
+    val groups=LinkedHashMap<String,MutableList<SourceRelease>>()
+    items.forEach{groups.getOrPut(variantKey(it)){mutableListOf()}.add(it)}
+    return groups.values.map{group->
+        if(group.size==1)return@map group[0]
+        val best=group.sortedWith(
+            compareByDescending<SourceRelease>{it.infoHash in cached}
+                .thenByDescending{it.providers.size}
+                .thenByDescending{Regex("(?i)\\b(?:PROPER|REPACK)\\b").containsMatchIn(it.name)}
+                .thenByDescending{it.torrentFileUrl!=null}
+        ).first()
+        best.copy(providers=group.flatMap{it.providers}.toSet(),variants=group.size)
+    }
+}
+private fun variantKey(source:SourceRelease):String {
+    val stem=normalizeTitle(source.name.replace(Regex("(?i)\\.(?:mkv|mp4|avi)$"),"").replace(Regex("(?i)\\b(?:proper|repack)\\b"),""))
+    val size=source.torrentSizeBytes ?: source.sizeBytes ?: return "hash:${source.sourceIdentity}"
+    return "$stem|${size/100_000_000}"
+}
 fun filteredSources(items:List<SourceRelease>,cached:Set<String>,filters:SourceFilters,season:Int?=null,packs:Boolean=false,showAll:Boolean=false):List<SourceRelease> {
-    val selected=items.filter { s -> (!filters.cachedOnly || s.infoHash in cached) && (filters.resolution=="All" || s.resolution==filters.resolution) && (!filters.hdr||s.hdr) && (!filters.dv||s.dolbyVision) && (!filters.atmos||s.atmos) && (!filters.remux||s.remux) && (!filters.webdl||s.webdl) && (filters.maxGb==null||(if(season!=null&&seasonPackMatches(s.name,season))s.torrentSizeBytes else s.sizeBytes)?.let{it<=filters.maxGb*1073741824L}==true) && (!packs||showAll||season==null||seasonPackMatches(s.name,season)) }
+    val selected=items.filter { s -> releaseAllowed(s) && (!filters.cachedOnly || s.infoHash in cached) && (filters.resolution=="All" || s.resolution==filters.resolution) && (!filters.hdr||s.hdr) && (!filters.dv||s.dolbyVision) && (!filters.atmos||s.atmos) && (!filters.remux||s.remux) && (!filters.webdl||s.webdl) && (filters.maxGb==null||(if(season!=null&&seasonPackMatches(s.name,season))s.torrentSizeBytes else s.sizeBytes)?.let{it<=filters.maxGb*1073741824L}==true) && (!packs||showAll||season==null||seasonPackMatches(s.name,season)) }
+    val merged=mergeReleaseVariants(selected,cached)
     return when(filters.sort) {
-        "seeders"->selected.sortedByDescending{it.seeders ?: -1}
-        "size"->selected.sortedByDescending{if(season!=null&&seasonPackMatches(it.name,season))it.torrentSizeBytes ?: -1 else it.sizeBytes ?: -1}
-        else->bestQualityOrder(selected,cached,filters.preferHun)
+        "seeders"->merged.sortedByDescending{it.seeders ?: -1}
+        "size"->merged.sortedByDescending{if(season!=null&&seasonPackMatches(it.name,season))it.torrentSizeBytes ?: -1 else it.sizeBytes ?: -1}
+        else->bestQualityOrder(merged,cached,filters.preferHun)
     }
 }
 object SourceRepository {

@@ -11,6 +11,7 @@ private val webName=Regex("(?i)WEB[ -]?DL|\\bWEB\\b")
 private val broadcastName=Regex("(?i)WEBRIP|HDTV")
 private val losslessName=Regex("(?i)TRUE[ .-]?HD|DTS[ .-]?(?:HD|X)|\\bFLAC\\b|\\bPCM\\b")
 private val fakeUhdName=Regex("(?i)\\b(?:BRRIP|BDRIP)\\b|\\bAI[ ._-]?UPSCAL")
+private val hdr10PlusName=Regex("(?i)hdr10\\+|hdr10plus|hdr10[ .-]plus")
 fun sourceResolutionRank(source:SourceRelease):Int {
     val text=source.resolution+" "+source.name
     return when{uhd.containsMatchIn(text)->4;fullHd.containsMatchIn(text)->3;hd.containsMatchIn(text)->2;sd.containsMatchIn(text)->1;else->0}
@@ -51,12 +52,26 @@ private fun groupCategory(kind:Int,resolution:Int):GroupCategory=when{
     else->GroupCategory.HD_BLURAY
 }
 
-/** 3 for TRaSH tier 1, 2 for tier 2, 1 for tier 3, 0 unknown, -2 for the TRaSH LQ list. */
+/** 3 for TRaSH tier 1, 2 for tier 2, 1 for tier 3, 0 unknown. LQ is handled as a source demotion. */
 private fun groupScore(source:SourceRelease,category:GroupCategory):Int {
     val group=releaseFacts(source.name).group?:return 0
-    if(isTrashLq(group))return-2
+    if(isTrashLq(group))return 0
     val tier=trashTier(group,category)?:return 0
     return (4-tier).coerceIn(1,3)
+}
+
+/** HDR ladder: Dolby Vision > HDR10+ > HDR10/HLG > SDR. */
+private fun dynamicRange(source:SourceRelease):Int = when {
+    source.dolbyVision->3
+    hdr10PlusName.containsMatchIn(source.name)->2
+    source.hdr->1
+    else->0
+}
+
+/** A TRaSH LQ group drops one source step (a WEB-DL becomes WEBRip-like). */
+private fun trustedKind(source:SourceRelease,kind:Int):Int {
+    val group=releaseFacts(source.name).group ?: return kind
+    return if(isTrashLq(group)&&kind>1)kind-1 else kind
 }
 
 /** A 2160p film under ~8 GB (or an episode under ~2.5 GB) is a micro encode, not a quality pick. */
@@ -66,7 +81,7 @@ private fun sizePlausible(source:SourceRelease,resolution:Int):Int {
     val gb=bytes/1073741824.0
     val episodic=releaseEpisode(source.name)!=null
     val minimum=when{
-        resolution>=4->if(episodic)2.5 else 8.0
+        resolution>=4->if(episodic)2.0 else 8.0
         resolution==3->if(episodic)0.35 else 1.2
         else->0.0
     }
@@ -89,6 +104,7 @@ private data class QualityKey(
     val atmos:Int,
     val providers:Int,
     val cached:Int,
+    val alive:Int,
     val hun:Int,
     val seeders:Int
 )
@@ -103,8 +119,10 @@ private data class QualityKey(
 fun bestQualityOrder(items:List<SourceRelease>,cached:Set<String>,preferHun:Boolean):List<SourceRelease> = items.map{source->
     val tier=sourceTier(source)
     val resolution=effectiveResolution(source)
-    val kind=sourceKind(source)
+    val kind=trustedKind(source,sourceKind(source))
     val category=groupCategory(kind,resolution)
+    val seeders=realSeeders(source.seeders)
+    val isCached=source.infoHash in cached
     QualityKey(
         source=source,
         clean=if(tier<0)0 else 1,
@@ -113,13 +131,14 @@ fun bestQualityOrder(items:List<SourceRelease>,cached:Set<String>,preferHun:Bool
         group=groupScore(source,category),
         trust=if(source.trash)0 else 1,
         sizeOk=sizePlausible(source,resolution),
-        dynamicRange=if(source.dolbyVision)2 else if(source.hdr)1 else 0,
+        dynamicRange=dynamicRange(source),
         audio=if(losslessAudio(source))1 else 0,
         atmos=if(source.atmos)1 else 0,
         providers=source.providers.size,
-        cached=if(source.infoHash in cached)1 else 0,
+        cached=if(isCached)1 else 0,
+        alive=if(seeders==0&&!isCached)0 else 1,
         hun=if(preferHun&&"HUN" in source.languages)1 else 0,
-        seeders=realSeeders(source.seeders)
+        seeders=seeders
     )
 }.sortedWith(
     compareByDescending<QualityKey>{it.clean}
@@ -133,6 +152,7 @@ fun bestQualityOrder(items:List<SourceRelease>,cached:Set<String>,preferHun:Bool
         .thenByDescending{it.atmos}
         .thenByDescending{it.providers}
         .thenByDescending{it.cached}
+        .thenByDescending{it.alive}
         .thenByDescending{it.hun}
         .thenByDescending{it.seeders}
 ).map{it.source}

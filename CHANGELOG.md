@@ -1,3 +1,13 @@
+# 1.20.2 (code135) - CSAK VALÓDI 1080p/4K, VARIÁNS-ÖSSZEVONÁS, FORRÁS BADGE-EK
+
+App only. 776 unit tests green.
+
+- **Csak 1080p és 4K.** A 720p/480p, az ismeretlen felbontás, az `upscaled`/`trash` jelző, az „AI Upscaled" nevű és a `2160p BRRip` találat nem jelenik meg. A `2160p BDRip` marad, mert az UHD-lemez átkódolása, nem nagyítás.
+- **Egy release = egy sor.** Az azonos nevű, azonos méretű (0,1 GB-on belül) torrent-változatok összevonódnak: a cache-elt nyer, majd a több forrásból jövő, majd a PROPER/REPACK. A sor megmutatja, hány változat volt (`4 torrents`), és 2+ forrásnál a `SOURCES` sor a neveket is (`COMET · ZILEAN · TORRENTIO`). A fejléc számlálója így valós lesz a korábbi duplikált 460 helyett.
+- **Rangsor:** HDR-létra (DV > HDR10+ > HDR10/HLG), a TRaSH LQ group egy forrás-szintet lecsúszik, a 0 seederes uncached kicsit hátrébb kerül, a 2160p epizód küszöbe 2,0 GB.
+- **A Comet season keresése működik**: `season=1` a Breaking Badre 265 tétel, ebből 148 pack — a régi „üres feed" jegyzet elavult.
+- **776 teszt zöld**, APK **3,77 MB**.
+
 # 1.20.1 (code134) - COMET BEÉPÍTVE, 500-AS OLDALPLAFON
 
 App only. 768 unit tests green.

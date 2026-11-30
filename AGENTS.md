@@ -237,3 +237,12 @@ Ranking (`SourceQuality.bestQualityOrder`) is resolution-first (the owner's choi
 `parseNabCaps` now coerces an indexer's advertised maximum to **500** (was 200), which lets Zilean's `/dmm/filtered` supply up to 500 candidates once `Zilean__Dmm__MaxFilteredResults` is raised on the server. Comet already ignores `limit`, so its whole feed arrives either way.
 
 Comet's season-scope request still returns an empty feed (it needs `season` + `ep`); season packs come from Torrentio and Zilean. Both local sources are LAN-only, so keep Torrentio enabled as the away-from-home fallback.
+### 1.20.2 only real 1080p/2160p, release variants, provider badges
+
+`filteredSources` now hides a release unless it is a real **1080p or 2160p** one: 720p/480p, an unknown resolution, `upscaled`, `trash`, an `AI Upscaled` name and `2160p BRRip` are dropped (`releaseAllowed`). A `2160p BDRip` stays, because it is an encode of the UHD disc, not an upscale.
+
+`mergeReleaseVariants` collapses the same release uploaded under several infohashes (the same normalised name and a size within 0.1 GB): the cached upload wins, then the one with more providers, then `PROPER`/`REPACK`. The row keeps `variants` and the union of `providers`; the card shows `N torrents` and a `SOURCES` line when two or more providers carried it.
+
+Ranking: HDR is now a ladder (Dolby Vision > HDR10+ > HDR10/HLG), a TRaSH LQ group drops one source step (a WEB-DL counts as a WEBRip), an uncached release with zero real seeders loses a tie, and a 2160p episode may be as small as 2.0 GB.
+
+Comet's season-only request is **not** empty any more: the 2026 image returns the whole season feed (`season=1` on Breaking Bad = 265 items, 148 packs), so pack mode works there too.

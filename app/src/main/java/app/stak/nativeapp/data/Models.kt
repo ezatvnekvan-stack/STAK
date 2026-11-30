@@ -105,7 +105,9 @@ data class SourceRelease(
     /** Provider-reported trash flag (Zilean), a demotion only. */
     val trash:Boolean=false,
     /** Every provider that returned this infohash; more than one is a confidence signal. */
-    val providers:Set<String> = emptySet()
+    val providers:Set<String> = emptySet(),
+    /** How many uploads of the same release (name + size) were collapsed into this row. */
+    val variants:Int=1
 )
 
 @Immutable

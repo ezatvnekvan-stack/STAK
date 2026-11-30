@@ -398,10 +398,17 @@ private enum class MarkKind { Quality, Dolby, Trait, Source }
                     SourceAcquireButton(added,adding,canAdd,onAdd,onFiles)
                 }
                 SourceSpecGrid(specs)
+                if(source.providers.size>=2)Row(Modifier.padding(top=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                    Text("SOURCES",fontFamily=SpaceMonoFont,fontSize=9.sp,lineHeight=12.sp,color=StakTextFaint)
+                    Text(
+                        source.providers.filter{it.isNotBlank()}.sorted().joinToString(" · "){it.uppercase()},
+                        fontFamily=SpaceMonoFont,fontSize=9.sp,lineHeight=12.sp,color=StakTextMuted,maxLines=1,overflow=TextOverflow.Ellipsis
+                    )
+                }
                 Row(Modifier.padding(top=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
                     Box(Modifier.size(4.dp).clip(CircleShape).background(if(cached)Color(0xFF2ECC71) else StakTextFaint))
                     Text(
-                        listOfNotNull(if(cached)"cached" else "unconfirmed",size,specs.source,if(pack)"S$season pack" else null).joinToString(" · "),
+                        listOfNotNull(if(cached)"cached" else "unconfirmed",size,specs.source,if(pack)"S$season pack" else null,if(source.variants>1)"${source.variants} torrents" else null).joinToString(" · "),
                         fontFamily=SpaceMonoFont,fontSize=9.sp,lineHeight=12.sp,color=if(cached)StakTextMuted else StakTextFaint,maxLines=1,overflow=TextOverflow.Ellipsis
                     )
                 }

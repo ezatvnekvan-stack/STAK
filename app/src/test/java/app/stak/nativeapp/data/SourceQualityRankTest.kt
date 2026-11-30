@@ -38,6 +38,18 @@ class SourceQualityRankTest {
         assertEquals(shared, bestQualityOrder(listOf(single, shared), emptySet(), false).first())
     }
 
+    @Test fun anLqGroupDropsOneSourceStep() {
+        val lq = SourceRelease("Movie 2023 2160p WEB-DL-GalaxyRG", resolution = "2160p", webdl = true, sizeBytes = tenGb)
+        val clean = SourceRelease("Movie 2023 2160p WEB-DL-SOMEGRP", resolution = "2160p", webdl = true, sizeBytes = tenGb)
+        assertEquals(clean, bestQualityOrder(listOf(lq, clean), emptySet(), false).first())
+    }
+
+    @Test fun hdr10PlusOutranksPlainHdr() {
+        val hdr10Plus = SourceRelease("Movie 2023 2160p WEB-DL HDR10+", resolution = "2160p", webdl = true, hdr = true, sizeBytes = tenGb)
+        val hdr10 = hdr10Plus.copy(name = "Movie 2023 2160p WEB-DL HDR10")
+        assertEquals(hdr10Plus, bestQualityOrder(listOf(hdr10, hdr10Plus), emptySet(), false).first())
+    }
+
     @Test fun resolutionStillOutranksTheGroupBonus() {
         val goodHd = SourceRelease("Movie 2023 1080p BluRay REMUX-FraMeSToR", resolution = "1080p", remux = true, sizeBytes = 30L * 1024 * 1024 * 1024)
         val uhdWeb = SourceRelease("Movie 2023 2160p WEB-DL-GalaxyRG", resolution = "2160p", webdl = true, sizeBytes = tenGb)
