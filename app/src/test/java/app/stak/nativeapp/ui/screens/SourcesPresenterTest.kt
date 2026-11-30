@@ -31,6 +31,8 @@ class SourcesPresenterTest {
         override fun saveIndexers(items: List<TorznabIndexer>) {}
         override fun zilean(): app.stak.nativeapp.data.acquisition.ZileanSource? = null
         override fun saveZilean(source: app.stak.nativeapp.data.acquisition.ZileanSource) {}
+        override fun comet(): app.stak.nativeapp.data.acquisition.CometSource? = null
+        override fun saveComet(source: app.stak.nativeapp.data.acquisition.CometSource) {}
     }
 
     @Test fun readsTheStoredSwitchState() {

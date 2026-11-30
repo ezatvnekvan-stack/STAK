@@ -230,3 +230,10 @@ Rules: do not add a hero, autoplay, section headers, shadows, glass or gradients
 Ranking (`SourceQuality.bestQualityOrder`) is resolution-first (the owner's choice), then source kind (remux > Blu-ray > WEB-DL > WEBRip), then the **TRaSH group tier** for the matching category (`TrustedGroups.kt`, generated 2026-11-30 from the twelve Radarr tier JSONs plus `lq.json`; static, no runtime call), then a size sanity check, HDR/audio, provider count, cache state and real seeders. A 2160p BRRip/BDRip or an `upscaled` row counts as 1080p. A `TRASH_LQ` group (FGT, GHD, BTM, YIFY, GalaxyRG, ...) is demoted, never hidden.
 
 `CachedSourceSession.snapshot()` now returns every resolved candidate; `SourceFilters.cachedOnly` (default **true**) decides what the sheet shows, so the new `Show uncached` chip never re-runs a search. Adding an uncached release needs an explicit confirmation (`TitleViewModel.addSource(source, allowUncached = true)` -> `SourceRepository.add(..., requireCached = false)`); the account and torrent-metadata checks stay. Auto-add is unchanged and still cached-only.
+### 1.20.1 Comet built in, wider Torznab pages
+
+`Settings -> Search sources` now has a **Comet** card next to Zilean (`SourceSettings.comet()`, stored in `comet_source_v1`, default `http://192.168.0.5:8000/torznab/api`, editable, off until enabled). It is fed into `SourceSearch` as a built-in `TorznabIndexer` (`id = "comet-builtin"`), so it uses the normal Torznab path and the infohash merge; it is not a second search implementation. The Sources summary and `sourcesReady` take both local sources.
+
+`parseNabCaps` now coerces an indexer's advertised maximum to **500** (was 200), which lets Zilean's `/dmm/filtered` supply up to 500 candidates once `Zilean__Dmm__MaxFilteredResults` is raised on the server. Comet already ignores `limit`, so its whole feed arrives either way.
+
+Comet's season-scope request still returns an empty feed (it needs `season` + `ep`); season packs come from Torrentio and Zilean. Both local sources are LAN-only, so keep Torrentio enabled as the away-from-home fallback.

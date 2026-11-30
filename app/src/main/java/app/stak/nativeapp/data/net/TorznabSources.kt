@@ -84,7 +84,7 @@ fun parseNabCaps(xml:String):NabCaps {
     var valid=false;var depth=0;var caps=NabCaps();var error=false
     parseNabXml(xml,object:DefaultHandler(){override fun startElement(uri:String?,local:String?,q:String?,attrs:Attributes){require(++depth<64);val tag=local ?: q.orEmpty().substringAfter(':');if(tag=="caps")valid=true;if(tag=="error")error=true
         fun search()=NabSearch(attrs.getValue("available").equals("yes",true),attrs.getValue("supportedParams")?.split(',')?.map{it.trim().lowercase()}?.filter{it.isNotEmpty()}?.toSet() ?: setOf("q"))
-        caps=when(tag){"movie-search"->caps.copy(movie=search());"tv-search"->caps.copy(tv=search());"search"->caps.copy(generic=search());"limits"->caps.copy(limit=(attrs.getValue("max")?.toIntOrNull() ?: 100).coerceIn(1,200));else->caps}
+        caps=when(tag){"movie-search"->caps.copy(movie=search());"tv-search"->caps.copy(tv=search());"search"->caps.copy(generic=search());"limits"->caps.copy(limit=(attrs.getValue("max")?.toIntOrNull() ?: 100).coerceIn(1,500));else->caps}
     };override fun endElement(uri:String?,local:String?,q:String?){depth--}})
     if(error)throw NabFailure("Indexer authentication or API request was rejected.");require(valid){"This URL did not return Torznab capabilities."};return caps
 }

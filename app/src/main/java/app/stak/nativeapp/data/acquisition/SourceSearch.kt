@@ -12,6 +12,7 @@ import app.stak.nativeapp.data.net.HttpNetwork
 import app.stak.nativeapp.data.net.NabFailure
 import app.stak.nativeapp.data.net.NabQuery
 import app.stak.nativeapp.data.net.TorznabClient
+import app.stak.nativeapp.data.net.TorznabIndexer
 import app.stak.nativeapp.data.SourceRelease
 import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.net.canImport
@@ -20,7 +21,9 @@ import app.stak.nativeapp.data.settings.warnings
 object SourceSearch {
     suspend fun search(query:NabQuery,onPartial:suspend(AddonSearchResult)->Unit={},sources:SourceSettings=StoredSourceSettings()):AddonSearchResult=supervisorScope{
         val addons=listOfNotNull(sources.torrentio()?.takeIf{it.enabled})
-        val indexers=enabledIndexers(sources.indexers())
+        val comet=sources.comet()?.takeIf{it.enabled&&it.url.isNotBlank()}
+        val builtInComet=comet?.let{TorznabIndexer(id="comet-builtin",name="Comet",url=it.url,apiKey="",enabled=true)}
+        val indexers=(enabledIndexers(sources.indexers())+listOfNotNull(builtInComet)).distinctBy{it.id}
         val zilean=sources.zilean()?.takeIf{it.enabled&&it.url.isNotBlank()}
         require(addons.isNotEmpty()||indexers.isNotEmpty()||zilean!=null){NO_SOURCE_ENABLED}
         val addon=async{val result=if(addons.isEmpty())AddonSearchResult(emptyList())else try{withTimeout(25_000){AddonSourceClient({addons}).search(query.type,query.imdb,query.season,query.episode){onPartial(it)}}}catch(timeout:TimeoutCancellationException){AddonSearchResult(emptyList(),listOf("Torrentio timed out. Check the connection and retry."))}catch(cancelled:CancellationException){throw cancelled}catch(_:Exception){AddonSearchResult(emptyList(),listOf("Torrentio could not finish searching. Check the configuration and connection."))};result}

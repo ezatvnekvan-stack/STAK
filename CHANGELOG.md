@@ -1,3 +1,12 @@
+# 1.20.1 (code134) - COMET BEÉPÍTVE, 500-AS OLDALPLAFON
+
+App only. 768 unit tests green.
+
+- **A Comet beépített forrás lett** a Zilean mellé (Settings -> Search sources → Comet kártya, alap `http://192.168.0.5:8000/torznab/api`, szerkeszthető, kikapcsolva). A keresésbe `comet-builtin` Torznab indexerként kerül be, tehát ugyanazt az utat és infohash-összevonást használja, nem második implementációt.
+- **Szélesebb oldalak:** az indexer-plafon 200 → **500** tétel. A Comet eddig is a teljes feedjét adta (293 Oppenheimerre), a Zilean viszont 500-ig tud adni, ha a szerveren a `MaxFilteredResults` is 500.
+- **A Sources összegzés** most `Torrentio + Comet + Zilean + n indexer` alakban olvas, és a készenlét-ellenőrzés mindhármat számolja.
+- **768 teszt zöld**, APK **3,77 MB**.
+
 # 1.20.0 (code133) - ZILEAN, TRaSH RANGSOR, CACHED / ALL
 
 App only. 768 unit tests green (a próba külön fut).

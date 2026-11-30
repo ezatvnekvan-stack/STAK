@@ -78,8 +78,9 @@ import app.stak.nativeapp.data.settings.SettingsStore
                             val indexers=remember(section){runCatching{StoredSourceSettings(settings).indexers()}.getOrDefault(emptyList())}
                             val addon=remember(section){runCatching{StoredSourceSettings(settings).torrentio()}.getOrNull()}
                             val zilean=remember(section){runCatching{StoredSourceSettings(settings).zilean()}.getOrNull()}
-                            ServiceRow("Search sources",sourcesSummary(addon,indexers,zilean),Lucide.Radio){section="sources"}
-                            SetupCopy("Torrentio and Zilean are built in and can be switched off. Add a Torznab indexer (Prowlarr or Jackett) if you want to search private trackers.")
+                            val comet=remember(section){runCatching{StoredSourceSettings(settings).comet()}.getOrNull()}
+                            ServiceRow("Search sources",sourcesSummary(addon,indexers,zilean,comet),Lucide.Radio){section="sources"}
+                            SetupCopy("Torrentio, Comet and Zilean are built in and can be switched off. Add a Torznab indexer (Prowlarr or Jackett) if you want to search private trackers.")
                             SetupCopy("Find sources searches what is enabled here.")
                         }
                         3->{

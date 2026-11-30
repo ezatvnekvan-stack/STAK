@@ -33,6 +33,9 @@ class SourceSettingsTest {
         private var zileanSource: app.stak.nativeapp.data.acquisition.ZileanSource? = null
         override fun zilean(): app.stak.nativeapp.data.acquisition.ZileanSource? = zileanSource
         override fun saveZilean(source: app.stak.nativeapp.data.acquisition.ZileanSource) { zileanSource = source }
+        private var cometSource: app.stak.nativeapp.data.acquisition.CometSource? = null
+        override fun comet(): app.stak.nativeapp.data.acquisition.CometSource? = cometSource
+        override fun saveComet(source: app.stak.nativeapp.data.acquisition.CometSource) { cometSource = source }
     }
 
     private fun indexer(name: String, enabled: Boolean = true) =

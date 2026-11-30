@@ -14,6 +14,26 @@ data class ZileanSource(val enabled: Boolean = false, val url: String = DEFAULT_
 /** The owner's reference deployment; editable in Settings -> Search sources. */
 const val DEFAULT_ZILEAN_URL = "http://192.168.0.5:8181"
 
+/** The built-in Comet source: a self-hosted Torznab feed with broad, cached coverage. */
+data class CometSource(val enabled: Boolean = false, val url: String = DEFAULT_COMET_URL)
+
+const val DEFAULT_COMET_URL = "http://192.168.0.5:8000/torznab/api"
+
+object CometSourceJson {
+    fun decode(raw: String): CometSource = runCatching {
+        val row = JsonParser.parseString(raw).asJsonObject
+        CometSource(
+            enabled = row.get("enabled")?.takeIf { it.isJsonPrimitive }?.asBoolean ?: false,
+            url = row.get("url")?.takeIf { it.isJsonPrimitive }?.asString?.takeIf { it.isNotBlank() } ?: DEFAULT_COMET_URL
+        )
+    }.getOrElse { CometSource() }
+
+    fun encode(source: CometSource): String = JsonObject().apply {
+        addProperty("enabled", source.enabled)
+        addProperty("url", source.url.trim())
+    }.toString()
+}
+
 object ZileanSourceJson {
     fun decode(raw: String): ZileanSource = runCatching {
         val row = JsonParser.parseString(raw).asJsonObject
@@ -51,6 +71,11 @@ interface SourceSettings {
     fun zilean(): ZileanSource?
 
     fun saveZilean(source: ZileanSource)
+
+    /** The built-in Comet source; null only when the stored value cannot be read. */
+    fun comet(): CometSource?
+
+    fun saveComet(source: CometSource)
 }
 
 class StoredSourceSettings(private val store: SettingsStore = NativeRuntime.settings) : SourceSettings {
@@ -76,6 +101,14 @@ class StoredSourceSettings(private val store: SettingsStore = NativeRuntime.sett
         store.saveZileanSourceChecked(json)
         check(ZileanSourceJson.decode(json) == source) { "Zilean storage verification failed." }
     }
+
+    override fun comet(): CometSource? = store.cometSourceJson?.let(CometSourceJson::decode)
+
+    override fun saveComet(source: CometSource) {
+        val json = CometSourceJson.encode(source)
+        store.saveCometSourceChecked(json)
+        check(CometSourceJson.decode(json) == source) { "Comet storage verification failed." }
+    }
 }
 
 /** Enabled indexers only; the Find Sources run never asks a disabled one. */
@@ -89,9 +122,10 @@ fun indexerCountLabel(count: Int): String = when (count) {
 }
 
 /** One line for the Sources card: `Torrentio + Zilean + 2 indexers`. */
-fun sourcesSummary(torrentio: StreamAddon?, indexers: List<TorznabIndexer>, zilean: ZileanSource? = null): String {
+fun sourcesSummary(torrentio: StreamAddon?, indexers: List<TorznabIndexer>, zilean: ZileanSource? = null, comet: CometSource? = null): String {
     val parts = buildList {
         add(if (torrentio?.enabled == true) "Torrentio" else "Torrentio off")
+        if (comet?.enabled == true) add("Comet")
         if (zilean?.enabled == true) add("Zilean")
         add(indexerCountLabel(enabledIndexers(indexers).size))
     }
@@ -99,8 +133,8 @@ fun sourcesSummary(torrentio: StreamAddon?, indexers: List<TorznabIndexer>, zile
 }
 
 /** True when at least one source would actually be searched. */
-fun sourcesReady(torrentio: StreamAddon?, indexers: List<TorznabIndexer>, zilean: ZileanSource? = null): Boolean =
-    torrentio?.enabled == true || zilean?.enabled == true || enabledIndexers(indexers).isNotEmpty()
+fun sourcesReady(torrentio: StreamAddon?, indexers: List<TorznabIndexer>, zilean: ZileanSource? = null, comet: CometSource? = null): Boolean =
+    torrentio?.enabled == true || zilean?.enabled == true || comet?.enabled == true || enabledIndexers(indexers).isNotEmpty()
 
 /** The message Find Sources shows when every source is switched off. */
-const val NO_SOURCE_ENABLED = "Torrentio, Zilean and every Torznab indexer are switched off."
+const val NO_SOURCE_ENABLED = "Torrentio, Comet, Zilean and every Torznab indexer are switched off."

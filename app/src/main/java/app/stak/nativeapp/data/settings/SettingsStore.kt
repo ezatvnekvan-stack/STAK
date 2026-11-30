@@ -55,6 +55,10 @@ class SettingsStore(context: Context, namespace:String = "") {
         get()=secure.getSecret("zilean_source_v1")
         set(value)=secure.putSecret("zilean_source_v1",value)
     internal fun saveZileanSourceChecked(value:String)=secure.putSecretChecked("zilean_source_v1",value)
+    var cometSourceJson:String?
+        get()=secure.getSecret("comet_source_v1")
+        set(value)=secure.putSecret("comet_source_v1",value)
+    internal fun saveCometSourceChecked(value:String)=secure.putSecretChecked("comet_source_v1",value)
     internal fun removeLegacySources(){
         runCatching{secure.removeSecretChecked("unit3d_trackers_v1")}
         runCatching{secure.removeSecretChecked("aio_streams_v1")}
