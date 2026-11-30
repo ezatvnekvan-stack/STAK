@@ -54,6 +54,22 @@ object JellyfinIntelligence {
     suspend fun favorite(id:String,enabled:Boolean)=mutations.withLock{val user=safeJellyfinId(settings.jellyfinUserId.orEmpty());val target=safeJellyfinId(id);DirectJellyfin.compatible("/Users/$user/FavoriteItems/$target","/UserFavoriteItems/$target",mapOf("UserId" to user),if(enabled)"POST" else "DELETE");MediaLiveSync.trigger("favorites")}
     suspend fun watched(id:String,played:Boolean) = Unit
     suspend fun scanLibraries(){require(policy().flag("IsAdministrator")){"Administrator permission is required for a library scan."};DirectJellyfin.sessionValue("/Library/Refresh",method="POST",expectedScope=jellyfinScope());MediaLiveSync.trigger("scan")}
+
+    /**
+     * Targeted refresh: Jellyfin rescans only one folder instead of the whole library. This is what
+     * makes a fresh Find Sources add appear in seconds; the full refresh stays the fallback.
+     */
+    suspend fun refreshPath(path:String){
+        require(path.startsWith("/")){"A Jellyfin library path is required."}
+        require(policy().flag("IsAdministrator")){"Administrator permission is required for a library scan."}
+        val body=JsonObject().apply{
+            add("Updates",com.google.gson.JsonArray().apply{
+                add(JsonObject().apply{addProperty("Path",path);addProperty("UpdateType","Created")})
+            })
+        }
+        DirectJellyfin.sessionValue("/Library/Media/Updated",body=body,method="POST",expectedScope=jellyfinScope())
+        MediaLiveSync.trigger("scan")
+    }
     suspend fun command(session:ServerSession,command:String,value:Long?=null){
         require(session.canControl){"This client does not support remote control."};val scope=jellyfinScope();val id=safeJellyfinId(session.id)
         require(command in setOf("PlayPause","Stop","Seek","NextTrack","PreviousTrack","SetVolume"))

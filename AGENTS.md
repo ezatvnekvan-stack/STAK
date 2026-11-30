@@ -246,3 +246,8 @@ Comet's season-scope request still returns an empty feed (it needs `season` + `e
 Ranking: HDR is now a ladder (Dolby Vision > HDR10+ > HDR10/HLG), a TRaSH LQ group drops one source step (a WEB-DL counts as a WEBRip), an uncached release with zero real seeders loses a tie, and a 2160p episode may be as small as 2.0 GB.
 
 Comet's season-only request is **not** empty any more: the 2026 image returns the whole season feed (`season=1` on Breaking Bad = 265 items, 148 packs), so pack mode works there too.
+### 1.20.3 targeted library refresh after an add
+
+`TorviaLibrary.afterAdd` records which tag folder the add went into (`/media/Tags/stak-movies` or `stak-shows`) and the shared chain now calls `JellyfinIntelligence.refreshPath(path)` -> `POST /Library/Media/Updated` instead of the full `/Library/Refresh`. The full refresh stays the fallback (a manual sync, or when the targeted call fails), so nothing regresses if the folder path changes. The chain also polls the plugin at 500 ms for the first five seconds and only then backs off to 1.5 s, which is what turns a cached add into a few-second appearance.
+
+Server side (not in this APK): `~/stak-server/torznab.json` now carries Comet (`http://192.168.0.5:8000/torznab`) and Zilean (`http://192.168.0.5:8181/torznab`) next to the existing AIOStreams entry, so Auto-add searches the same two sources as the app. The Jellyfin Open Subtitles plugin (25.0.0.0, ABI 12) is installed, both libraries request `eng` + `hun`, and the `Download missing subtitles` task runs with the owner's account.

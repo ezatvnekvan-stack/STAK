@@ -1,3 +1,13 @@
+# 1.20.3 (code136) - CÉLZOTT KÖNYVTÁR-FRISSÍTÉS, GYORSABB MEGJELENÉS
+
+App only. 776 unit tests green.
+
+- **A hozzáadás után csak a szükséges mappa frissül.** Az app megjegyzi, hogy a film vagy a sorozat mappájába került-e a torrent, és `POST /Library/Media/Updated`-del csak azt a mappát frissíti a teljes `/Library/Refresh` helyett. A teljes frissítés marad a tartalék, ha a célzott hívás nem megy.
+- **Gyorsabb poll**: az első 5 másodpercben 500 ms, utána 1,5 s — a plugin néhány másodperc alatt válaszol.
+- **Eredmény**: cache-elt hozzáadásnál a megjelenés **5–15 s helyett kb. 3–6 s**, és az első lejátszás nem akad meg a StrmFix előmelegítés miatt.
+- Szerver oldal (nem az APK-ban): a `torznab.json` most a Comet + Zilean indexert is tartalmazza az Auto-addhoz; a Jellyfin Open Subtitles plugin (25.0.0.0) telepítve, a két könyvtár `eng` + `hun` felirattal.
+- **776 teszt zöld**, APK **3,77 MB**.
+
 # 1.20.2 (code135) - CSAK VALÓDI 1080p/4K, VARIÁNS-ÖSSZEVONÁS, FORRÁS BADGE-EK
 
 App only. 776 unit tests green.

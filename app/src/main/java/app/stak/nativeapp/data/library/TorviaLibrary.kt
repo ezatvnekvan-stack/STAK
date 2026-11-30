@@ -29,8 +29,19 @@ internal object TorviaLibrary {
     private const val StatusPath = "/TorviaSearch/Status"
     private const val SyncPath = "/PhoenicxTorBox/Sync"
 
+    /** The two Jellyfin folders Torvia writes into; a targeted refresh only touches one of them. */
+    private const val MovieLibraryPath = "/media/Tags/stak-movies"
+    private const val SeriesLibraryPath = "/media/Tags/stak-shows"
+
     /** How often the chain asks the plugin whether the sync it started has finished. */
     private const val PollMillis = 1_500L
+
+    /** The plugin answers in a few seconds, so poll quickly at first and then back off. */
+    private const val FastPollMillis = 500L
+    private const val FastPollWindowMillis = 5_000L
+
+    /** Set by an add, consumed by the next chain, so only that library folder is rescanned. */
+    @Volatile private var pendingPath: String? = null
 
     /** Upper bound for the wait; the plugin syncs a handful of seconds, a huge one a minute. */
     private const val ChainTimeoutMillis = 40_000L
@@ -67,6 +78,7 @@ internal object TorviaLibrary {
         if (key.isNotBlank()) {
             runCatching { DirectTorBoxMutations().setTags(key, torrentId, listOf(if (series) SeriesTag else MovieTag)) }
         }
+        pendingPath = if (series) SeriesLibraryPath else MovieLibraryPath
         startSync()
     }
 
@@ -101,17 +113,25 @@ internal object TorviaLibrary {
         job
     }
 
-    /** Sync now, wait until the plugin reports the sync it started, then ask Jellyfin to scan. */
+    /**
+     * Sync now, wait until the plugin reports the sync it started, then refresh only the folder
+     * the add went into. A manual sync (no pending path) keeps the full library refresh.
+     */
     private suspend fun chain(): Boolean {
+        val target = pendingPath
+        pendingPath = null
         val before = status()?.lastFinished
         if (!sync()) return false
-        val deadline = System.currentTimeMillis() + ChainTimeoutMillis
+        val started = System.currentTimeMillis()
+        val deadline = started + ChainTimeoutMillis
         while (System.currentTimeMillis() < deadline) {
-            delay(PollMillis)
+            val elapsed = System.currentTimeMillis() - started
+            delay(if (elapsed < FastPollWindowMillis) FastPollMillis else PollMillis)
             val recent = status() ?: break
             if (recent.lastFinished != null && recent.lastFinished != before) break
         }
-        runCatching { JellyfinIntelligence.scanLibraries() }
+        val targeted = target != null && runCatching { JellyfinIntelligence.refreshPath(target) }.isSuccess
+        if (!targeted) runCatching { JellyfinIntelligence.scanLibraries() }
         return true
     }
 
