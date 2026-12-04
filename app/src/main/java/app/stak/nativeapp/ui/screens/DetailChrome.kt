@@ -31,7 +31,7 @@ import app.stak.nativeapp.data.net.text
     Column(Modifier.fillMaxWidth().hazeChild(haze,stakHazeStyle()).background(Color.Black.copy(alpha=.22f)).testTag("detail-header")){
         Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically){
             StakIconButton(onBack){Icon(Icons.AutoMirrored.Filled.ArrowBack,"Back to browsing",tint=StakText,modifier=Modifier.size(20.dp))}
-            Text(title,Modifier.weight(1f).padding(start=4.dp,end=16.dp),fontFamily=SpaceMonoFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,color=StakText,maxLines=1,overflow=TextOverflow.Ellipsis)
+            Text(title,Modifier.weight(1f).padding(start=4.dp,end=16.dp),fontFamily=TextFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,color=StakText,maxLines=1,overflow=TextOverflow.Ellipsis)
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha=.07f)))
     }
@@ -43,7 +43,7 @@ import app.stak.nativeapp.data.net.text
     val sweep=androidx.compose.runtime.remember(identity){androidx.compose.animation.core.Animatable(1f)}
     var seen by androidx.compose.runtime.saveable.rememberSaveable(identity){androidx.compose.runtime.mutableStateOf(false)}
     androidx.compose.runtime.LaunchedEffect(identity,reduced){
-        if(!seen&&!reduced){seen=true;sweep.snapTo(0f);sweep.animateTo(1f,androidx.compose.animation.core.tween(900,easing=StakMotion.Ease))}
+        if(!seen&&!reduced){seen=true;sweep.snapTo(0f);sweep.animateTo(1f,androidx.compose.animation.core.tween(StakMotion.Ambient,easing=StakMotion.Ease))}
         else {seen=true;sweep.snapTo(1f)}
     }
     val press=rememberPressMotion()
@@ -61,7 +61,7 @@ import app.stak.nativeapp.data.net.text
         }
         Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp,Alignment.CenterHorizontally)){
             Icon(Lucide.Plus,null,tint=StakAccent.copy(alpha=.8f),modifier=Modifier.size(16.dp))
-            Text("FIND SOURCES",fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=11.sp,color=StakText)
+            Text("FIND SOURCES",fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=11.sp,color=StakText)
         }
     }
 }

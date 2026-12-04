@@ -19,8 +19,8 @@ import app.stak.nativeapp.data.settings.SettingsStore
     var draft by remember{mutableStateOf("")};var saved by remember{mutableStateOf(!settings.traktClientId.isNullOrBlank())};var busy by remember{mutableStateOf(false)};var notice by remember{mutableStateOf<String?>(null)}
     val scope=rememberCoroutineScope();val uri=LocalUriHandler.current
     Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp)){
-        Text("TRAKT",fontFamily=DotoFont,fontSize=16.sp,color=StakText)
-        Text(if(saved)"Client ID saved"else "Trending · Most anticipated",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)
+        Text("TRAKT",fontFamily=DisplayFont,fontSize=16.sp,color=StakText)
+        Text(if(saved)"Client ID saved"else "Trending · Most anticipated",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)
         StakTextField(draft,{draft=it;notice=null},"Trakt Client ID",secret=true,enabled=!busy)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
             StakButton(if(busy)"Verifying…"else "Save & verify",{
@@ -30,6 +30,6 @@ import app.stak.nativeapp.data.settings.SettingsStore
             if(saved)StakButton("Remove",{settings.traktClientId=null;saved=false;notice=null},enabled=!busy,compact=true,variant=StakButtonVariant.Ghost)
         }
         StakButton("Get Client ID ↗",{uri.openUri("https://trakt.tv/oauth/applications")},compact=true,variant=StakButtonVariant.Ghost)
-        notice?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)}
+        notice?.let{Text(it,fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)}
     }
 }

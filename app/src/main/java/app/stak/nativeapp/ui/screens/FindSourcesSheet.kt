@@ -147,24 +147,24 @@ import app.stak.nativeapp.data.acquisition.sourceSpecs
             }
             item(key="count") {
                 Row(Modifier.fillMaxWidth().padding(top=2.dp),verticalAlignment=Alignment.Bottom){
-                    Text("RELEASES",fontFamily=DotoFont,fontWeight=FontWeight.Bold,fontSize=15.sp,color=StakText)
+                    Text("RELEASES",fontFamily=DisplayFont,fontWeight=FontWeight.Bold,fontSize=15.sp,color=StakText)
                     Spacer(Modifier.weight(1f))
-                    Text(sourcesCountLabel(shown.size,found,filters.cachedOnly),fontFamily=SpaceMonoFont,fontSize=9.5.sp,color=StakTextMuted)
+                    Text(sourcesCountLabel(shown.size,found,filters.cachedOnly),fontFamily=TextFont,fontSize=9.5.sp,color=StakTextMuted)
                 }
             }
-            if(key.isBlank())item(key="nokey") {Text("Set your TorBox API key in Settings to check cache and add torrents.",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted);StakButton("Configure TorBox",{onDismiss();onOpenSettings()})}
-            if(loading||checking)item(key="busy") {Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){StakLottie(StakAnimation.Search,Modifier.size(30.dp),loop=true);Text(if(loading)"Searching torrent sources…" else "Checking TorBox cache…",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=16.sp,color=StakTextMuted)}}
+            if(key.isBlank())item(key="nokey") {Text("Set your TorBox API key in Settings to check cache and add torrents.",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted);StakButton("Configure TorBox",{onDismiss();onOpenSettings()})}
+            if(loading||checking)item(key="busy") {Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){StakLottie(StakAnimation.Search,Modifier.size(30.dp),loop=true);Text(if(loading)"Searching torrent sources…" else "Checking TorBox cache…",fontFamily=TextFont,fontSize=11.sp,lineHeight=16.sp,color=StakTextMuted)}}
             if(loading||checking)item(key="provider-progress"){
                 val progress=sourcesProviderProgress(all)
-                if(progress!=null)Text(progress,fontFamily=SpaceMonoFont,fontSize=9.5.sp,lineHeight=14.sp,color=StakTextMuted)
+                if(progress!=null)Text(progress,fontFamily=TextFont,fontSize=9.5.sp,lineHeight=14.sp,color=StakTextMuted)
             }
-            (error ?: cacheError)?.let{message->item(key="error") {Text(message,fontFamily=SpaceMonoFont,fontSize=11.sp,color=Color(0xFFFFB86B));StakButton("Retry search",::refresh,enabled=!loading&&!checking)}}
-            if(remaining>0&&!loading)item(key="more-checks"){StakButton(sourcesRemainingLabel(remaining),{viewModel.checkMoreSources()},enabled=!checking,compact=true);Text(sourcesRemainingNote(remaining),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)}
-            sourceWarnings.forEach{warning->item(key="warn:$warning"){Text(warning,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=Color(0xFFFFB86B))}}
-            addError?.let{message->item(key="add-error"){Text(message,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakAccentInk)}}
+            (error ?: cacheError)?.let{message->item(key="error") {Text(message,fontFamily=TextFont,fontSize=11.sp,color=Color(0xFFFFB86B));StakButton("Retry search",::refresh,enabled=!loading&&!checking)}}
+            if(remaining>0&&!loading)item(key="more-checks"){StakButton(sourcesRemainingLabel(remaining),{viewModel.checkMoreSources()},enabled=!checking,compact=true);Text(sourcesRemainingNote(remaining),fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)}
+            sourceWarnings.forEach{warning->item(key="warn:$warning"){Text(warning,fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=Color(0xFFFFB86B))}}
+            addError?.let{message->item(key="add-error"){Text(message,fontFamily=TextFont,fontSize=11.sp,color=StakAccentInk)}}
             if(!loading&&!checking&&shown.isEmpty())item(key="empty") {
-                Text(sourcesEmptyTitle(filters,packs,media.isSeries,showAll,remaining),fontFamily=DotoFont,fontWeight=FontWeight.Bold,fontSize=21.sp,color=StakText)
-                Text(sourcesEmptyBody(found),fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
+                Text(sourcesEmptyTitle(filters,packs,media.isSeries,showAll,remaining),fontFamily=DisplayFont,fontWeight=FontWeight.Bold,fontSize=18.sp,color=StakText)
+                Text(sourcesEmptyBody(found),fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
                 StakButton("Clear source filters",{filters=SourceFilters(cachedOnly=filters.cachedOnly);showAll=true})
             }
             itemsIndexed(shown,key={_,source->source.sourceIdentity}){_,source->
@@ -177,8 +177,8 @@ import app.stak.nativeapp.data.acquisition.sourceSpecs
             if(media.isSeries&&packs)item(key="showall") {
                 val hidden=sourcesHiddenEpisodes(all,cached,filters,season)
                 Row(verticalAlignment=Alignment.CenterVertically) {
-                    Text(if(showAll)"All matching releases" else "Show individual episodes ($hidden)",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=16.sp,color=StakTextMuted,modifier=Modifier.weight(1f))
-                    Text(if(showAll)"Packs only" else "Show all",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakText,modifier=Modifier.clickable{showAll=!showAll}.padding(vertical=10.dp))
+                    Text(if(showAll)"All matching releases" else "Show individual episodes ($hidden)",fontFamily=TextFont,fontSize=11.sp,lineHeight=16.sp,color=StakTextMuted,modifier=Modifier.weight(1f))
+                    Text(if(showAll)"Packs only" else "Show all",fontFamily=TextFont,fontSize=11.sp,color=StakText,modifier=Modifier.clickable{showAll=!showAll}.padding(vertical=10.dp))
                 }
             }
         }
@@ -188,9 +188,9 @@ import app.stak.nativeapp.data.acquisition.sourceSpecs
         onDismissRequest={confirmUncached=null},
         title={Text("Download this release?")},
         text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text("This release is not confirmed in the TorBox cache.",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp)
-            Text("TorBox will download it from peers: it can take hours, may stall at 0%, and a download with no progress is removed after two days. Files are kept for 30 days after the last download.",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
-            Text(source.name,fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=15.sp,color=StakTextMuted,maxLines=3)
+            Text("This release is not confirmed in the TorBox cache.",fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp)
+            Text("TorBox will download it from peers: it can take hours, may stall at 0%, and a download with no progress is removed after two days. Files are kept for 30 days after the last download.",fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
+            Text(source.name,fontFamily=TextFont,fontSize=10.5.sp,lineHeight=15.sp,color=StakTextMuted,maxLines=3)
         }},
         confirmButton={StakButton("Add uncached",{val target=source;confirmUncached=null;viewModel.addSource(target,allowUncached=true)})},
         dismissButton={StakButton("Cancel",{confirmUncached=null})}
@@ -200,14 +200,14 @@ import app.stak.nativeapp.data.acquisition.sourceSpecs
         StakChip("HUN first",filters.preferHun,{filters=filters.copy(preferHun=!filters.preferHun)})
         StakChip("Show uncached",!filters.cachedOnly,{filters=filters.copy(cachedOnly=!filters.cachedOnly)})
         Spacer(Modifier.height(8.dp));DiscoverySelect("Maximum source size",filters.maxGb?.toString().orEmpty(),listOf("" to "Any size")+listOf(5,10,20,50).map{it.toString() to "≤ $it GB"},{filters=filters.copy(maxGb=it.toIntOrNull())})
-        Text(if(filters.cachedOnly)"TorBox cached only" else "All releases, cached or not",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakText)
-        Text(if(filters.cachedOnly)"Unconfirmed releases stay hidden. The RELEASES line shows how many releases the sources returned. Quality badges are inferred from release names; cache badges require a successful TorBox check." else "An uncached release starts a TorBox download from peers when you add it, and asks for confirmation first. TorBox removes a download with no progress after two days.",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp)
+        Text(if(filters.cachedOnly)"TorBox cached only" else "All releases, cached or not",fontFamily=TextFont,fontSize=11.sp,color=StakText)
+        Text(if(filters.cachedOnly)"Unconfirmed releases stay hidden. The RELEASES line shows how many releases the sources returned. Quality badges are inferred from release names; cache badges require a successful TorBox check." else "An uncached release starts a TorBox download from peers when you add it, and asks for confirmation first. TorBox removes a download with no progress after two days.",fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp)
     }},confirmButton={StakButton("Done",{advanced=false})},dismissButton={StakButton("Reset",{filters=SourceFilters()})})
     fileId?.let{id->GlassAlertDialog(onDismissRequest={if(!fileBusy)fileId=null},title={Text("Choose a file")},text={Column{
         if(fileBusy)Text("Preparing files…")
         fileError?.let{Text(it)}
         if(!fileBusy&&files.isEmpty())Text("TorBox is preparing this release. Check the library again shortly.")
-        files.forEach{file->Text(file.name,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakText,modifier=Modifier.fillMaxWidth().padding(vertical=12.dp))}
+        files.forEach{file->Text(file.name,fontFamily=TextFont,fontSize=11.sp,color=StakText,modifier=Modifier.fillMaxWidth().padding(vertical=12.dp))}
     }},confirmButton={StakButton("Open TorBox library",{fileId=null;onDismiss();onOpenLibrary()})},dismissButton={StakButton("Close",{fileId=null},enabled=!fileBusy)})}
     }
 }
@@ -217,8 +217,8 @@ import app.stak.nativeapp.data.acquisition.sourceSpecs
     Row(Modifier.fillMaxWidth().nothingReveal("find-header:${media.mediaKey}",1),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
         AsyncImage(media.poster,null,contentScale=ContentScale.Crop,modifier=Modifier.width(46.dp).height(62.dp).clip(RoundedCornerShape(9.dp)).background(StakSurface))
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-            Text(media.name,fontFamily=DotoFont,fontWeight=FontWeight.Black,fontSize=20.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
-            Text(listOfNotNull(media.year,if(media.isSeries)"Series" else "Movie",media.runtime).joinToString(" · "),fontFamily=SpaceMonoFont,fontSize=10.sp,lineHeight=14.sp,color=StakTextMuted)
+            Text(media.name,fontFamily=DisplayFont,fontWeight=FontWeight.Black,fontSize=17.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
+            Text(listOfNotNull(media.year,if(media.isSeries)"Series" else "Movie",media.runtime).joinToString(" · "),fontFamily=TextFont,fontSize=10.sp,lineHeight=14.sp,color=StakTextMuted)
         }
         Row {
             SourceCircle(Lucide.X,"Close",onDismiss)
@@ -266,8 +266,8 @@ private enum class MarkKind { Quality, Dolby, Trait, Source }
 /** One cell of a filter bar: label, optional count, filled when selected. */
 @Composable private fun FilterCell(label:String,count:Int?,selected:Boolean,modifier:Modifier=Modifier,dolby:Boolean=false,onClick:()->Unit){
     val reduced=LocalReducedMotion.current
-    val bg by androidx.compose.animation.animateColorAsState(if(selected)StakText else Color.Transparent,if(reduced)snap() else tween(150),label="filter-cell")
-    val ink by androidx.compose.animation.animateColorAsState(if(selected)Color(0xFF0A0B0C) else StakTextSoft,if(reduced)snap() else tween(150),label="filter-ink")
+    val bg by androidx.compose.animation.animateColorAsState(if(selected)StakText else Color.Transparent,if(reduced)snap() else tween(StakMotion.Standard),label="filter-cell")
+    val ink by androidx.compose.animation.animateColorAsState(if(selected)Color(0xFF0A0B0C) else StakTextSoft,if(reduced)snap() else tween(StakMotion.Standard),label="filter-ink")
     Box(
         modifier.heightIn(min=38.dp).clip(RoundedCornerShape(8.dp)).background(bg)
             .clickable(role=Role.Button,onClick=onClick)
@@ -276,8 +276,8 @@ private enum class MarkKind { Quality, Dolby, Trait, Source }
     ){
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){
             if(dolby)DolbyArcs(ink)
-            Text(label,fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=9.5.sp,letterSpacing=.5.sp,color=ink,maxLines=1)
-            count?.let{Text("$it",fontFamily=SpaceMonoFont,fontSize=8.5.sp,color=ink.copy(alpha=.62f))}
+            Text(label,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=9.5.sp,letterSpacing=.5.sp,color=ink,maxLines=1)
+            count?.let{Text("$it",fontFamily=TextFont,fontSize=8.5.sp,color=ink.copy(alpha=.62f))}
         }
     }
 }
@@ -293,7 +293,7 @@ private enum class MarkKind { Quality, Dolby, Trait, Source }
             kind==MarkKind.Quality->Color(0xFF141414)
             else->Color.Transparent
         },
-        if(reduced)snap() else tween(150),label="mark-fill"
+        if(reduced)snap() else tween(StakMotion.Standard),label="mark-fill"
     )
     val edge by androidx.compose.animation.animateColorAsState(
         when{
@@ -303,7 +303,7 @@ private enum class MarkKind { Quality, Dolby, Trait, Source }
             kind==MarkKind.Trait->Color.White.copy(alpha=.22f)
             else->Color.White.copy(alpha=.12f)
         },
-        if(reduced)snap() else tween(150),label="mark-edge"
+        if(reduced)snap() else tween(StakMotion.Standard),label="mark-edge"
     )
     val ink by androidx.compose.animation.animateColorAsState(
         when{
@@ -311,7 +311,7 @@ private enum class MarkKind { Quality, Dolby, Trait, Source }
             kind==MarkKind.Source->StakTextSoft
             else->StakText
         },
-        if(reduced)snap() else tween(150),label="mark-ink"
+        if(reduced)snap() else tween(StakMotion.Standard),label="mark-ink"
     )
     val shape=RoundedCornerShape(6.dp)
     Row(
@@ -323,8 +323,8 @@ private enum class MarkKind { Quality, Dolby, Trait, Source }
         horizontalArrangement=Arrangement.spacedBy(5.dp)
     ){
         if(kind==MarkKind.Dolby)DolbyArcs(ink)
-        Text(label,fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=9.sp,lineHeight=12.sp,letterSpacing=.4.sp,color=ink,maxLines=1)
-        count?.let{Text(it.toString(),fontFamily=SpaceMonoFont,fontSize=9.sp,color=if(filled)Color(0xFF0A0B0C).copy(alpha=.55f) else StakTextMuted)}
+        Text(label,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=9.sp,lineHeight=12.sp,letterSpacing=.4.sp,color=ink,maxLines=1)
+        count?.let{Text(it.toString(),fontFamily=TextFont,fontSize=9.sp,color=if(filled)Color(0xFF0A0B0C).copy(alpha=.55f) else StakTextMuted)}
     }
 }
 
@@ -350,14 +350,14 @@ private enum class MarkKind { Quality, Dolby, Trait, Source }
 
 @Composable internal fun SourceChip(label:String,selected:Boolean,onClick:()->Unit,icon:ImageVector?=null,modifier:Modifier=Modifier,count:Int?=null) {
     val reduced=LocalReducedMotion.current
-    val ink by androidx.compose.animation.animateColorAsState(if(selected)StakText else StakTextSoft,if(reduced)snap()else tween(160),label="source-filter-ink")
-    val stroke by androidx.compose.animation.animateColorAsState(Color.White.copy(alpha=if(selected).75f else .23f),if(reduced)snap()else tween(160),label="source-filter-edge")
+    val ink by androidx.compose.animation.animateColorAsState(if(selected)StakText else StakTextSoft,if(reduced)snap()else tween(StakMotion.Standard),label="source-filter-ink")
+    val stroke by androidx.compose.animation.animateColorAsState(Color.White.copy(alpha=if(selected).75f else .23f),if(reduced)snap()else tween(StakMotion.Standard),label="source-filter-edge")
     Row(modifier.heightIn(min=44.dp).clip(RoundedCornerShape(9.dp))
         .background(Color.White.copy(alpha=if(selected).09f else .025f)).border(1.dp,stroke,RoundedCornerShape(9.dp))
         .semantics{this.selected=selected}.clickable(role=androidx.compose.ui.semantics.Role.Checkbox,onClick=onClick)
         .padding(horizontal=11.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){
-        Text(label,fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=11.sp,lineHeight=16.sp,color=ink)
-        count?.let{Text(it.toString(),fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)}
+        Text(label,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=11.sp,lineHeight=16.sp,color=ink)
+        count?.let{Text(it.toString(),fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)}
     }
 }
 
@@ -391,7 +391,7 @@ private enum class MarkKind { Quality, Dolby, Trait, Source }
                     Text(
                         source.name.replace('_',' '),
                         Modifier.weight(1f),
-                        fontFamily=SpaceMonoFont,fontWeight=FontWeight.Medium,fontSize=11.sp,lineHeight=16.sp,
+                        fontFamily=TextFont,fontWeight=FontWeight.Medium,fontSize=11.sp,lineHeight=16.sp,
                         color=StakText,maxLines=if(expanded)8 else 3,overflow=TextOverflow.Ellipsis
                     )
                     Spacer(Modifier.width(10.dp))
@@ -399,23 +399,23 @@ private enum class MarkKind { Quality, Dolby, Trait, Source }
                 }
                 SourceSpecGrid(specs)
                 if(source.providers.size>=2)Row(Modifier.padding(top=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                    Text("SOURCES",fontFamily=SpaceMonoFont,fontSize=9.sp,lineHeight=12.sp,color=StakTextFaint)
+                    Text("SOURCES",fontFamily=TextFont,fontSize=9.sp,lineHeight=12.sp,color=StakTextFaint)
                     Text(
                         source.providers.filter{it.isNotBlank()}.sorted().joinToString(" · "){it.uppercase()},
-                        fontFamily=SpaceMonoFont,fontSize=9.sp,lineHeight=12.sp,color=StakTextMuted,maxLines=1,overflow=TextOverflow.Ellipsis
+                        fontFamily=TextFont,fontSize=9.sp,lineHeight=12.sp,color=StakTextMuted,maxLines=1,overflow=TextOverflow.Ellipsis
                     )
                 }
                 Row(Modifier.padding(top=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
                     Box(Modifier.size(4.dp).clip(CircleShape).background(if(cached)Color(0xFF2ECC71) else StakTextFaint))
                     Text(
                         listOfNotNull(if(cached)"cached" else "unconfirmed",size,specs.source,if(pack)"S$season pack" else null,if(source.variants>1)"${source.variants} torrents" else null).joinToString(" · "),
-                        fontFamily=SpaceMonoFont,fontSize=9.sp,lineHeight=12.sp,color=if(cached)StakTextMuted else StakTextFaint,maxLines=1,overflow=TextOverflow.Ellipsis
+                        fontFamily=TextFont,fontSize=9.sp,lineHeight=12.sp,color=if(cached)StakTextMuted else StakTextFaint,maxLines=1,overflow=TextOverflow.Ellipsis
                     )
                 }
             }
         }
         NothingExpand(expanded){Column(Modifier.padding(start=12.dp,end=12.dp,bottom=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            listOfNotNull(source.indexer,if(pack)"Season $season pack" else null,episodeCount.takeIf{it>0}?.let{"$it episodes in season"}).takeIf{it.isNotEmpty()}?.let{Text(it.joinToString(" · "),fontFamily=SpaceMonoFont,fontSize=9.sp,lineHeight=13.sp,color=StakTextMuted)}
+            listOfNotNull(source.indexer,if(pack)"Season $season pack" else null,episodeCount.takeIf{it>0}?.let{"$it episodes in season"}).takeIf{it.isNotEmpty()}?.let{Text(it.joinToString(" · "),fontFamily=TextFont,fontSize=9.sp,lineHeight=13.sp,color=StakTextMuted)}
             StakButton("Release details",onInspect,compact=true)
         }}
     }
@@ -427,7 +427,7 @@ private enum class MarkKind { Quality, Dolby, Trait, Source }
         Modifier.width(44.dp).height(30.dp).clip(RoundedCornerShape(6.dp)).background(StakText),
         contentAlignment=Alignment.Center
     ){
-        Text(label,fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=10.sp,letterSpacing=.2.sp,color=Color(0xFF0A0B0C),maxLines=1)
+        Text(label,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=10.sp,letterSpacing=.2.sp,color=Color(0xFF0A0B0C),maxLines=1)
     }
 }
 
@@ -446,8 +446,8 @@ private enum class MarkKind { Quality, Dolby, Trait, Source }
 
 @Composable private fun SourceSpecLine(label:String,value:String,dolby:Boolean){
     Row(verticalAlignment=Alignment.CenterVertically){
-        Text(label,fontFamily=SpaceMonoFont,fontSize=8.5.sp,lineHeight=12.sp,letterSpacing=.6.sp,color=StakTextFaint,modifier=Modifier.width(66.dp),maxLines=1)
+        Text(label,fontFamily=TextFont,fontSize=8.5.sp,lineHeight=12.sp,letterSpacing=.6.sp,color=StakTextFaint,modifier=Modifier.width(66.dp),maxLines=1)
         if(dolby){DolbyArcs(StakTextSoft);Spacer(Modifier.width(4.dp))}
-        Text(value,fontFamily=SpaceMonoFont,fontSize=10.sp,lineHeight=13.sp,color=StakTextSoft,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
+        Text(value,fontFamily=TextFont,fontSize=10.sp,lineHeight=13.sp,color=StakTextSoft,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
     }
 }

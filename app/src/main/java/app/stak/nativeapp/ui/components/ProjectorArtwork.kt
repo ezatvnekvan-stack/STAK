@@ -92,7 +92,7 @@ fun ProjectorArtwork(
             buildHalftoneField(source, widthPx, heightPx, density, safeZone = true)
         }
         field = built
-        if (!reduced) assemble.animateTo(1f, tween(620, easing = FastOutSlowInEasing))
+        if (!reduced) assemble.animateTo(1f, tween(StakMotion.Hero, easing = FastOutSlowInEasing))
     }
 
     val breath: State<Float> = remember { mutableFloatStateOf(0.5f) }
@@ -107,13 +107,13 @@ fun ProjectorArtwork(
         motionBreath = transition.animateFloat(
             initialValue = 0f,
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(12_000, easing = LinearEasing), RepeatMode.Reverse),
+            animationSpec = infiniteRepeatable(tween(StakMotion.DriftMid, easing = LinearEasing), RepeatMode.Reverse),
             label = "breath"
         )
         motionDrift = transition.animateFloat(
             initialValue = 0f,
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(6_000, easing = LinearEasing), RepeatMode.Restart),
+            animationSpec = infiniteRepeatable(tween(StakMotion.DriftShort, easing = LinearEasing), RepeatMode.Restart),
             label = "drift"
         )
     }

@@ -6,7 +6,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -74,7 +73,7 @@ import app.stak.nativeapp.data.youtubeTrailerId
         var shown by remember{mutableStateOf(false)}
         LaunchedEffect(Unit){shown=true}
         val scale by animateFloatAsState(if(shown||reduced)1f else .96f,if(reduced)tween(0)else spring(dampingRatio=.88f,stiffness=520f),label="trailer-scale")
-        val alpha by animateFloatAsState(if(shown||reduced)1f else 0f,if(reduced)tween(0)else tween(160),label="trailer-alpha")
+        val alpha by animateFloatAsState(if(shown||reduced)1f else 0f,if(reduced)tween(0)else tween(StakMotion.Standard),label="trailer-alpha")
         val shape=RoundedCornerShape(if(expanded)0.dp else 18.dp)
         val card=if(expanded)Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
         else Modifier.widthIn(max=720.dp).fillMaxWidth().padding(horizontal=8.dp).heightIn(max=LocalConfiguration.current.screenHeightDp.dp*.94f)
@@ -85,7 +84,7 @@ import app.stak.nativeapp.data.youtubeTrailerId
                 .testTag("trailer-popup")
         ){
             Row(Modifier.fillMaxWidth().padding(start=16.dp,end=8.dp,top=10.dp,bottom=10.dp),verticalAlignment=Alignment.CenterVertically){
-                Text("TRAILER",fontFamily=SpaceMonoFont,fontSize=9.sp,letterSpacing=1.2.sp,color=StakTextMuted)
+                Text("TRAILER",fontFamily=TextFont,fontSize=9.sp,letterSpacing=1.2.sp,color=StakTextMuted)
                 Spacer(Modifier.weight(1f))
                 if(error!=null)StakIconButton({load()}){Icon(Lucide.Refresh,"Retry trailer",tint=Color.White,modifier=Modifier.size(17.dp))}
                 StakIconButton({hideFullscreen();onDismiss()}){Icon(Lucide.X,"Close trailer",tint=Color.White,modifier=Modifier.size(18.dp))}
@@ -118,11 +117,9 @@ import app.stak.nativeapp.data.youtubeTrailerId
                 PopupDivider()
                 Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically){
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)){
-                        Text(title,fontFamily=DotoFont,fontWeight=FontWeight.Black,fontSize=17.sp,lineHeight=22.sp,color=Color.White,maxLines=1,overflow=TextOverflow.Ellipsis)
-                        Text("Official trailer · YouTube",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)
+                        Text(title,fontFamily=DisplayFont,fontWeight=FontWeight.Black,fontSize=17.sp,lineHeight=22.sp,color=Color.White,maxLines=1,overflow=TextOverflow.Ellipsis)
+                        Text("Official trailer",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)
                     }
-                    if(id!=null)Text("OPEN ON YOUTUBE ↗",fontFamily=SpaceMonoFont,fontSize=9.sp,letterSpacing=.8.sp,color=StakTextSoft,
-                        modifier=Modifier.clickable{runCatching{context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse("https://www.youtube.com/watch?v=$id")))}})
                 }
             }
         }

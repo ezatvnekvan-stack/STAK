@@ -39,12 +39,14 @@ import app.stak.nativeapp.data.TitleDetails
 import app.stak.nativeapp.data.TitlePerson
 import app.stak.nativeapp.data.catalog.ImdbRating
 
-@Composable private fun ExtrasHeading(text: String) { Text(text.uppercase(), fontFamily = DotoFont, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, letterSpacing = 1.4.sp, color = StakText); Spacer(Modifier.height(12.dp)) }
+@Composable private fun ExtrasHeading(text: String) { Text(text.uppercase(), fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = .3.sp, color = StakText); Spacer(Modifier.height(12.dp)) }
 
-@Composable fun TitleScoreRow(details:TitleDetails?){
+@Composable fun TitleScoreRow(details:TitleDetails?,loading:Boolean=false){
     if(details==null)return
     if(details.imdbRating==null&&details.tomatoes==null&&details.metacritic==null){
-        Text("Ratings unavailable",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+        // Unknown is not the same as unavailable: while the critic scores are still
+        // on their way the slot shows a quiet placeholder instead of a false negative.
+        Text(if(loading)"···" else "Ratings unavailable",fontFamily=TextFont,fontSize=11.sp,color=if(loading)StakTextFaint else StakTextMuted)
         return
     }
     TitleRatingRow(details)
@@ -90,17 +92,17 @@ import app.stak.nativeapp.data.catalog.ImdbRating
         }}
         details?.let { TitleFacts(it) }
     }
-    if(allCast)GlassAlertDialog({allCast=false},title={Text("Cast",fontFamily=DotoFont)},text={Column(Modifier.fillMaxWidth().heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
-        if(cast.isEmpty())Text("No cast information returned by the provider.",fontFamily=SpaceMonoFont,fontSize=12.sp,color=StakTextMuted)
+    if(allCast)GlassAlertDialog({allCast=false},title={Text("Cast",fontFamily=DisplayFont)},text={Column(Modifier.fillMaxWidth().heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
+        if(cast.isEmpty())Text("No cast information returned by the provider.",fontFamily=TextFont,fontSize=12.sp,color=StakTextMuted)
         cast.forEach{actor->Row(Modifier.fillMaxWidth().heightIn(min=44.dp).clickable{allCast=false;person=actor},verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-            Text(actor.name,Modifier.weight(1f),fontFamily=SpaceMonoFont,fontSize=12.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
-            Text(actor.role,Modifier.weight(.8f),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted,maxLines=2,overflow=TextOverflow.Ellipsis)
+            Text(actor.name,Modifier.weight(1f),fontFamily=TextFont,fontSize=12.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
+            Text(actor.role,Modifier.weight(.8f),fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted,maxLines=2,overflow=TextOverflow.Ellipsis)
         }}
     }},confirmButton={StakButton("Close",{allCast=false})})
-    if(allCredits)GlassAlertDialog({allCredits=false},title={Text("All credits",fontFamily=DotoFont)},text={Column(verticalArrangement=Arrangement.spacedBy(12.dp)){
+    if(allCredits)GlassAlertDialog({allCredits=false},title={Text("All credits",fontFamily=DisplayFont)},text={Column(verticalArrangement=Arrangement.spacedBy(12.dp)){
         details?.crew.orEmpty().forEach{credit->Row(Modifier.fillMaxWidth().heightIn(min=48.dp).clickable{allCredits=false;person=credit},verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-            Text(credit.name,Modifier.weight(1f),fontFamily=SpaceMonoFont,fontSize=12.sp,color=StakText)
-            Text(credit.role,Modifier.weight(.7f),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+            Text(credit.name,Modifier.weight(1f),fontFamily=TextFont,fontSize=12.sp,color=StakText)
+            Text(credit.role,Modifier.weight(.7f),fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
         }}
     }},confirmButton={StakButton("Close",{allCredits=false})})
     selectedImage?.let { picture -> Dialog(onDismissRequest = { selectedImage = null }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -115,7 +117,7 @@ import app.stak.nativeapp.data.catalog.ImdbRating
 
 @Composable private fun ExtrasHeadingRow(title:String, action:String?, onAction:(()->Unit)?){
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-        Text(title.uppercase(),fontFamily=DotoFont,fontWeight=FontWeight.ExtraBold,fontSize=14.sp,letterSpacing=1.4.sp,color=StakText)
+        Text(title.uppercase(),fontFamily=DisplayFont,fontWeight=FontWeight.ExtraBold,fontSize=14.sp,letterSpacing=1.4.sp,color=StakText)
         if(action!=null){
             Spacer(Modifier.weight(1f))
             Row(
@@ -125,7 +127,7 @@ import app.stak.nativeapp.data.catalog.ImdbRating
                 verticalAlignment=Alignment.CenterVertically,
                 horizontalArrangement=Arrangement.spacedBy(4.dp)
             ){
-                Text(action.uppercase(),fontFamily=SpaceMonoFont,fontSize=9.sp,letterSpacing=.8.sp,color=StakTextMuted,maxLines=1)
+                Text(action.uppercase(),fontFamily=TextFont,fontSize=9.sp,letterSpacing=.8.sp,color=StakTextMuted,maxLines=1)
                 if(onAction!=null)Icon(Lucide.ChevronRight,null,tint=StakTextMuted,modifier=Modifier.size(12.dp))
             }
         }
@@ -143,11 +145,11 @@ import app.stak.nativeapp.data.catalog.ImdbRating
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            actor.name,fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=11.sp,lineHeight=14.sp,
-            color=StakText,minLines=2,maxLines=2,overflow=TextOverflow.Ellipsis
+            actor.name,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=11.sp,lineHeight=14.sp,
+            color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis
         )
         Spacer(Modifier.height(3.dp))
-        Text(actor.role,fontFamily=SpaceMonoFont,fontSize=10.sp,lineHeight=13.sp,color=StakTextMuted,maxLines=1,overflow=TextOverflow.Ellipsis)
+        Text(actor.role,fontFamily=TextFont,fontSize=10.sp,lineHeight=13.sp,color=StakTextMuted,maxLines=1,overflow=TextOverflow.Ellipsis)
     }
 }
 
@@ -175,8 +177,8 @@ private fun crewGroups(crew:List<TitlePerson>,isSeries:Boolean):List<CrewGroup>{
         verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(5.dp)
     ){
-        Text("${group.role} · ",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted,maxLines=1)
-        Text(label,fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=11.sp,color=StakText,maxLines=1)
+        Text("${group.role} · ",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted,maxLines=1)
+        Text(label,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=11.sp,color=StakText,maxLines=1)
     }
 }
 
@@ -221,8 +223,8 @@ private fun crewGroups(crew:List<TitlePerson>,isSeries:Boolean):List<CrewGroup>{
     GlassDialog(onDismiss = onDismiss) {
         app.stak.nativeapp.ui.components.SmoothDialogWindow()
         Column(Modifier.fillMaxWidth().heightIn(max = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.82f).verticalScroll(rememberScrollState()).padding(16.dp)) {
-            Text(person.name, fontFamily = DotoFont, fontWeight = FontWeight.Black, fontSize = 28.sp, color = StakText)
-            Text(person.role, fontFamily = SpaceMonoFont, fontSize = 13.sp, color = StakTextMuted)
+            Text(person.name, fontFamily = DisplayFont, fontWeight = FontWeight.Black, fontSize = 28.sp, color = StakText)
+            Text(person.role, fontFamily = TextFont, fontSize = 13.sp, color = StakTextMuted)
             Spacer(Modifier.height(20.dp)); ExtrasHeading("Filmography")
             if (loading) Text("Loading filmography…", color = StakTextMuted)
             if (error) { Text("Filmography could not load.", color = StakTextMuted); StakButton("Retry", { revision++ }) }
@@ -243,12 +245,12 @@ private fun crewGroups(crew:List<TitlePerson>,isSeries:Boolean):List<CrewGroup>{
         app.stak.nativeapp.ui.components.SmoothDialogWindow()
         Column(Modifier.fillMaxWidth().heightIn(max=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.82f).verticalScroll(rememberScrollState()).padding(16.dp)) {
             episode.image?.let { AsyncImage(it, episode.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(16f/9f)) }
-            Spacer(Modifier.height(12.dp)); Text(episode.name, fontFamily = DotoFont, fontWeight = FontWeight.Black, fontSize = 24.sp, color = StakText)
-            Text("${media.name} · S${episode.season} E${episode.episode}${episode.released?.let { " · ${it.take(10)}" }.orEmpty()}", fontFamily = SpaceMonoFont, fontSize = 12.sp, color = StakTextMuted)
-            Spacer(Modifier.height(12.dp)); if (rating != null) RatingBadge(rating) else Text("IMDb episode rating unavailable", fontFamily = SpaceMonoFont, fontSize = 10.sp, color = StakTextMuted)
-            Spacer(Modifier.height(12.dp)); Text(episode.overview ?: "No episode synopsis is available from the configured providers.", fontFamily = SpaceMonoFont, fontSize = 12.sp, lineHeight = 19.sp, color = StakTextSoft, maxLines = if (expanded) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(12.dp)); Text(episode.name, fontFamily = DisplayFont, fontWeight = FontWeight.Black, fontSize = 24.sp, color = StakText)
+            Text("${media.name} · S${episode.season} E${episode.episode}${episode.released?.let { " · ${it.take(10)}" }.orEmpty()}", fontFamily = TextFont, fontSize = 12.sp, color = StakTextMuted)
+            Spacer(Modifier.height(12.dp)); if (rating != null) RatingBadge(rating) else Text("IMDb episode rating unavailable", fontFamily = TextFont, fontSize = 10.sp, color = StakTextMuted)
+            Spacer(Modifier.height(12.dp)); Text(episode.overview ?: "No episode synopsis is available from the configured providers.", fontFamily = TextFont, fontSize = 12.sp, lineHeight = 19.sp, color = StakTextSoft, maxLines = if (expanded) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
             if (episode.overview.orEmpty().length > 180) StakButton(if (expanded) "Less synopsis" else "Full synopsis", { expanded = !expanded }, variant = StakButtonVariant.Ghost)
-            Spacer(Modifier.height(12.dp)); Text(if(episode.watched)"Watched"else "Not watched",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+            Spacer(Modifier.height(12.dp)); Text(if(episode.watched)"Watched"else "Not watched",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
             Spacer(Modifier.height(16.dp)); StakButton("Find episode sources", onFindSources, enabled = media.mediaKey.matches(Regex("tt\\d+")), variant = StakButtonVariant.Primary, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp)); StakButton("Close", onDismiss)
         }
@@ -287,9 +289,9 @@ private fun TitleFacts(details: TitleDetails) {
                 Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(label, Modifier.weight(1f), fontFamily = SpaceMonoFont, fontSize = 8.5.sp, letterSpacing = .9.sp, color = StakTextMuted)
+                Text(label, Modifier.weight(1f), fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .9.sp, color = StakTextMuted)
                 Text(
-                    value, fontFamily = SpaceMonoFont, fontSize = 12.sp, color = StakText,
+                    value, fontFamily = TextFont, fontSize = 12.sp, color = StakText,
                     textAlign = androidx.compose.ui.text.style.TextAlign.End, maxLines = 2,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 16.dp)
                 )

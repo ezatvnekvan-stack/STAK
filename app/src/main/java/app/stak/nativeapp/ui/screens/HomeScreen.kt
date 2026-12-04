@@ -3,6 +3,8 @@
 package app.stak.nativeapp.ui.screens
 
 import app.stak.nativeapp.ui.components.edgeToEdge
+import app.stak.nativeapp.ui.components.rememberRailFling
+import app.stak.nativeapp.ui.components.rememberRailState
 import androidx.compose.animation.animateContentSize
 import app.stak.nativeapp.ui.components.MediaTypeSelector
 import app.stak.nativeapp.data.rules.WatchRules
@@ -87,9 +89,9 @@ import app.stak.nativeapp.ui.components.StakProgress
 import app.stak.nativeapp.ui.components.StakSectionHeader
 import app.stak.nativeapp.ui.components.StakTextField
 import app.stak.nativeapp.ui.components.stakSharedElement
-import app.stak.nativeapp.ui.theme.DotoFont
+import app.stak.nativeapp.ui.theme.DisplayFont
 import app.stak.nativeapp.ui.theme.Lucide
-import app.stak.nativeapp.ui.theme.SpaceMonoFont
+import app.stak.nativeapp.ui.theme.TextFont
 import app.stak.nativeapp.ui.theme.StakAccent
 import app.stak.nativeapp.ui.theme.StakBorder
 import app.stak.nativeapp.ui.theme.StakSurface2
@@ -159,12 +161,23 @@ fun HomeScreen(
     val recentlyAdded=remember(knownTitles){knownTitles.sortedByDescending{it.addedAt}.take(8)}
     val hasTrakt=!settings.traktClientId.isNullOrBlank()
     val watchIds = remember(watchlist) { watchlist.map { it.mediaKey }.toSet() }
+    // The classic hero is a stable random slice of the user's own library; the view model then
+    // swaps in the TMDb textless artwork and logo. The seed survives rotation.
+    val heroSeed = androidx.compose.runtime.saveable.rememberSaveable { kotlin.random.Random.nextInt() }
+    val heroBase = remember(knownTitles, continueWatching, heroSeed) {
+        homeHeroBase(knownTitles, continueWatching, heroSeed)
+    }
+    val heroEnriched by viewModel.heroItems.collectAsState()
+    LaunchedEffect(heroBase) { viewModel.loadHero(heroBase) }
+    val heroItems = remember(heroEnriched, heroBase) {
+        if (heroEnriched.map { it.mediaKey } == heroBase.map { it.mediaKey }) heroEnriched else heroBase
+    }
 
     val homeScroll=androidx.compose.foundation.lazy.rememberLazyListState()
     val heroHeightDp=app.stak.nativeapp.ui.components.homeHeroHeight(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp,androidx.compose.ui.platform.LocalDensity.current.fontScale).dp
     val heroVisible by remember{androidx.compose.runtime.derivedStateOf{homeScroll.layoutInfo.visibleItemsInfo.any{it.key=="home-hero"}}}
     // Home lends its hero colour to the app background; other screens keep the plain grid.
-    val heroArt=feed?.hero?.firstOrNull()?.let{it.background ?: it.poster}
+    val heroArt=heroItems.firstOrNull()?.let{it.cinematicArtwork ?: it.background ?: it.poster}
     val heroTint=app.stak.nativeapp.ui.components.rememberArtworkTint(heroArt)
     LaunchedEffect(heroTint.value){app.stak.nativeapp.ui.components.BackdropTint.tint=heroTint.value}
     androidx.compose.runtime.DisposableEffect(Unit){onDispose{app.stak.nativeapp.ui.components.BackdropTint.tint=null}}
@@ -186,29 +199,34 @@ fun HomeScreen(
         state=homeScroll,
         modifier = Modifier.fillMaxSize().testTag("home-feed"),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 0.dp, bottom = 120.dp),
-        verticalArrangement = Arrangement.spacedBy(0.dp)
+        verticalArrangement = Arrangement.spacedBy(28.dp)
     ) {
-        if(feed?.hero.isNullOrEmpty())item(key="home-safe-inset"){Spacer(Modifier.height(app.stak.nativeapp.ui.components.safeTopInset()))}
-        if(feed == null) {
+        if (heroItems.isNotEmpty()) {
+            item(key="home-hero") {
+                HeroTypeFirst(
+                    heroItems, { onOpenTitle(it, "hero-${it.mediaKey}") }, reducedMotion,
+                    autoPlay = heroVisible && !homeScroll.isScrollInProgress,
+                    modifier = Modifier.edgeToEdge(),
+                    onHeroPage = { page ->
+                    },
+                )
+                Spacer(Modifier.height(6.dp))
+            }
+        } else if (feed == null) {
             item(key="home-hero"){ShimmerBox(Modifier.fillMaxWidth().height(heroHeightDp));Spacer(Modifier.height(6.dp))}
+        } else {
+            item(key="home-safe-inset"){Spacer(Modifier.height(app.stak.nativeapp.ui.components.safeTopInset()))}
+        }
+        if (feed == null) {
             item { RowSkeleton("Trending movies") }
         } else {
             val data = feed!!
-            if (data.hero.isNotEmpty()||(loading&&!settings.tmdbKey.isNullOrBlank())) item(key="home-hero") {
-                val heroReady=data.hero.isNotEmpty()
-                val heroH=app.stak.nativeapp.ui.components.homeHeroHeight(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp,androidx.compose.ui.platform.LocalDensity.current.fontScale).dp
-                androidx.compose.animation.Crossfade(heroReady,animationSpec=androidx.compose.animation.core.tween(if(reducedMotion)0 else 260,easing=app.stak.nativeapp.ui.components.StakMotion.Ease),label="home-hero-ready"){
-                    if(it) HeroCarousel(data.hero, { onOpenTitle(it, "hero-${it.mediaKey}") }, sharedScope, animatedScope, reducedMotion,autoPlay=heroVisible&&!homeScroll.isScrollInProgress,modifier=Modifier.edgeToEdge())
-                    else ShimmerBox(Modifier.fillMaxWidth().height(heroH))
-                }
-                Spacer(Modifier.height(6.dp))
-            }
             sections.filter { it.enabled }.forEach { section ->
                 when (section.id) {
                     "continue" -> item {
                         val continueState=homeContinueState(continueWatching.isNotEmpty(),jellyfinConnected,continueLoading,continueError!=null)
                         androidx.compose.animation.Crossfade(continueState,
-                            animationSpec=androidx.compose.animation.core.tween(if(reducedMotion)0 else 240,easing=app.stak.nativeapp.ui.components.StakMotion.Ease),
+                            animationSpec=androidx.compose.animation.core.tween(if(reducedMotion)0 else app.stak.nativeapp.ui.components.StakMotion.Standard,easing=app.stak.nativeapp.ui.components.StakMotion.Ease),
                             modifier=Modifier.animateContentSize(),
                             label="continue-state"){state->
                             when(state){
@@ -221,13 +239,12 @@ fun HomeScreen(
                                 HomeContinueState.Placeholder->Column{
                                     StakSectionHeader("Up next")
                                     Spacer(Modifier.height(12.dp))
-                                    Text(homeContinueText(continueLoading),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+                                    Text(homeContinueText(continueLoading),fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
                                     StakButton("Refresh",onRetryContinue)
                                 }
                                 HomeContinueState.Empty->Spacer(Modifier.height(0.dp))
                             }
                         }
-                        Spacer(Modifier.height(24.dp))
                     }
                     "most_anticipated" -> item(key="most-anticipated"){
                         MostAnticipatedRow(
@@ -237,15 +254,23 @@ fun HomeScreen(
                             loading=anticipatedLoading,
                             today=today,
                             onType={anticipatedType=it},
-                            onSeeAll={onBrowseSection("trending_movie")},
+                            onSeeAll={onBrowseSection(if(anticipatedType=="series")"anticipated_series" else "anticipated_movie")},
                             onOpen={onOpenTitle(it,"anticipated-${it.mediaKey}")}
                         )
                     }
                     "for_you" -> if(recentlyAdded.isNotEmpty())item(key="recently-added"){
                         RecentlyAddedRow(recentlyAdded,{onOpenTitle(it,"recent-${it.mediaKey}")},onOpenLibrary)
                     }
-                    "coming_up" -> if(comingEvents.isNotEmpty())item(key="coming-up"){
-                        ComingUpShelf(comingEvents,today,comingLoading,comingError,{viewModel.refreshUpcoming(followingTitles,today,true)}){onOpenTitle(it,"coming-${it.mediaKey}")}
+                    "coming_up" -> if(followingTitles.isNotEmpty())item(key="coming-up"){
+                        ComingUpShelf(
+                            titles = followingTitles,
+                            events = comingEvents,
+                            today = today,
+                            loading = comingLoading,
+                            error = comingError,
+                            retry = { viewModel.refreshUpcoming(followingTitles, today, true) },
+                            onOpen = { onOpenTitle(it, "coming-${it.mediaKey}") }
+                        )
                     }
                     "watchlist" -> if (watchlist.isNotEmpty()) item {
                         HomeShelf("Your watchlist", watchlist, "home-watchlist", onOpenTitle, onOpenWatchlist, sharedScope, animatedScope, showProgress = false, watchIds = watchIds)
@@ -283,9 +308,9 @@ private fun HomeShelf(
     showHeading:Boolean=true
 ) {
     Column {
-        if(showHeading){StakSectionHeader(title = title, actionLabel = "See all", onAction = onSeeAll);Spacer(Modifier.height(14.dp))}
+        if(showHeading){StakSectionHeader(title = title, actionLabel = "See all", onAction = onSeeAll);Spacer(Modifier.height(12.dp))}
         if (error != null) {
-            Text(error, fontFamily = SpaceMonoFont, fontSize=11.sp, color = StakTextMuted)
+            Text(error, fontFamily = TextFont, fontSize=11.sp, color = StakTextMuted)
             StakButton("Retry", onRetry)
         }
         if(featuredLead&&items.isNotEmpty()){
@@ -293,14 +318,20 @@ private fun HomeShelf(
             HomeSpotlight(lead,{onOpenTitle(lead,key)},sharedScope,animatedScope,key)
             if(items.size>1)Spacer(Modifier.height(16.dp))
         }
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        val railState = rememberRailState()
+        LazyRow(
+            state = railState,
+            flingBehavior = rememberRailFling(railState),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             itemsIndexed(if(featuredLead)items.drop(1)else items, key = { _,item -> "${item.type}:${item.mediaKey}" },contentType={_,_->"poster"}) { index,item ->
                 val elementKey = "$keyPrefix-${item.mediaKey}"
                 StakPosterCard(
                     item = item,
                     onClick = { onOpenTitle(item, elementKey) },
                     showProgress = showProgress,
-                    reserveTitleLines = true,
+                    titleSize = 11,
+                    yearSize = 9,
                     rank=if(numbered)index+(if(featuredLead)2 else 1) else null,
                     inWatchlist = item.mediaKey in watchIds,
                     modifier = stakItemMotion()
@@ -309,7 +340,6 @@ private fun HomeShelf(
                 )
             }
         }
-        Spacer(Modifier.height(28.dp))
     }
 }
 
@@ -322,7 +352,7 @@ private fun JellyfinConnectRow(onOpenLibrary: () -> Unit) {
     ) {
         Text(
             "Connect Jellyfin to resume watching.",
-            fontFamily = SpaceMonoFont,
+            fontFamily = TextFont,
             fontSize = 12.sp,
             lineHeight = 16.8.sp,
             color = StakTextMuted,
@@ -382,7 +412,7 @@ private fun JellyfinSummary(onOpenLibrary: () -> Unit) {
         Spacer(Modifier.width(8.dp))
         Text(
             "JELLYFIN LIBRARY",
-            fontFamily = SpaceMonoFont,
+            fontFamily = TextFont,
             fontWeight = FontWeight.Bold,
             fontSize = 9.sp,
             letterSpacing = 0.8.sp,
@@ -391,7 +421,7 @@ private fun JellyfinSummary(onOpenLibrary: () -> Unit) {
         Spacer(Modifier.weight(1f))
         Text(
             "MANAGE →",
-            fontFamily = SpaceMonoFont,
+            fontFamily = TextFont,
             fontWeight = FontWeight.Bold,
             fontSize = 8.sp,
             letterSpacing = 0.6.sp,
@@ -437,7 +467,7 @@ private fun TonightCard(pool: List<MediaItem>, onOpenTitle: (MediaItem) -> Unit)
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("TONIGHT", fontFamily = DotoFont, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 21.75.sp, letterSpacing = .675.sp, color = StakText)
+            Text("TONIGHT", fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, lineHeight = 19.sp, letterSpacing = .3.sp, color = StakText)
         }
         Spacer(Modifier.height(8.dp))
         MediaTypeSelector(listOf("any" to "Any", "movie" to "Movies", "series" to "Series"), type, { type = it })
@@ -446,7 +476,7 @@ private fun TonightCard(pool: List<MediaItem>, onOpenTitle: (MediaItem) -> Unit)
         if (pick == null) {
             Text(
                 "No matching suggestion. Try another filter or shuffle.",
-                fontFamily = SpaceMonoFont,
+                fontFamily = TextFont,
                 fontSize = 12.sp,
                 color = StakTextMuted
             )
@@ -466,7 +496,7 @@ private fun TonightCard(pool: List<MediaItem>, onOpenTitle: (MediaItem) -> Unit)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         pick.name,
-                        fontFamily = DotoFont,
+                        fontFamily = DisplayFont,
                         fontWeight = FontWeight.Bold,
                         fontSize = 22.sp,
                         lineHeight = 24.sp,
@@ -477,7 +507,7 @@ private fun TonightCard(pool: List<MediaItem>, onOpenTitle: (MediaItem) -> Unit)
                     Spacer(Modifier.height(4.dp))
                     Text(
                         listOfNotNull(pick.year, pick.runtime, pick.genres.firstOrNull()).joinToString("  ·  "),
-                        fontFamily = SpaceMonoFont,
+                        fontFamily = TextFont,
                         fontSize = 9.sp,
                         color = StakTextMuted,
                         maxLines = 1
@@ -486,7 +516,7 @@ private fun TonightCard(pool: List<MediaItem>, onOpenTitle: (MediaItem) -> Unit)
                         Spacer(Modifier.height(6.dp))
                         Text(
                             pick.overview,
-                            fontFamily = SpaceMonoFont,
+                            fontFamily = TextFont,
                             fontSize = 11.sp,
                             lineHeight = 15.sp,
                             color = StakTextSoft,

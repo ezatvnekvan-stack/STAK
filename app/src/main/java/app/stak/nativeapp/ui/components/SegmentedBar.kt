@@ -21,7 +21,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.stak.nativeapp.ui.theme.SpaceMonoFont
+import app.stak.nativeapp.ui.theme.TextFont
 import app.stak.nativeapp.ui.theme.StakText
 import app.stak.nativeapp.ui.theme.StakTextMuted
 import kotlin.math.roundToInt
@@ -53,7 +53,7 @@ fun SegmentedBar(
     val index = items.indexOf(selected).coerceAtLeast(0)
     val offset by animateDpAsState(
         targetValue = pitch * index,
-        animationSpec = if (reduced) snap() else tween(220),
+        animationSpec = if (reduced) snap() else tween(StakMotion.Standard),
         label = "segment-pill"
     )
     BoxWithConstraints(modifier) {
@@ -77,7 +77,7 @@ fun SegmentedBar(
                             val active = item == selected
                             val ink by animateColorAsState(
                                 targetValue = if (active) StakText else StakTextMuted,
-                                animationSpec = if (reduced) snap() else tween(160),
+                                animationSpec = if (reduced) snap() else tween(StakMotion.Standard),
                                 label = "segment-ink"
                             )
                             Box(
@@ -92,7 +92,7 @@ fun SegmentedBar(
                             ) {
                                 Text(
                                     label(item),
-                                    fontFamily = SpaceMonoFont,
+                                    fontFamily = TextFont,
                                     fontWeight = if (active) androidx.compose.ui.text.font.FontWeight.Bold
                                     else androidx.compose.ui.text.font.FontWeight.Normal,
                                     fontSize = 11.sp,

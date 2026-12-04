@@ -83,25 +83,25 @@ import app.stak.nativeapp.data.settings.warnings
             verticalArrangement=Arrangement.spacedBy(12.dp)
         ){
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                Text("AUTO-ADD",fontFamily=SpaceMonoFont,fontSize=9.sp,letterSpacing=1.2.sp,color=StakTextMuted)
+                Text("AUTO-ADD",fontFamily=TextFont,fontSize=9.sp,letterSpacing=1.2.sp,color=StakTextMuted)
                 Spacer(Modifier.weight(1f))
                 StakIconButton(onDismiss){Icon(Lucide.X,"Close auto-add",tint=Color.White,modifier=Modifier.size(18.dp))}
             }
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)){
                 AsyncImage(media.poster,null,contentScale=ContentScale.Crop,modifier=Modifier.width(42.dp).height(56.dp).clip(RoundedCornerShape(7.dp)).background(StakSurface))
                 Column(verticalArrangement=Arrangement.spacedBy(3.dp)){
-                    Text(media.name,fontFamily=DotoFont,fontWeight=FontWeight.Black,fontSize=19.sp,lineHeight=24.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
-                    Text("Series · cached releases only",fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextMuted)
+                    Text(media.name,fontFamily=DisplayFont,fontWeight=FontWeight.Black,fontSize=19.sp,lineHeight=24.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
+                    Text("Series · cached releases only",fontFamily=TextFont,fontSize=10.5.sp,color=StakTextMuted)
                 }
             }
             if(!paired){
-                Text("Connect STAK Server in Settings to enable Auto-add.",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=Color(0xFFFFB86B))
+                Text("Connect STAK Server in Settings to enable Auto-add.",fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=Color(0xFFFFB86B))
                 StakButton("Open settings",onOpenSettings,compact=true)
             }
-            issue?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=Color(0xFFFFB86B))}
+            issue?.let{Text(it,fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=Color(0xFFFFB86B))}
 
             if(key==null){
-                Text("This series has no provider identity yet, so it cannot be followed automatically.",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+                Text("This series has no provider identity yet, so it cannot be followed automatically.",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
                 return@Column
             }
 
@@ -113,32 +113,32 @@ import app.stak.nativeapp.data.settings.warnings
                 verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)
             ){
                 Box(Modifier.size(6.dp).clip(RoundedCornerShape(3.dp)).background(if(autoAddIndicatorLit(decision))Color(0xFF2ECC71) else StakTextFaint))
-                Text(decision.label,fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=9.5.sp,letterSpacing=.9.sp,color=StakText)
-                Text("· ${decision.detail}",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
+                Text(decision.label,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=9.5.sp,letterSpacing=.9.sp,color=StakText)
+                Text("· ${decision.detail}",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
                 if(existing!=null){
                     Text(
                         if(paused)"RESUME" else "PAUSE",
-                        fontFamily=SpaceMonoFont,fontSize=9.5.sp,letterSpacing=.9.sp,color=StakTextSoft,
+                        fontFamily=TextFont,fontSize=9.5.sp,letterSpacing=.9.sp,color=StakTextSoft,
                         modifier=Modifier.clickable(enabled=!busy){saveRule(!paused)}
                     )
                 }
             }
 
             Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
-                Text("START FROM",fontFamily=SpaceMonoFont,fontSize=9.5.sp,letterSpacing=1.sp,color=StakTextMuted)
+                Text("START FROM",fontFamily=TextFont,fontSize=9.5.sp,letterSpacing=1.sp,color=StakTextMuted)
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(11.dp)).border(1.dp,Color.White.copy(alpha=.13f),RoundedCornerShape(11.dp))
                         .clickable{choosingSeason=true}.padding(horizontal=13.dp,vertical=13.dp),
                     verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)
                 ){
-                    Text("S$startSeason",fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=12.sp,color=StakText)
-                    Text(autoAddStartSeasonNote(startSeason),fontFamily=SpaceMonoFont,fontSize=9.5.sp,color=StakTextMuted,modifier=Modifier.weight(1f))
+                    Text("S$startSeason",fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=12.sp,color=StakText)
+                    Text(autoAddStartSeasonNote(startSeason),fontFamily=TextFont,fontSize=9.5.sp,color=StakTextMuted,modifier=Modifier.weight(1f))
                     Icon(Lucide.ChevronRight,null,tint=StakTextMuted,modifier=Modifier.size(15.dp))
                 }
             }
 
             Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
-                Text("QUALITY PROFILE",fontFamily=SpaceMonoFont,fontSize=9.5.sp,letterSpacing=1.sp,color=StakTextMuted)
+                Text("QUALITY PROFILE",fontFamily=TextFont,fontSize=9.5.sp,letterSpacing=1.sp,color=StakTextMuted)
                 val currentRaw=QualityProfiles.nameFor(choice)
                 val current=autoAddProfileLabel(currentRaw,QualityPresets.all.map{it.name}.toSet())
                 Row(
@@ -146,14 +146,14 @@ import app.stak.nativeapp.data.settings.warnings
                         .clickable{choosing=true}.padding(horizontal=13.dp,vertical=13.dp),
                     verticalAlignment=Alignment.CenterVertically
                 ){
-                    Text(current,fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=12.sp,color=StakText,modifier=Modifier.weight(1f))
+                    Text(current,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=12.sp,color=StakText,modifier=Modifier.weight(1f))
                     Icon(Lucide.ChevronRight,null,tint=StakTextMuted,modifier=Modifier.size(15.dp))
                 }
-                Text(choice.summary("series"),fontFamily=SpaceMonoFont,fontSize=10.sp,lineHeight=16.sp,color=StakTextMuted)
-                choice.warnings().forEach{warning->Text("· $warning",fontFamily=SpaceMonoFont,fontSize=10.sp,lineHeight=15.sp,color=StakAccent)}
+                Text(choice.summary("series"),fontFamily=TextFont,fontSize=10.sp,lineHeight=16.sp,color=StakTextMuted)
+                choice.warnings().forEach{warning->Text("· $warning",fontFamily=TextFont,fontSize=10.sp,lineHeight=15.sp,color=StakAccent)}
             }
 
-            notice?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)}
+            notice?.let{Text(it,fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)}
 
             StakButton(
                 if(busy)"Saving…" else autoAddActionLabel(existing!=null),
@@ -161,7 +161,7 @@ import app.stak.nativeapp.data.settings.warnings
                 modifier=Modifier.fillMaxWidth(),enabled=!busy
             )
             if(existing!=null){
-                Text("Turn off Auto-add",fontFamily=SpaceMonoFont,fontSize=10.sp,letterSpacing=.6.sp,color=StakTextMuted,
+                Text("Turn off Auto-add",fontFamily=TextFont,fontSize=10.sp,letterSpacing=.6.sp,color=StakTextMuted,
                     modifier=Modifier.fillMaxWidth().clickable(enabled=!busy){
                         scope.launch{
                             busy=true;notice=null
@@ -172,7 +172,7 @@ import app.stak.nativeapp.data.settings.warnings
                         }
                     }.padding(vertical=6.dp))
             }
-            Text("Manage profiles ›",fontFamily=SpaceMonoFont,fontSize=10.sp,letterSpacing=.6.sp,color=StakTextMuted,
+            Text("Manage profiles ›",fontFamily=TextFont,fontSize=10.sp,letterSpacing=.6.sp,color=StakTextMuted,
                 modifier=Modifier.fillMaxWidth().clickable{onOpenSettings()}.padding(bottom=2.dp))
         }
     }
@@ -189,19 +189,19 @@ import app.stak.nativeapp.data.settings.warnings
         PopupCard(onDismiss={choosingSeason=false}){
             Column(Modifier.fillMaxWidth().padding(start=16.dp,end=16.dp,top=10.dp,bottom=12.dp),verticalArrangement=Arrangement.spacedBy(2.dp)){
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                    Text("START FROM",fontFamily=SpaceMonoFont,fontSize=9.sp,letterSpacing=1.2.sp,color=StakTextMuted)
+                    Text("START FROM",fontFamily=TextFont,fontSize=9.sp,letterSpacing=1.2.sp,color=StakTextMuted)
                     Spacer(Modifier.weight(1f))
                     StakIconButton({choosingSeason=false}){Icon(Lucide.X,"Close season chooser",tint=Color.White,modifier=Modifier.size(17.dp))}
                 }
-                Text("Earlier seasons are skipped, so an existing season is never searched again.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted,modifier=Modifier.padding(vertical=8.dp))
+                Text("Earlier seasons are skipped, so an existing season is never searched again.",fontFamily=TextFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted,modifier=Modifier.padding(vertical=8.dp))
                 seasons.filter{it>0}.forEach{season->
                     Row(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(9.dp)).clickable{startSeason=season;choosingSeason=false}
                             .padding(horizontal=8.dp,vertical=12.dp),
                         verticalAlignment=Alignment.CenterVertically
                     ){
-                        Text("S$season",fontFamily=SpaceMonoFont,fontSize=12.sp,color=if(season==startSeason)StakText else StakTextSoft,modifier=Modifier.weight(1f))
-                        if(season==startSeason)Text("SELECTED",fontFamily=SpaceMonoFont,fontSize=8.5.sp,letterSpacing=.9.sp,color=StakAccent)
+                        Text("S$season",fontFamily=TextFont,fontSize=12.sp,color=if(season==startSeason)StakText else StakTextSoft,modifier=Modifier.weight(1f))
+                        if(season==startSeason)Text("SELECTED",fontFamily=TextFont,fontSize=8.5.sp,letterSpacing=.9.sp,color=StakAccent)
                     }
                 }
             }
@@ -215,12 +215,12 @@ import app.stak.nativeapp.data.settings.warnings
     PopupCard(onDismiss=onDismiss){
         Column(Modifier.fillMaxWidth().padding(start=16.dp,end=16.dp,top=10.dp,bottom=12.dp),verticalArrangement=Arrangement.spacedBy(2.dp)){
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                Text("QUALITY PROFILE",fontFamily=SpaceMonoFont,fontSize=9.sp,letterSpacing=1.2.sp,color=StakTextMuted)
+                Text("QUALITY PROFILE",fontFamily=TextFont,fontSize=9.sp,letterSpacing=1.2.sp,color=StakTextMuted)
                 Spacer(Modifier.weight(1f))
                 StakIconButton(onDismiss){Icon(Lucide.X,"Close profile chooser",tint=Color.White,modifier=Modifier.size(17.dp))}
             }
             if(names.isEmpty()){
-                Text("No saved profiles yet. Create one in Settings → Quality profiles.",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted,modifier=Modifier.padding(vertical=12.dp))
+                Text("No saved profiles yet. Create one in Settings → Quality profiles.",fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted,modifier=Modifier.padding(vertical=12.dp))
             }else{
                 names.forEach{name->
                     Row(
@@ -228,12 +228,12 @@ import app.stak.nativeapp.data.settings.warnings
                             .padding(horizontal=8.dp,vertical=12.dp),
                         verticalAlignment=Alignment.CenterVertically
                     ){
-                        Text(name,fontFamily=SpaceMonoFont,fontSize=12.sp,color=if(name==selected)StakText else StakTextSoft,modifier=Modifier.weight(1f))
-                        if(name==selected)Text("SELECTED",fontFamily=SpaceMonoFont,fontSize=8.5.sp,letterSpacing=.9.sp,color=StakAccent)
+                        Text(name,fontFamily=TextFont,fontSize=12.sp,color=if(name==selected)StakText else StakTextSoft,modifier=Modifier.weight(1f))
+                        if(name==selected)Text("SELECTED",fontFamily=TextFont,fontSize=8.5.sp,letterSpacing=.9.sp,color=StakAccent)
                     }
                 }
             }
-            Text("Manage profiles ›",fontFamily=SpaceMonoFont,fontSize=10.sp,letterSpacing=.6.sp,color=StakTextMuted,
+            Text("Manage profiles ›",fontFamily=TextFont,fontSize=10.sp,letterSpacing=.6.sp,color=StakTextMuted,
                 modifier=Modifier.fillMaxWidth().clickable{onManage()}.padding(vertical=10.dp))
         }
     }
@@ -248,10 +248,10 @@ import app.stak.nativeapp.data.settings.warnings
         title={Text("Save quality profile")},
         text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
             Text("The current quality settings become a named profile you can reuse on any series or movie. Manage profiles in Settings → Quality profiles.",
-                fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
+                fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
             StakTextField(name,{name=it},"Profile name",height=44)
             problem?.takeIf{name.isNotBlank()}?.let{
-                Text(it,fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakAccent)
+                Text(it,fontFamily=TextFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakAccent)
             }
         }},
         confirmButton={StakButton("Save",{if(problem==null)onSave(name)},enabled=problem==null)},

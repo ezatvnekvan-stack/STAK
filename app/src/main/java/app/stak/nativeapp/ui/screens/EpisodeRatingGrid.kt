@@ -46,7 +46,7 @@ import app.stak.nativeapp.data.net.text
     ) {
         Text(
             "IMDb",
-            fontFamily = SpaceMonoFont, fontWeight = FontWeight.Bold,
+            fontFamily = TextFont, fontWeight = FontWeight.Bold,
             fontSize = (10f * scale).sp, letterSpacing = (-0.4f * scale).sp,
             color = StakText, maxLines = 1
         )
@@ -107,16 +107,16 @@ import app.stak.nativeapp.data.net.text
     ) {
         when {
             grid.seasons.isEmpty() && loading ->
-                Text("Loading episodes…", fontFamily = SpaceMonoFont, fontSize = 11.sp, color = StakTextMuted)
+                Text("Loading episodes…", fontFamily = TextFont, fontSize = 11.sp, color = StakTextMuted)
             grid.seasons.isEmpty() ->
-                Text("No episodes available for this series yet.", fontFamily = SpaceMonoFont, fontSize = 11.sp, color = StakTextMuted)
+                Text("No episodes available for this series yet.", fontFamily = TextFont, fontSize = 11.sp, color = StakTextMuted)
             !grid.hasRatings() -> Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
                     if (filling) "Reading the daily IMDb scores…" else "No episode scores yet.",
-                    fontFamily = SpaceMonoFont, fontSize = 11.sp, color = StakTextMuted
+                    fontFamily = TextFont, fontSize = 11.sp, color = StakTextMuted
                 )
                 if (!filling) StakButton("Ratings settings", onOpenSettings, compact = true, variant = StakButtonVariant.Ghost)
             }
@@ -137,18 +137,18 @@ import app.stak.nativeapp.data.net.text
                 Spacer(Modifier.height(16.dp))
                 for (number in 1..grid.maxEpisodes) {
                     Box(Modifier.height(cellHeight).fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                        Text("E$number", fontFamily = SpaceMonoFont, fontSize = 9.sp, color = StakTextMuted, modifier = Modifier.padding(end = 4.dp))
+                        Text("E$number", fontFamily = TextFont, fontSize = 9.sp, color = StakTextMuted, modifier = Modifier.padding(end = 4.dp))
                     }
                 }
                 Box(Modifier.height(20.dp).fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                    Text("AVG", fontFamily = SpaceMonoFont, fontSize = 9.sp, color = StakTextMuted, modifier = Modifier.padding(end = 4.dp))
+                    Text("AVG", fontFamily = TextFont, fontSize = 9.sp, color = StakTextMuted, modifier = Modifier.padding(end = 4.dp))
                 }
             }
             Row(Modifier.horizontalScroll(horizontal), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 grid.seasons.forEach { season ->
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Box(Modifier.height(16.dp).width(cellWidth), contentAlignment = Alignment.Center) {
-                            Text("S$season", fontFamily = SpaceMonoFont, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = StakTextSoft)
+                            Text("S$season", fontFamily = TextFont, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = StakTextSoft)
                         }
                         for (number in 1..grid.maxEpisodes) {
                             if (!grid.exists(season, number)) {
@@ -165,7 +165,7 @@ import app.stak.nativeapp.data.net.text
                             ) {
                                 Text(
                                     rating?.let { String.format(java.util.Locale.US, "%.1f", it) } ?: "–",
-                                    fontFamily = SpaceMonoFont, fontSize = 10.sp, fontWeight = FontWeight.Medium,
+                                    fontFamily = TextFont, fontSize = 10.sp, fontWeight = FontWeight.Medium,
                                     color = band?.let { Color(it.ink) } ?: StakTextFaint
                                 )
                             }
@@ -173,7 +173,7 @@ import app.stak.nativeapp.data.net.text
                         Box(Modifier.height(20.dp).width(cellWidth), contentAlignment = Alignment.Center) {
                             Text(
                                 grid.averages[season]?.let { String.format(java.util.Locale.US, "%.1f", it) } ?: "–",
-                                fontFamily = SpaceMonoFont, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = StakText
+                                fontFamily = TextFont, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = StakText
                             )
                         }
                     }

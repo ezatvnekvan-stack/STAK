@@ -24,24 +24,25 @@ class ContinueArtworkTest {
         assertEquals(.42f,item.progress);assertEquals(1000L,item.positionMs)
     }
     @Test fun movieReceivesARealOriginalResolutionLogo()=runBlocking{
-        val c=DirectCatalog({"fixture"}){_,_,_->json("""{"images":{"backdrops":[{"file_path":"/neutral.jpg","width":3840,"height":2160}],"logos":[{"file_path":"/logo.png","iso_639_1":"en"}]}}""")}
+        val c=DirectCatalog({"fixture"}){_,_,_->json("""{"external_ids":{"imdb_id":"tt1234567"},"images":{"backdrops":[{"file_path":"/neutral.jpg","width":3840,"height":2160}],"logos":[{"file_path":"/logo.png","iso_639_1":"en"}]}}""")}
         val art=c.continueArtwork(MediaItem("tmdb:42",name="Film"))
-        assertFalse(art.embeddedTitle);assertTrue(art.image!!.endsWith("/original/neutral.jpg"));assertEquals("https://image.tmdb.org/t/p/original/logo.png",art.logo)
+        assertFalse(art.embeddedTitle);assertTrue(art.image!!.endsWith("/original/neutral.jpg"));assertEquals("https://images.metahub.space/logo/medium/tt1234567/img",art.logo)
     }
     @Test fun missingKeyNeverMakesNetworkRequests()=runBlocking{
         val c=DirectCatalog({""}){_,_,_->error("No request expected")}
         assertEquals("existing",c.continueArtwork(MediaItem("tt1234567",name="Film",background="existing")).image)
     }
-    @Test fun episodeUsesItsOwnStillAndOnlyFallsBackToItsExplicitParent()=runBlocking{
+    @Test fun episodeUsesTheShowBackdropAndKeepsTheStillAsFallback()=runBlocking{
         val row=MediaItem("jellyfin:show-42",name="Show",type="series",jellyfinId="episode-9",jellyfinSeriesId="show-42",
             background="https://fixture.invalid/jellyfin/Items/episode-9/Images/Primary?maxWidth=780&tag=episode-tag",season=2,episode=3,positionMs=1200)
         val catalog=DirectCatalog({""}){_,_,_->error("No public request expected")}
         val art=catalog.continueArtwork(row)
-        assertEquals("https://fixture.invalid/jellyfin/Items/episode-9/Images/Primary?tag=episode-tag",art.image)
+        assertEquals("https://fixture.invalid/jellyfin/Items/show-42/Images/Backdrop/0",art.image)
+        assertNull(art.logo)
         assertEquals("https://fixture.invalid/jellyfin/Items/show-42/Images/Backdrop/0",row.continueImageFallback)
         assertEquals("episode-9",row.jellyfinId);assertEquals(1200L,row.positionMs)
     }
-    @Test fun explicitParentResolvesOnlyTheShowLogoAndKeepsEpisodeStill()=runBlocking{
+    @Test fun explicitParentSuppliesTheBackdropAndACleanTitleLogo()=runBlocking{
         val row=MediaItem("jellyfin:show-42",name="Show",type="series",jellyfinId="episode-9",jellyfinSeriesId="show-42",season=2,episode=3,background="episode-still")
         val catalog=DirectCatalog({"fixture"}){url,_,_->
             assertTrue(url.endsWith("/tv/42"))
@@ -52,8 +53,8 @@ class ContinueArtworkTest {
             parentCalls++;assertEquals("show-42",id)
             MediaItem("jellyfin:show-42",name="Show",type="series",jellyfinId=id,jellyfinProviderKeys=listOf("tmdb:42"))
         }
-        assertEquals(1,parentCalls);assertEquals("episode-still",art.image)
-        assertEquals("https://image.tmdb.org/t/p/original/logo.png",art.logo)
+        assertEquals(1,parentCalls);assertEquals("https://image.tmdb.org/t/p/original/not-the-episode.jpg",art.image)
+        assertNull(art.logo)
         assertNull(row.imdbId);assertEquals(3,row.episode);assertEquals("episode-9",row.jellyfinId)
     }
     @Test fun mismatchedParentCannotSupplyAnotherShowsLogo()=runBlocking{

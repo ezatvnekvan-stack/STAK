@@ -75,9 +75,9 @@ import app.stak.nativeapp.data.settings.summary
                 StakPageHeader("Quality profiles",modifier=Modifier.weight(1f))
             }
             Text("Auto-add starts from one of these profiles. A follow copies the profile into its own rule, so editing or deleting a profile never changes a title that already follows it.",
-                fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)
+                fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)
             Text("New movies start from: ${document.defaultMovie} · New series start from: ${document.defaultSeries}",
-                fontFamily=SpaceMonoFont,fontSize=10.sp,lineHeight=15.sp,color=StakTextSoft,modifier=Modifier.padding(top=6.dp))
+                fontFamily=TextFont,fontSize=10.sp,lineHeight=15.sp,color=StakTextSoft,modifier=Modifier.padding(top=6.dp))
         }
 
         item {
@@ -85,7 +85,7 @@ import app.stak.nativeapp.data.settings.summary
             val saved=document.saved()
             if(saved.isEmpty()){
                 Text("No saved profiles yet. Create one below — it starts from the current defaults.",
-                    fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)
+                    fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)
             }
             saved.forEach { profile ->
                 ProfileCard(
@@ -106,9 +106,9 @@ import app.stak.nativeapp.data.settings.summary
         }
 
         item {
-            message?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)}
+            message?.let{Text(it,fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)}
             Text("Profiles are stored on this device only; they are included in the encrypted local backup.",
-                fontFamily=SpaceMonoFont,fontSize=9.sp,lineHeight=14.sp,color=StakTextMuted)
+                fontFamily=TextFont,fontSize=9.sp,lineHeight=14.sp,color=StakTextMuted)
         }
     }
 
@@ -117,7 +117,7 @@ import app.stak.nativeapp.data.settings.summary
             onDismissRequest={deleting=null},
             title={Text("Delete profile?")},
             text={Text("\"$name\" is removed from this list. Titles that already follow it keep their settings, because each follow stores its own copy.",
-                fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)},
+                fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)},
             confirmButton={StakButton("Delete",{
                 persist(document.deleted(name));deleting=null;message="\"$name\" deleted."
             },variant=StakButtonVariant.Destructive)},
@@ -145,13 +145,13 @@ private data class ProfileEdit(val original:String?,val name:String,val choice:Q
                 StakPageHeader(if(target.original==null)"New profile" else "Edit profile",modifier=Modifier.weight(1f))
             }
             Text("A profile is the quality contract for Auto-add: resolution, HDR/DV, release types, size, audio and how often the server checks. Seasons and specials stay with the title, not the profile.",
-                fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
+                fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
         }
         item {
             QLabel("Profile name")
             StakTextField(name,{name=it},"Profile name",height=44)
             problem?.takeIf{name.isNotBlank()}?.let{
-                Text(it,fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakAccent,modifier=Modifier.padding(top=4.dp))
+                Text(it,fontFamily=TextFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakAccent,modifier=Modifier.padding(top=4.dp))
             }
         }
         item {
@@ -182,7 +182,7 @@ private data class ProfileEdit(val original:String?,val name:String,val choice:Q
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).border(1.dp,Color.White.copy(alpha=.08f),RoundedCornerShape(12.dp))
         .background(Color.White.copy(alpha=.025f)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-            Text(name,fontFamily=SpaceMonoFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,color=StakText,modifier=Modifier.weight(1f))
+            Text(name,fontFamily=TextFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,color=StakText,modifier=Modifier.weight(1f))
             Text(
                 when{
                     movieDefault&&seriesDefault->"DEFAULT"
@@ -191,13 +191,13 @@ private data class ProfileEdit(val original:String?,val name:String,val choice:Q
                     preset->"BUILT-IN"
                     else->""
                 },
-                fontFamily=SpaceMonoFont,fontSize=9.sp,lineHeight=13.sp,color=StakTextMuted
+                fontFamily=TextFont,fontSize=9.sp,lineHeight=13.sp,color=StakTextMuted
             )
         }
-        if(subtitle.isNotBlank())Text(subtitle,fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted)
-        Text(choice.summary("profile"),fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=StakText)
+        if(subtitle.isNotBlank())Text(subtitle,fontFamily=TextFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted)
+        Text(choice.summary("profile"),fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakText)
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
-            Text("Use for new:",fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextMuted)
+            Text("Use for new:",fontFamily=TextFont,fontSize=10.5.sp,color=StakTextMuted)
             StakChip("Movies",movieDefault,onMovieDefault)
             StakChip("Series",seriesDefault,onSeriesDefault)
         }
@@ -210,6 +210,6 @@ private data class ProfileEdit(val original:String?,val name:String,val choice:Q
 }
 
 @Composable private fun ProfileSectionLabel(text:String)=Text(
-    text.uppercase(),fontFamily=SpaceMonoFont,fontSize=10.sp,letterSpacing=1.2.sp,color=StakTextMuted,
+    text.uppercase(),fontFamily=TextFont,fontSize=10.sp,letterSpacing=1.2.sp,color=StakTextMuted,
     modifier=Modifier.padding(top=6.dp,bottom=6.dp)
 )

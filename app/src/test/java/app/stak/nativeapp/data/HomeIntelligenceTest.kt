@@ -47,6 +47,11 @@ class HomeIntelligenceTest {
         val calls=mutableListOf<String>();val c=CalendarRepository({"key"}){url,_,_->calls+=url;assertTrue(url.endsWith("/tv/9"));obj("""{"next_episode_to_air":{"season_number":3,"episode_number":4,"name":"Next","air_date":"2026-10-31"}}""")}
         val event=c.upcoming(listOf(show),today).events.single();assertEquals(3,event.season);assertEquals(4,event.episode);assertEquals(today.plusDays(3),event.date);assertEquals(1,calls.size)
     }
+    @Test fun farFutureEpisodeKeepsItsDate()=runBlocking{
+        val next=LocalDate.of(2028,3,1)
+        val c=CalendarRepository({"key"}){url,_,_->assertTrue(url.endsWith("/tv/9"));obj("""{"next_episode_to_air":{"season_number":4,"episode_number":1,"name":"Far","air_date":"$next"}}""")}
+        assertEquals(next,c.upcoming(listOf(show),today).events.single().date)
+    }
     @Test fun upcomingSeasonCanSupplyEpisodeIfNextEpisodeIsMissing()=runBlocking{
         val c=CalendarRepository({"key"}){url,_,_->if(url.endsWith("/tv/9"))obj("""{"seasons":[{"season_number":1,"air_date":"2020-01-01"},{"season_number":2,"air_date":"2026-10-31"}]}""")else{assertTrue(url.endsWith("/season/2"));obj("""{"episodes":[{"season_number":2,"episode_number":1,"name":"Return","air_date":"2026-10-31"}]}""")}}
         assertEquals(1,c.upcoming(listOf(show),today).events.single().episode)

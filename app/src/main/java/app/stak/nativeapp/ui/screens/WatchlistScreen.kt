@@ -53,11 +53,11 @@ import app.stak.nativeapp.data.tracking.WatchlistPreferences
                 Spacer(Modifier.height(8.dp));MediaTypeSelector(listOf("all" to "All","movie" to "Movies","series" to "Series"),prefs.type,{viewModel.preferences(prefs.copy(type=it))},Modifier.fillMaxWidth())
                 Spacer(Modifier.height(10.dp))
                 StakCountLine("${shown.size} titles",when(prefs.sort){"year"->"Newest year";"rating"->"IMDb rating";"name"->"Title A–Z";else->"Date added"})
-                if(prefs.hideWatched)Text("Unwatched only",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)
-                if(effective.cachedOnly)Text("Cache filter active",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)
-                if(checking)Text("Checking cached sources…",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)
-                if(ratingsLoading)Text("Loading IMDb ratings…",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)
-                if(failures>0){Text("Some cache checks failed. Unknown titles are excluded.",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted);StakButton("Retry cache checks",{viewModel.checkCache(all,torboxKey,effective.cachedOnly)})}
+                if(prefs.hideWatched)Text("Unwatched only",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)
+                if(effective.cachedOnly)Text("Cache filter active",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)
+                if(checking)Text("Checking cached sources…",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)
+                if(ratingsLoading)Text("Loading IMDb ratings…",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)
+                if(failures>0){Text("Some cache checks failed. Unknown titles are excluded.",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted);StakButton("Retry cache checks",{viewModel.checkCache(all,torboxKey,effective.cachedOnly)})}
                 error?.let{InlineRetry(it){viewModel.refresh()}}
             }
         }
@@ -88,15 +88,15 @@ import app.stak.nativeapp.data.tracking.WatchlistPreferences
     if(filters)PopupCard(onDismiss={filters=false}){
         Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(0.dp)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Text("Watchlist filters",Modifier.weight(1f),fontFamily=DotoFont,fontWeight=androidx.compose.ui.text.font.FontWeight.Bold,fontSize=18.sp,color=StakText)
+                Text("Watchlist filters",Modifier.weight(1f),fontFamily=DisplayFont,fontWeight=androidx.compose.ui.text.font.FontWeight.Bold,fontSize=18.sp,color=StakText)
                 StakIconButton({filters=false}){Icon(Lucide.X,"Close filters",tint=StakText,modifier=Modifier.size(18.dp))}
             }
             Spacer(Modifier.height(6.dp))
             StakChoiceRow("Sort by",prefs.sort,listOf("added" to "Date added","year" to "Year","rating" to "IMDb rating","name" to "Name"),{viewModel.preferences(prefs.copy(sort=it))})
             StakSheetRow("Hide watched",trailing={Switch(prefs.hideWatched,{viewModel.preferences(prefs.copy(hideWatched=it))})})
             StakSheetRow("Has a cached source",trailing={Switch(effective.cachedOnly,{viewModel.preferences(prefs.copy(cachedOnly=it))},enabled=torboxKey.isNotBlank())})
-            if(torboxKey.isBlank())Text("Connect TorBox to check cached sources.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted,modifier=Modifier.padding(vertical=10.dp))
-            if(prefs.sort=="rating"&&!NativeRuntime.settings.ratingImdbEnabled)Text("IMDb scores are turned off in Metadata & ratings.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted,modifier=Modifier.padding(vertical=8.dp))
+            if(torboxKey.isBlank())Text("Connect TorBox to check cached sources.",fontFamily=TextFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted,modifier=Modifier.padding(vertical=10.dp))
+            if(prefs.sort=="rating"&&!NativeRuntime.settings.ratingImdbEnabled)Text("IMDb scores are turned off in Metadata & ratings.",fontFamily=TextFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted,modifier=Modifier.padding(vertical=8.dp))
             PopupDivider()
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {

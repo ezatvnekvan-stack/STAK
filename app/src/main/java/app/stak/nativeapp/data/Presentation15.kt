@@ -19,17 +19,19 @@ fun followingMedia(rules:List<WatchRuleModel>):List<MediaItem> = rules.filter{it
 
 fun followingUpcomingEvents(feed:ReleaseFeed,rules:List<WatchRuleModel>,today:LocalDate):List<ReleaseEvent>{
     val selected=rules.filter{it.enabled&&it.pendingAction!="off"}
-    val inWindow={date:LocalDate->!date.isBefore(today)&&!date.isAfter(today.plusDays(30))}
+    val inWindow={date:LocalDate->!date.isBefore(today)&&!date.isAfter(today.plusYears(3))}
+    // The shelf is informational. `watchedSeasons` holds the seasons a follow deliberately skips, so
+    // it must never hide the next announced release of the series: the details page shows that date.
     return feed.events.filter{event->
         val key=event.media.mediaKey
         val rule=selected.firstOrNull{(it.seriesImdb?:it.seriesTmdb?.let{id->"tmdb:$id"})==key}?:return@filter false
         when{
             event.media.isSeries->event.season!=null&&event.episode!=null&&inWindow(event.date)&&
-                (rule.watchedSeasons.isEmpty()||event.season in rule.watchedSeasons)&&(event.season!=0||rule.includeSpecials)
+                (event.season!=0||rule.includeSpecials)
             else->rule.kind=="movie"&&inWindow(event.date)
         }
     }.distinctBy{it.key}
-        .sortedWith(compareBy<ReleaseEvent>{it.date}.thenBy{it.media.name}.thenBy{it.episode}).take(8)
+        .sortedWith(compareBy<ReleaseEvent>{it.date}.thenBy{it.media.name}.thenBy{it.episode})
 }
 fun followingSummary(rule:WatchRuleModel,status:WatchRuleStatus?,episodes:List<WatchEpisode>):String=when{
     rule.pendingAction=="off"->"Stop pending confirmation"

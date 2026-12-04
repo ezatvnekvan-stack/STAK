@@ -1,5 +1,6 @@
 package app.stak.nativeapp.ui.screens
 
+import app.stak.nativeapp.data.MediaItem
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -81,6 +82,36 @@ class HomeStateTest {
         assertEquals(
             HomeShelfSlot.Hidden,
             homeShelfSlot(loading = false, hasItems = false, hasError = false, provider = "TMDb", hasTrakt = false)
+        )
+    }
+
+    @Test fun theHeroPoolSkipsEpisodesWhenWholeTitlesExist() {
+        val movie = MediaItem(id = "movie", name = "Movie")
+        val episode = MediaItem(id = "episode", name = "Show", jellyfinSeriesId = "series-1")
+        val hero = homeHeroBase(listOf(movie, episode), emptyList(), seed = 7)
+        assertEquals(listOf("movie"), hero.map { it.id })
+    }
+
+    @Test fun theHeroPoolDoesNotRepeatTheContinueSeries() {
+        val inProgress = MediaItem(id = "series", name = "Show", jellyfinId = "series-1")
+        val other = MediaItem(id = "other", name = "Other")
+        val episode = MediaItem(id = "episode", name = "Show", jellyfinSeriesId = "series-1")
+        val hero = homeHeroBase(listOf(inProgress, other), listOf(episode), seed = 7)
+        assertEquals(listOf("other"), hero.map { it.id })
+    }
+
+    @Test fun theHeroPoolFallsBackWhenEveryTitleIsInProgress() {
+        val inProgress = MediaItem(id = "series", name = "Show", jellyfinId = "series-1")
+        val episode = MediaItem(id = "episode", name = "Show", jellyfinSeriesId = "series-1")
+        val hero = homeHeroBase(listOf(inProgress), listOf(episode), seed = 7)
+        assertEquals(listOf("series"), hero.map { it.id })
+    }
+
+    @Test fun theHeroOrderIsStableForTheSameSeed() {
+        val items = (1..6).map { MediaItem(id = "title-$it", name = "Title $it") }
+        assertEquals(
+            homeHeroBase(items, emptyList(), seed = 42).map { it.id },
+            homeHeroBase(items, emptyList(), seed = 42).map { it.id }
         )
     }
 }

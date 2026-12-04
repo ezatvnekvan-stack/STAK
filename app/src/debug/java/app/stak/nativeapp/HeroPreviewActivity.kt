@@ -20,8 +20,6 @@ class HeroPreviewActivity : ComponentActivity() {
         setContent {
             StakTheme {
                 Box(Modifier.fillMaxSize().background(StakBackground)) {
-                    androidx.compose.foundation.layout.Column {
-                    app.stak.nativeapp.ui.screens.HomeMasthead({}, {})
                     HeroCarousel(
                         items = demo(),
                         onOpenTitle = {},
@@ -30,7 +28,6 @@ class HeroPreviewActivity : ComponentActivity() {
                         reducedMotion = false,
                         autoPlay = false
                     )
-                    }
                 }
             }
         }

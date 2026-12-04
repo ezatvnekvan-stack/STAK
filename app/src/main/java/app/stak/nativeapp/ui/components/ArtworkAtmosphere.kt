@@ -37,6 +37,7 @@ fun artworkTint(pixels:IntArray):Int {
     return (0xFF000000.toInt() or ((((key shr 6)and 7)*32+16)shl 16) or ((((key shr 3)and 7)*32+16)shl 8) or ((key and 7)*32+16))
 }
 private val paletteCache=object:LinkedHashMap<String,Int>(48,.75f,true){override fun removeEldestEntry(eldest:MutableMap.MutableEntry<String,Int>?)=size>48}
+
 @Composable fun rememberArtworkTint(artwork:String?):State<Color> {
     val context=LocalContext.current
     val target by produceState(Color(0xFF566273),artwork){
@@ -59,6 +60,25 @@ private val paletteCache=object:LinkedHashMap<String,Int>(48,.75f,true){override
     return animateColorAsState(target,if(LocalReducedMotion.current)snap() else tween(StakMotion.Atmosphere,easing=StakMotion.Ease),label="artwork-atmosphere")
 }
 fun atmosphereBase(tint:Color)=cinemaPalette(tint).background
+
+/**
+ * How bright the hero field may ever get. The field is a radial glow over the near-black page, so a
+ * pale poster used to wash the top of Home out; the ceiling holds every tint at or below this
+ * relative luminance.
+ */
+const val HeroFieldMaxLuminance=0.20f
+
+/**
+ * The hero field colour for a poster tint: dark enough to sit on the app background, still the
+ * poster's own hue. Artwork already at or under the ceiling passes through untouched; a bright one
+ * is scaled by one factor on every channel, so red stays red instead of turning grey.
+ */
+fun heroFieldTint(tint:Color,maxLuminance:Float=HeroFieldMaxLuminance):Color{
+    val luminance=.2126f*tint.red+.7152f*tint.green+.0722f*tint.blue
+    if(luminance<=maxLuminance)return tint
+    val k=maxLuminance/luminance
+    return Color(tint.red*k,tint.green*k,tint.blue*k,tint.alpha)
+}
 val LocalTitleSurface=staticCompositionLocalOf{StakSurface2}
 @Composable fun ArtworkAtmosphere(tint:State<Color>,modifier:Modifier=Modifier,paused:()->Boolean={false}){
     CinematicBackground(tint,modifier,paused,intensity=1f)

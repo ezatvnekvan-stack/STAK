@@ -35,8 +35,8 @@ private fun savedLabel(stamp:Long):String=if(stamp<=0)"Waiting for first save"el
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().nothingSignal(state.savedAt).clickable(role=androidx.compose.ui.semantics.Role.Button,onClick=onOpen).padding(vertical=14.dp,horizontal=2.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
-                Text(state.username?:"STAK account",fontFamily=SpaceMonoFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,lineHeight=18.sp,color=StakText)
-                Text(if(state.username==null)"Sign in"else if(state.busy)"Saving…"else savedLabel(state.savedAt),fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=15.sp,color=if(state.username==null)StakAccentInk else StakTextMuted)
+                Text(state.username?:"STAK account",fontFamily=TextFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,lineHeight=18.sp,color=StakText)
+                Text(if(state.username==null)"Sign in"else if(state.busy)"Saving…"else savedLabel(state.savedAt),fontFamily=TextFont,fontSize=10.5.sp,lineHeight=15.sp,color=if(state.username==null)StakAccentInk else StakTextMuted)
             }
             if(state.username!=null)Box(Modifier.size(5.dp).background(if(state.savedAt>0&&state.message==null)Color(0xff10b981)else StakAccent,RoundedCornerShape(5.dp)))
             Icon(Lucide.ChevronRight,null,tint=StakTextFaint,modifier=Modifier.size(14.dp))
@@ -64,11 +64,11 @@ private fun savedLabel(stamp:Long):String=if(stamp<=0)"Waiting for first save"el
         Row(verticalAlignment=Alignment.CenterVertically){StakIconButton(onBack){Icon(Icons.AutoMirrored.Filled.ArrowBack,"Back to settings",tint=StakText)};StakPageHeader("STAK account")}
         Spacer(Modifier.height(12.dp))
         if(state.username!=null&&!forceForm){
-            Text(state.username!!,fontFamily=DotoFont,fontWeight=FontWeight.Black,fontSize=26.sp,color=StakText)
-            Text(savedLabel(state.savedAt),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+            Text(state.username!!,fontFamily=DisplayFont,fontWeight=FontWeight.Black,fontSize=22.sp,color=StakText)
+            Text(savedLabel(state.savedAt),fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
             if(state.busy)StakLoadingProgress()
             state.message?.let{message->
-                Text(message,fontFamily=SpaceMonoFont,fontSize=11.5.sp,lineHeight=20.sp,color=StakTextSoft)
+                Text(message,fontFamily=TextFont,fontSize=11.5.sp,lineHeight=20.sp,color=StakTextSoft)
                 StakButton(if(retrying)"Retrying…"else "Retry backup",{scope.launch{retrying=true;try{controller.syncNow()}finally{retrying=false}}},enabled=!state.busy&&!retrying)
                 StakButton("Sign in again",{username=state.username.orEmpty();forceForm=true},variant=StakButtonVariant.Ghost,enabled=!state.busy)
             }
@@ -79,8 +79,8 @@ private fun savedLabel(stamp:Long):String=if(stamp<=0)"Waiting for first save"el
             StakTextField(password,{password=it},"Password",secret=true,keyboardType=androidx.compose.ui.text.input.KeyboardType.Password,enabled=!state.busy,onSubmit={if(state.configured&&!state.busy&&username.isNotBlank()&&password.isNotBlank())controller.signIn(username,password,create,restored)})
             StakButton(if(state.busy)"Please wait…"else if(create)"Create account"else "Sign in",{controller.signIn(username,password,create,restored)},Modifier.fillMaxWidth().testTag("cloud-submit"),variant=StakButtonVariant.Primary,enabled=state.configured&&!state.busy&&username.isNotBlank()&&password.isNotBlank())
             if(state.busy)StakLoadingProgress()
-            if(!state.configured)Text("Account service is not set up yet.",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
-            state.message?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=11.5.sp,lineHeight=19.sp,color=StakTextSoft)}
+            if(!state.configured)Text("Account service is not set up yet.",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
+            state.message?.let{Text(it,fontFamily=TextFont,fontSize=11.5.sp,lineHeight=19.sp,color=StakTextSoft)}
         }
     }
 }

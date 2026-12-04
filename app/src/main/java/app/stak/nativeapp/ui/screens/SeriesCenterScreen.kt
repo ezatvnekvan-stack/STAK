@@ -127,14 +127,14 @@ class SeriesCenterViewModel(private val loader:suspend(MediaItem)->SeriesCenterS
                 DropdownMenuItem(text={Text("STAK Server settings")},onClick={close();onSettings()})
             }
             Spacer(Modifier.height(6.dp))
-            Text("Series center",fontFamily=DotoFont,fontSize=15.sp,lineHeight=21.75.sp,letterSpacing=.675.sp,fontWeight=FontWeight.ExtraBold,color=StakText)
+            Text("Series center",fontFamily=DisplayFont,fontSize=13.sp,lineHeight=19.sp,letterSpacing=.3.sp,fontWeight=FontWeight.ExtraBold,color=StakText)
             StakCountLine("${entries.size} series", "${entries.count{it.rule!=null}} with auto-add",modifier=Modifier.padding(top=6.dp,bottom=12.dp))
             StakToolRow(query=query,onQuery=onQuery,placeholder="Search series")
             Spacer(Modifier.height(8.dp));StakSegmented(listOf("all" to "All","library" to "Library","autoadd" to "Auto-add","attention" to "Attention"),filter,onFilter,Modifier.fillMaxWidth(),fillWidth=true)
-            if(issue!=null)Text("Auto-add status could not refresh. Showing the last known state.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextMuted,modifier=Modifier.padding(top=12.dp))
+            if(issue!=null)Text("Auto-add status could not refresh. Showing the last known state.",fontFamily=TextFont,fontSize=10.5.sp,color=StakTextMuted,modifier=Modifier.padding(top=12.dp))
             if(libraryBusy)StakLoadingProgress(Modifier.fillMaxWidth().padding(top=12.dp))
-            libraryIssue?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextMuted,modifier=Modifier.padding(top=12.dp))}
-            if(!connected)Text("Connect Jellyfin to check which episodes are available.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextMuted,modifier=Modifier.padding(top=12.dp))
+            libraryIssue?.let{Text(it,fontFamily=TextFont,fontSize=10.5.sp,color=StakTextMuted,modifier=Modifier.padding(top=12.dp))}
+            if(!connected)Text("Connect Jellyfin to check which episodes are available.",fontFamily=TextFont,fontSize=10.5.sp,color=StakTextMuted,modifier=Modifier.padding(top=12.dp))
             Spacer(Modifier.height(12.dp))
         }
         if(shown.isEmpty()&&!libraryBusy)item{
@@ -187,14 +187,14 @@ class SeriesCenterViewModel(private val loader:suspend(MediaItem)->SeriesCenterS
     val visible=rows.filter{it.episode.season==active}
     LazyColumn(Modifier.fillMaxSize().testTag("series-center-detail"),contentPadding=PaddingValues(16.dp,16.dp,16.dp,120.dp)){
         item(key="header"){
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){StakIconButton(onBack){Icon(Lucide.ChevronRight,"Back to series",tint=StakText,modifier=Modifier.rotate(180f))};Text("SERIES CENTER",fontFamily=DotoFont,fontSize=18.sp,color=StakText,modifier=Modifier.weight(1f));StakIconButton(onRefresh){Icon(Lucide.Refresh,"Refresh series",tint=StakTextMuted)}}
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){StakIconButton(onBack){Icon(Lucide.ChevronRight,"Back to series",tint=StakText,modifier=Modifier.rotate(180f))};Text("SERIES CENTER",fontFamily=DisplayFont,fontSize=18.sp,color=StakText,modifier=Modifier.weight(1f));StakIconButton(onRefresh){Icon(Lucide.Refresh,"Refresh series",tint=StakTextMuted)}}
             Spacer(Modifier.height(18.dp))
             Row(horizontalArrangement=Arrangement.spacedBy(14.dp)){
                 LibraryArtwork(entry.media.poster,entry.media.name,Modifier.width(64.dp).height(96.dp))
                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                    Text(entry.media.name,fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=18.sp,lineHeight=26.sp,color=StakText)
-                    Text(if(state.busy)"Checking episodes…"else if(!state.snapshot.libraryVerified)"Library availability not verified"else "${rows.count{it.available}} in Jellyfin · ${rows.count{it.status=="unreleased"}} unreleased",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
-                    Text("Auto-add · ${autoAddMode(entry.rule)}",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextSoft)
+                    Text(entry.media.name,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=18.sp,lineHeight=26.sp,color=StakText)
+                    Text(if(state.busy)"Checking episodes…"else if(!state.snapshot.libraryVerified)"Library availability not verified"else "${rows.count{it.available}} in Jellyfin · ${rows.count{it.status=="unreleased"}} unreleased",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
+                    Text("Auto-add · ${autoAddMode(entry.rule)}",fontFamily=TextFont,fontSize=11.sp,color=StakTextSoft)
                 }
             }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.padding(vertical=16.dp)){
@@ -203,14 +203,14 @@ class SeriesCenterViewModel(private val loader:suspend(MediaItem)->SeriesCenterS
             }
             if(state.busy)StakLoadingProgress(Modifier.fillMaxWidth())
             val notices=listOfNotNull(state.error)+state.snapshot.notices+listOfNotNull(watcherIssue?.let{"Auto-add status may be out of date."})
-            notices.distinct().forEach{Text(it,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted,modifier=Modifier.padding(bottom=8.dp))}
+            notices.distinct().forEach{Text(it,fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted,modifier=Modifier.padding(bottom=8.dp))}
             if(state.error!=null||state.snapshot.notices.isNotEmpty())StakButton("Retry availability",onRefresh,compact=true)
             Spacer(Modifier.height(12.dp))
             if(seasons.isNotEmpty())Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                 Box{StakButton(if(active==0)"Specials â–¾"else "Season ${active.toString().padStart(2,'0')} â–¾",{seasonMenu=true},compact=true);DropdownMenu(seasonMenu,{seasonMenu=false}){seasons.forEach{number->DropdownMenuItem(text={Text(if(number==0)"Specials"else "Season $number")},onClick={season=number;seasonMenu=false})}}}
-                Spacer(Modifier.weight(1f));Text("${visible.size} ${if(visible.size==1)"episode"else "episodes"}",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+                Spacer(Modifier.weight(1f));Text("${visible.size} ${if(visible.size==1)"episode"else "episodes"}",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
             }
-            if(rows.isEmpty()&&!state.busy)Text("No episode information is available yet. Retry or open the title for metadata.",fontFamily=SpaceMonoFont,fontSize=11.5.sp,lineHeight=20.sp,color=StakTextMuted,modifier=Modifier.padding(vertical=20.dp))
+            if(rows.isEmpty()&&!state.busy)Text("No episode information is available yet. Retry or open the title for metadata.",fontFamily=TextFont,fontSize=11.5.sp,lineHeight=20.sp,color=StakTextMuted,modifier=Modifier.padding(vertical=20.dp))
         }
         items(visible,key={"${entry.key}:${it.episode.season}:${it.episode.episode}"}){row->
             SeriesCenterEpisodeRow(row,expanded==row.episode.episode,{expanded=if(expanded==row.episode.episode)null else row.episode.episode},{onSources(row.episode)},{onOpenEpisode(row)},canSearch=entry.media.imdbId!=null||entry.media.mediaKey.startsWith("tt")||entry.media.mediaKey.startsWith("tmdb:"),onVersion={version->onOpenEpisode(row.copy(versions=listOf(version)))})
@@ -222,19 +222,19 @@ class SeriesCenterViewModel(private val loader:suspend(MediaItem)->SeriesCenterS
     val episode=row.episode
     Column(Modifier.fillMaxWidth().testTag("center-episode:${episode.season}:${episode.episode}")){
         Row(Modifier.fillMaxWidth().clickable(onClick=onToggle).padding(vertical=14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-            Text("E${episode.episode.toString().padStart(2,'0')}",fontFamily=SpaceMonoFont,fontSize=12.sp,color=StakTextMuted)
+            Text("E${episode.episode.toString().padStart(2,'0')}",fontFamily=TextFont,fontSize=12.sp,color=StakTextMuted)
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){
-                Text(episode.name,fontFamily=SpaceMonoFont,fontSize=12.5.sp,fontWeight=FontWeight.SemiBold,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
-                Text(row.label,fontFamily=SpaceMonoFont,fontSize=11.sp,color=if(row.status=="connection_unavailable")StakAccent else StakTextSoft)
-                if(row.quality.isNotBlank())Text(row.quality,fontFamily=SpaceMonoFont,fontSize=10.sp,lineHeight=15.sp,color=StakTextMuted,maxLines=2,overflow=TextOverflow.Ellipsis)
+                Text(episode.name,fontFamily=TextFont,fontSize=12.5.sp,fontWeight=FontWeight.SemiBold,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
+                Text(row.label,fontFamily=TextFont,fontSize=11.sp,color=if(row.status=="connection_unavailable")StakAccent else StakTextSoft)
+                if(row.quality.isNotBlank())Text(row.quality,fontFamily=TextFont,fontSize=10.sp,lineHeight=15.sp,color=StakTextMuted,maxLines=2,overflow=TextOverflow.Ellipsis)
             }
             Icon(Lucide.ChevronDown,"Episode options",tint=StakTextMuted,modifier=Modifier.size(16.dp).rotate(if(expanded)180f else 0f))
         }
         NothingExpand(expanded){Column(Modifier.padding(start=38.dp,bottom=14.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
-            episode.released?.let{Text("Release · ${it.take(10)}",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)}
-            if(!canSearch)Text("Open the title to resolve its metadata identity before searching sources.",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+            episode.released?.let{Text("Release · ${it.take(10)}",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)}
+            if(!canSearch)Text("Open the title to resolve its metadata identity before searching sources.",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
             if(row.versions.size>1)row.versions.forEachIndexed{index,version->StakButton("Open version ${index+1}", {onVersion(version)},compact=true)}
-            row.automation?.takeUnless{row.available}?.let{Text(watchEpisodeReason(it),fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)}
+            row.automation?.takeUnless{row.available}?.let{Text(watchEpisodeReason(it),fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)}
             FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 if(row.available)StakButton("Open episode",onOpen,compact=true)
                 if(row.status!="unreleased"&&canSearch)StakButton("Find sources",onSources,compact=true)

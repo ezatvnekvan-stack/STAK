@@ -29,6 +29,31 @@ object JellyfinIntelligence {
     private val settings get()=NativeRuntime.settings
     suspend fun item(id:String):JsonObject {val user=safeJellyfinId(settings.jellyfinUserId.orEmpty());val target=safeJellyfinId(id);return DirectJellyfin.compatible("/Users/$user/Items/$target","/Items/$target",mapOf("UserId" to user,"Fields" to "MediaSources,MediaStreams,ProviderIds,Path,Genres,UserData")).asJsonObject}
     suspend fun items(params:Map<String,String>):JsonObject=DirectJellyfin.sessionRequest("/Items",params+mapOf("UserId" to safeJellyfinId(settings.jellyfinUserId.orEmpty()),"EnableUserData" to "true"),expectedScope=jellyfinScope())
+
+    /** Newest Movie/Series stamp plus the library size; a change means a new add became visible. */
+    data class LibraryMark(val newest:String?,val total:Int)
+    suspend fun libraryMark():LibraryMark {
+        val page=items(mapOf("Recursive" to "true","IncludeItemTypes" to "Movie,Series","SortBy" to "DateCreated","SortOrder" to "Descending","Limit" to "1","Fields" to "DateCreated"))
+        return LibraryMark(page.objects("Items").firstOrNull()?.text("DateCreated"),page.number("TotalRecordCount")?.toInt() ?: 0)
+    }
+
+    /**
+     * Resolves an item's media sources once. The first PlaybackInfo of a `.strm` item pays the
+     * remote probe (seconds for a remux); afterwards every client gets the streams instantly.
+     */
+    suspend fun warmPlayback(itemId:String) {
+        DirectJellyfin.sessionRequest("/Items/${safeJellyfinId(itemId)}/PlaybackInfo",expectedScope=jellyfinScope())
+    }
+
+    /** Warms the newest title: a movie itself, or a series' first episodes. */
+    suspend fun warmNewest() {
+        val page=items(mapOf("Recursive" to "true","IncludeItemTypes" to "Movie,Series","SortBy" to "DateCreated","SortOrder" to "Descending","Limit" to "1","Fields" to "Type"))
+        val newest=page.objects("Items").firstOrNull() ?: return
+        val id=newest.text("Id")?.takeIf{it.isNotBlank()} ?: return
+        if(newest.text("Type")!="Series"){warmPlayback(id);return}
+        val episodes=items(mapOf("ParentId" to safeJellyfinId(id),"Recursive" to "true","IncludeItemTypes" to "Episode","SortBy" to "ParentIndexNumber,IndexNumber","Limit" to "2","Fields" to "Id")).objects("Items")
+        episodes.take(2).forEach{episode->episode.text("Id")?.let{warmPlayback(it)}}
+    }
     suspend fun views():List<JellyfinCollection>{val user=safeJellyfinId(settings.jellyfinUserId.orEmpty());return DirectJellyfin.compatible("/Users/$user/Views","/UserViews",mapOf("UserId" to user)).asJsonObject.objects("Items").mapNotNull{row->row.text("Id")?.let{JellyfinCollection(safeJellyfinId(it),row.text("Name") ?: "Library","library")}}}
     suspend fun browse(parent:String?,offset:Int=0):Pair<List<JsonObject>,Int?> {
         require(offset>=0)

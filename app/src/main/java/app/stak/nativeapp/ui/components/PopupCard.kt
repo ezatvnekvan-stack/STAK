@@ -56,7 +56,7 @@ fun PopupCard(
             if (reduced) tween(0) else spring(dampingRatio = .88f, stiffness = 520f),
             label = "popup-scale"
         )
-        val alpha by animateFloatAsState(if (shown || reduced) 1f else 0f, if (reduced) tween(0) else tween(160), label = "popup-alpha")
+        val alpha by animateFloatAsState(if (shown || reduced) 1f else 0f, if (reduced) tween(0) else tween(StakMotion.Standard), label = "popup-alpha")
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Column(
                 modifier
@@ -67,9 +67,7 @@ fun PopupCard(
                         scaleX = scale; scaleY = scale
                         this.alpha = alpha
                     }
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Color(0xFF0F1011))
-                    .border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(18.dp)),
+                    .popupSurface(RoundedCornerShape(18.dp)),
                 content = content
             )
         }

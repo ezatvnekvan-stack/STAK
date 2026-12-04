@@ -78,7 +78,7 @@ import app.stak.nativeapp.data.library.TorviaLibrary
                     Icon(Lucide.Refresh,"Refresh server status",tint=StakTextMuted,modifier=Modifier.size(20.dp))
                 }
             }
-            Text("One optional server for Auto-add and library organization. Both use this connection.",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+            Text("One optional server for Auto-add and library organization. Both use this connection.",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
         }
 
         // --- one connection -------------------------------------------------
@@ -107,11 +107,11 @@ import app.stak.nativeapp.data.library.TorviaLibrary
             } else {
                 Text(if(paired)"Enter the new address and token. Saving re-pairs Auto-add and library organization together."
                     else "Run STAK Server on your Linux host, then paste its address and access token. Only cached releases are added automatically.",
-                    fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
+                    fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
                 Spacer(Modifier.height(6.dp))
                 StakTextField(url,{url=it},"192.168.0.5 or http://192.168.0.5:8055",height=44)
                 StakTextField(token,{token=it},"STAK_WATCHER_TOKEN",secret=true,keyboardType=androidx.compose.ui.text.input.KeyboardType.Password,height=44)
-                Text("Find the token in the server's .env: docker compose exec stak-server printenv STAK_WATCHER_TOKEN",fontFamily=SpaceMonoFont,fontSize=9.sp,lineHeight=13.sp,color=StakTextMuted)
+                Text("Find the token in the server's .env: docker compose exec stak-server printenv STAK_WATCHER_TOKEN",fontFamily=TextFont,fontSize=9.sp,lineHeight=13.sp,color=StakTextMuted)
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.padding(top=6.dp)){
                     StakTextField(code,{code=it},"Or pairing code · ABCD-1234",height=44,modifier=Modifier.weight(1f))
                     StakButton(if(pairBusy)"Pairing…" else "Pair",{
@@ -130,7 +130,7 @@ import app.stak.nativeapp.data.library.TorviaLibrary
                         }
                     },compact=true,enabled=!pairBusy&&code.isNotBlank()&&url.isNotBlank(),modifier=Modifier.testTag("server-pair"))
                 }
-                Text("Generate a code on the server: docker compose exec stak-server python -m server.admin pair",fontFamily=SpaceMonoFont,fontSize=9.sp,lineHeight=13.sp,color=StakTextMuted)
+                Text("Generate a code on the server: docker compose exec stak-server python -m server.admin pair",fontFamily=TextFont,fontSize=9.sp,lineHeight=13.sp,color=StakTextMuted)
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.padding(top=6.dp)) {
                     StakButton(if(pairBusy)"Connecting…" else "Connect",{
                         scope.launch {
@@ -154,13 +154,13 @@ import app.stak.nativeapp.data.library.TorviaLibrary
                         compact=true,variant=StakButtonVariant.Ghost)
                 }
             }
-            pairMessage?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=16.sp,color=StakTextMuted,modifier=Modifier.padding(top=6.dp))}
-            issue?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=Color(0xFFFFB86B),modifier=Modifier.padding(top=6.dp))}
+            pairMessage?.let{Text(it,fontFamily=TextFont,fontSize=11.sp,lineHeight=16.sp,color=StakTextMuted,modifier=Modifier.padding(top=6.dp))}
+            issue?.let{Text(it,fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=Color(0xFFFFB86B),modifier=Modifier.padding(top=6.dp))}
         }
 
         // --- Jellyfin library (Torvia) -------------------------------------
         item {
-            Text("Jellyfin library",fontFamily=SpaceMonoFont,fontSize=12.5.sp,color=StakText)
+            Text("Jellyfin library",fontFamily=TextFont,fontSize=12.5.sp,color=StakText)
             val torvia=torviaStatus
             Text(
                 when {
@@ -168,11 +168,11 @@ import app.stak.nativeapp.data.library.TorviaLibrary
                     torvia!=null -> "Torvia ${torvia.version} is active. New downloads are tagged (${torvia.movieTag} / ${torvia.tvTag}) and synced into the STAK libraries automatically."
                     else -> "The Torvia plugin was not found on Jellyfin. Install it in Jellyfin → Plugins, then reload this page."
                 },
-                fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted
+                fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted
             )
             if(paired)Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically){
                 StakButton(if(syncBusy)"Syncing…"else "Sync Jellyfin library",{if(!syncBusy){syncBusy=true;scope.launch{try{val ok=app.stak.nativeapp.data.library.TorviaLibrary.sync();syncMessage=if(ok)"Sync started." else "Jellyfin refused the sync. Sign in as an administrator."}finally{syncBusy=false}}}},compact=true,enabled=!syncBusy)
-                syncMessage?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted)}
+                syncMessage?.let{Text(it,fontFamily=TextFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted)}
             }
         }
 
@@ -181,10 +181,10 @@ import app.stak.nativeapp.data.library.TorviaLibrary
                 AutoSectionLabel("Your series")
                 Text(if(rules.isEmpty())"No followed series yet. Open a series and choose Auto-add."
                     else "${rules.size} followed series · ${statuses.size} with server status",
-                    fontFamily=SpaceMonoFont,fontSize=11.5.sp,lineHeight=20.sp,color=StakTextMuted)
+                    fontFamily=TextFont,fontSize=11.5.sp,lineHeight=20.sp,color=StakTextMuted)
                 StakButton("Open Auto-add",onOpenOverview,compact=true,icon=Lucide.Radio)
-                Text("Quality profiles",fontFamily=SpaceMonoFont,fontSize=12.5.sp,color=StakText)
-                Text("Profiles are managed in Settings → Quality profiles. New follows start from the default profile; existing rules keep their own settings.",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)
+                Text("Quality profiles",fontFamily=TextFont,fontSize=12.5.sp,color=StakText)
+                Text("Profiles are managed in Settings → Quality profiles. New follows start from the default profile; existing rules keep their own settings.",fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)
             }
         }
     }
@@ -204,20 +204,20 @@ import app.stak.nativeapp.data.library.TorviaLibrary
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
             Box(Modifier.size(6.dp).background(if(connected)StakSuccess else if(summary==null)StakTextMuted else StakAccent,RoundedCornerShape(3.dp)))
             Text(if(busy)"Checking server…" else if(summary==null)"Not checked yet" else if(summary.healthy)"Connected" else "Server refused the check",
-                fontFamily=SpaceMonoFont,fontWeight=FontWeight.SemiBold,fontSize=11.5.sp,color=StakText)
+                fontFamily=TextFont,fontWeight=FontWeight.SemiBold,fontSize=11.5.sp,color=StakText)
             Spacer(Modifier.weight(1f))
-            summary?.let{Text("v${it.version}",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)}
+            summary?.let{Text("v${it.version}",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)}
         }
-        Text(url,fontFamily=SpaceMonoFont,fontSize=10.sp,lineHeight=14.sp,color=StakTextMuted)
+        Text(url,fontFamily=TextFont,fontSize=10.sp,lineHeight=14.sp,color=StakTextMuted)
         summary?.let{value->
             Text("${value.rules} rules · ${value.episodes} tracked · worker ${value.worker.ifBlank{"unknown"}}${if(value.layout.isBlank())"" else " · ${value.layout}"}",
-                fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextSoft)
+                fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextSoft)
             val used=value.storageUsed;val limit=value.storageLimit
             if(used!=null&&limit!=null&&limit>0){
                 val percent=(used*100/limit).coerceIn(0,100)
-                Text("TorBox storage ${libraryBytes(used)} / ${libraryBytes(limit)} · $percent%",fontFamily=SpaceMonoFont,fontSize=9.sp,color=if(percent>=90)StakAccent else StakTextMuted)
-            }else if(value.quotaUnavailable)Text("TorBox storage quota unavailable",fontFamily=SpaceMonoFont,fontSize=9.sp,color=StakTextMuted)
-            Text("Checked ${watchRelative(value.checkedAt,System.currentTimeMillis())}",fontFamily=SpaceMonoFont,fontSize=9.sp,color=StakTextMuted)
+                Text("TorBox storage ${libraryBytes(used)} / ${libraryBytes(limit)} · $percent%",fontFamily=TextFont,fontSize=9.sp,color=if(percent>=90)StakAccent else StakTextMuted)
+            }else if(value.quotaUnavailable)Text("TorBox storage quota unavailable",fontFamily=TextFont,fontSize=9.sp,color=StakTextMuted)
+            Text("Checked ${watchRelative(value.checkedAt,System.currentTimeMillis())}",fontFamily=TextFont,fontSize=9.sp,color=StakTextMuted)
         }
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.padding(top=4.dp)){
             StakButton("Refresh",onRefresh,compact=true,enabled=!busy)
@@ -227,4 +227,4 @@ import app.stak.nativeapp.data.library.TorviaLibrary
     }
 }
 
-@Composable private fun AutoSectionLabel(label:String)=Text(label,fontFamily=SpaceMonoFont,fontSize=10.sp,lineHeight=14.sp,color=StakTextMuted)
+@Composable private fun AutoSectionLabel(label:String)=Text(label,fontFamily=TextFont,fontSize=10.sp,lineHeight=14.sp,color=StakTextMuted)

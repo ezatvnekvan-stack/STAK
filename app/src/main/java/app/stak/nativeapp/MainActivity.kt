@@ -128,7 +128,7 @@ import app.stak.nativeapp.ui.theme.StakText
 import app.stak.nativeapp.ui.theme.StakTextFaint
 import app.stak.nativeapp.ui.theme.StakTextMuted
 import app.stak.nativeapp.ui.theme.StakTheme
-import app.stak.nativeapp.ui.theme.SpaceMonoFont
+import app.stak.nativeapp.ui.theme.TextFont
 import kotlinx.coroutines.launch
 import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.net.text
@@ -218,6 +218,11 @@ class MainActivity : ComponentActivity() {
         )
         applyImmersive()
         NativeRuntime.settings = SettingsStore(this)
+        NativeRuntime.context = applicationContext
+        // One-time: resolve the streams of titles added before the warm-up existed.
+        if (!NativeRuntime.settings.libraryWarmDone && NativeRuntime.settings.jellyfinConnected) {
+            app.stak.nativeapp.data.library.LibraryWarmWorker.enqueue(applicationContext)
+        }
         app.stak.nativeapp.notifications.ReminderNotifications.ensureChannel(this)
         app.stak.nativeapp.notifications.ReminderScheduler.apply(this, NativeRuntime.settings.dailyReminder)
         lifecycleScope.launch {
@@ -300,7 +305,7 @@ fun StakApp() {
     }
     if(!recoveryReady){
         Column(Modifier.fillMaxSize().padding(24.dp),verticalArrangement=Arrangement.Center){
-            Text(if(recoveryError)"Could not finish restoring your data."else "Opening STAK…",fontFamily=app.stak.nativeapp.ui.theme.SpaceMonoFont,color=StakText)
+            Text(if(recoveryError)"Could not finish restoring your data."else "Opening STAK…",fontFamily=app.stak.nativeapp.ui.theme.TextFont,color=StakText)
             if(recoveryError)app.stak.nativeapp.ui.components.StakButton("Retry",{recoveryAttempt++})
         }
         return
@@ -527,7 +532,7 @@ fun StakApp() {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .then(if(dest==Dest.Home||dest is Dest.Title)Modifier else Modifier.statusBarsPadding())
+                        .then(if(dest==Dest.Home||dest is Dest.Title)Modifier else Modifier.padding(top=app.stak.nativeapp.ui.components.safeTopInset()))
                 ) {
                     when (dest) {
                         Dest.Home -> HomeScreen(
@@ -768,7 +773,7 @@ internal fun StakBottomBar(current: Dest, backdrop: androidx.compose.ui.graphics
                 }
                 Text(
                     tab.label.uppercase(),
-                    fontFamily = SpaceMonoFont,
+                    fontFamily = TextFont,
                     fontWeight = FontWeight.Normal,
                     fontSize = 10.sp,
                     lineHeight = 12.sp,

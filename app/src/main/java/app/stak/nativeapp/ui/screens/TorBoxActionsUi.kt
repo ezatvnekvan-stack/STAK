@@ -41,20 +41,20 @@ import app.stak.nativeapp.data.net.TorBoxTorrent
         if(results.all{it.success})onDismiss()
     }}
     val uncertain=results.any{it.uncertain}
-    GlassAlertDialog(onDismissRequest={if(!busy&&!fileBusy)onDismiss()},containerColor=StakSurface,title={Text("Add torrents",fontFamily=DotoFont)},text={Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Text("One magnet link or info hash per line (up to 50).",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+    GlassAlertDialog(onDismissRequest={if(!busy&&!fileBusy)onDismiss()},containerColor=StakSurface,title={Text("Add torrents",fontFamily=DisplayFont)},text={Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Text("One magnet link or info hash per line (up to 50).",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
         StakTextField(text,{text=it},"magnet:?xt=urn:btih:…",singleLine=false,height=132,enabled=!busy&&!uncertain)
         StakButton(if(fileBusy)"Reading file…" else file?.name ?: "Choose .torrent file",{picker.launch(arrayOf("application/x-bittorrent","application/octet-stream","*/*"))},enabled=!busy&&!fileBusy&&!uncertain)
         if(file!=null)StakButton("Remove file",{file=null},enabled=!busy&&!fileBusy)
-        Text("Torrent files: maximum 5 MiB.",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)
-        (fileError ?: message)?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)}
+        Text("Torrent files: maximum 5 MiB.",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)
+        (fileError ?: message)?.let{Text(it,fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)}
         if(uncertain)StakButton("Refresh library",{viewModel.refresh(key);onDismiss()})
     }},confirmButton={StakButton(if(busy)"Adding…" else "Add to TorBox",{viewModel.add(key,text,file)},enabled=!busy&&!fileBusy&&!uncertain&&(text.isNotBlank()||file!=null))},dismissButton={StakButton("Close",onDismiss,enabled=!busy&&!fileBusy)})
 }
 
 @Composable internal fun ConfirmTorrentDelete(targets:List<TorBoxTorrent>,busy:Boolean,onConfirm:()->Unit,onDismiss:()->Unit) {
-    GlassAlertDialog(onDismissRequest={if(!busy)onDismiss()},containerColor=StakSurface,title={Text("Delete ${targets.size} torrent${if(targets.size==1)"" else "s"}?",fontFamily=DotoFont)},text={Column {
-        Text("These torrents will be permanently removed from your TorBox account.",fontFamily=SpaceMonoFont,fontSize=11.5.sp,color=StakTextMuted)
-        Spacer(Modifier.height(12.dp));LazyColumn(Modifier.heightIn(max=220.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){items(targets,key={it.id}){Text(it.name,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakText)}}
+    GlassAlertDialog(onDismissRequest={if(!busy)onDismiss()},containerColor=StakSurface,title={Text("Delete ${targets.size} torrent${if(targets.size==1)"" else "s"}?",fontFamily=DisplayFont)},text={Column {
+        Text("These torrents will be permanently removed from your TorBox account.",fontFamily=TextFont,fontSize=11.5.sp,color=StakTextMuted)
+        Spacer(Modifier.height(12.dp));LazyColumn(Modifier.heightIn(max=220.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){items(targets,key={it.id}){Text(it.name,fontFamily=TextFont,fontSize=11.sp,color=StakText)}}
     }},confirmButton={StakButton("Delete ${targets.size}",onConfirm,enabled=!busy,variant=StakButtonVariant.Destructive)},dismissButton={StakButton("Cancel",onDismiss,enabled=!busy)})
 }

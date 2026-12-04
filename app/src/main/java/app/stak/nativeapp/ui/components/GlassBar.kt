@@ -25,6 +25,12 @@ val GlassBarShape: Shape = RoundedCornerShape(12.dp)
 
 val GlassBarColor: Color = Color(0xFF0C0D0F)
 
+/** The opaque popup surface: menus, dialogs and the filter sheet share this one fill. */
+val PopupSurfaceColor: Color = Color(0xFF0F1011)
+
+fun Modifier.popupSurface(shape: Shape = RoundedCornerShape(18.dp)): Modifier =
+    clip(shape).background(PopupSurfaceColor).border(1.dp, Color.White.copy(alpha = .10f), shape)
+
 fun Modifier.glassSurface(shape: Shape = GlassBarShape): Modifier =
     clip(shape).background(GlassBarColor).border(1.dp, Color.White.copy(alpha = .10f), shape)
 

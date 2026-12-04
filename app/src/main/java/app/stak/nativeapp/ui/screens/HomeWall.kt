@@ -83,7 +83,7 @@ fun HomeWall(
             modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.spacedBy(3.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp),
-            contentPadding = PaddingValues(bottom = 104.dp)
+            contentPadding = PaddingValues(top = app.stak.nativeapp.ui.components.safeTopInset(8.dp), bottom = 104.dp)
         ) {
             itemsIndexed(
                 items = cells,
@@ -129,7 +129,7 @@ fun HomeWall(
             ).graphicsLayer { alpha = 0.55f + 0.45f * scrim }.padding(start = 18.dp, end = 8.dp).height(60.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("STAK", fontFamily = DotoFont, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = 4.sp, color = StakText)
+            Text("STAK", fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = 4.sp, color = StakText)
             Spacer(Modifier.weight(1f))
             WallIcon(Lucide.Search, "Keresés", onSearch)
             WallIcon(Lucide.Settings, "Beállítások", onOpenSettings)
@@ -168,7 +168,7 @@ private fun WallPoster(item: MediaItem, focused: Boolean, onOpen: () -> Unit, on
         wallStamp(item)?.let { stamp ->
             Text(
                 stamp,
-                fontFamily = SpaceMonoFont, fontSize = 5.6.sp, letterSpacing = .1.sp, color = StakText,
+                fontFamily = TextFont, fontSize = 5.6.sp, letterSpacing = .1.sp, color = StakText,
                 modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)
                     .background(StakChipScrim, RoundedCornerShape(2.dp))
                     .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(2.dp))
@@ -177,7 +177,7 @@ private fun WallPoster(item: MediaItem, focused: Boolean, onOpen: () -> Unit, on
         }
         if (item.watched) {
             Text(
-                "✓", fontFamily = SpaceMonoFont, fontSize = 8.sp, color = StakText,
+                "✓", fontFamily = TextFont, fontSize = 8.sp, color = StakText,
                 modifier = Modifier.align(Alignment.TopStart).padding(6.dp)
                     .background(StakChipScrim, RoundedCornerShape(2.dp))
                     .padding(horizontal = 3.dp, vertical = 1.dp)
@@ -186,14 +186,14 @@ private fun WallPoster(item: MediaItem, focused: Boolean, onOpen: () -> Unit, on
         Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 7.dp, vertical = if (focused) 42.dp else 7.dp)) {
             Text(
                 item.name,
-                fontFamily = SpaceMonoFont, fontWeight = FontWeight.SemiBold,
+                fontFamily = TextFont, fontWeight = FontWeight.SemiBold,
                 fontSize = if (focused) 12.sp else 7.5.sp, lineHeight = if (focused) 15.sp else 10.sp,
                 color = StakText, maxLines = if (focused) 2 else 1, overflow = TextOverflow.Ellipsis
             )
             val meta = wallMeta(item)
             if (meta.isNotBlank()) {
                 Text(
-                    meta, fontFamily = SpaceMonoFont, fontSize = if (focused) 7.sp else 5.6.sp,
+                    meta, fontFamily = TextFont, fontSize = if (focused) 7.sp else 5.6.sp,
                     letterSpacing = .12.sp, color = Color.White.copy(alpha = 0.70f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = if (focused) 3.dp else 2.dp)
                 )
@@ -220,7 +220,7 @@ private fun WallPoster(item: MediaItem, focused: Boolean, onOpen: () -> Unit, on
 @Composable
 private fun WallAction(label: String, modifier: Modifier, onClick: () -> Unit) {
     Box(modifier.fillMaxHeight().combinedClickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        Text(label, fontFamily = SpaceMonoFont, fontSize = 6.5.sp, letterSpacing = 1.2.sp, color = StakText)
+        Text(label, fontFamily = TextFont, fontSize = 6.5.sp, letterSpacing = 1.2.sp, color = StakText)
     }
 }
 
@@ -244,14 +244,14 @@ private fun WallContinue(item: MediaItem, projector: Boolean, reducedMotion: Boo
             Brush.horizontalGradient(0f to StakContinueFade, 0.55f to StakContinueMid, 1f to Color.Transparent)
         ))
         Column(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 120.dp, bottom = 22.dp)) {
-            Text("FOLYTATÁS", fontFamily = SpaceMonoFont, fontSize = 6.4.sp, letterSpacing = 2.2.sp, color = Color.White.copy(alpha = 0.60f))
+            Text("FOLYTATÁS", fontFamily = TextFont, fontSize = 6.4.sp, letterSpacing = 2.2.sp, color = Color.White.copy(alpha = 0.60f))
             Text(
-                item.name, fontFamily = DotoFont, fontWeight = FontWeight.ExtraBold,
+                item.name, fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold,
                 fontSize = 22.sp, lineHeight = 21.sp, color = StakText, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 5.dp)
             )
             if (meta.isNotBlank()) {
-                Text(meta, fontFamily = SpaceMonoFont, fontSize = 6.4.sp, letterSpacing = 1.sp, color = Color.White.copy(alpha = 0.58f), modifier = Modifier.padding(top = 6.dp))
+                Text(meta, fontFamily = TextFont, fontSize = 6.4.sp, letterSpacing = 1.sp, color = Color.White.copy(alpha = 0.58f), modifier = Modifier.padding(top = 6.dp))
             }
         }
         Box(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 26.dp).size(38.dp), contentAlignment = Alignment.Center) {
@@ -263,7 +263,7 @@ private fun WallContinue(item: MediaItem, projector: Boolean, reducedMotion: Boo
                     style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
                 )
             }
-            Text("${(fraction * 100).toInt()}", fontFamily = SpaceMonoFont, fontSize = 7.sp, color = StakText)
+            Text("${(fraction * 100).toInt()}", fontFamily = TextFont, fontSize = 7.sp, color = StakText)
         }
         Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.dp).background(Color.White.copy(alpha = 0.14f))) {
             Box(Modifier.fillMaxHeight().fillMaxWidth(item.progress.coerceIn(0f, 1f)).background(StakAccent))
@@ -281,16 +281,16 @@ private fun WallComing(event: ReleaseEvent, onOpen: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(44.dp)) {
-            Text(weekday, fontFamily = SpaceMonoFont, fontSize = 6.sp, letterSpacing = 1.6.sp, color = Color.White.copy(alpha = 0.45f))
-            Text(day, fontFamily = SpaceMonoFont, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = StakText)
-            Text(month, fontFamily = SpaceMonoFont, fontSize = 6.sp, letterSpacing = 1.6.sp, color = Color.White.copy(alpha = 0.45f))
+            Text(weekday, fontFamily = TextFont, fontSize = 6.sp, letterSpacing = 1.6.sp, color = Color.White.copy(alpha = 0.45f))
+            Text(day, fontFamily = TextFont, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = StakText)
+            Text(month, fontFamily = TextFont, fontSize = 6.sp, letterSpacing = 1.6.sp, color = Color.White.copy(alpha = 0.45f))
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(event.title, fontFamily = SpaceMonoFont, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = StakText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(event.title, fontFamily = TextFont, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = StakText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(event.releaseLabel, if (event.season != null) "S${event.season}" else null).joinToString(" · ").ifBlank { "MEGJELENÉS" },
-                fontFamily = SpaceMonoFont, fontSize = 6.sp, letterSpacing = 1.4.sp, color = Color.White.copy(alpha = 0.45f),
+                fontFamily = TextFont, fontSize = 6.sp, letterSpacing = 1.4.sp, color = Color.White.copy(alpha = 0.45f),
                 modifier = Modifier.padding(top = 3.dp)
             )
         }
@@ -304,9 +304,9 @@ private fun WallAdd(onOpen: () -> Unit) {
             .border(1.dp, Color.White.copy(alpha = 0.12f)).combinedClickable(onClick = onOpen),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("＋", fontFamily = SpaceMonoFont, fontSize = 18.sp, color = Color.White.copy(alpha = 0.55f))
+        Text("＋", fontFamily = TextFont, fontSize = 18.sp, color = Color.White.copy(alpha = 0.55f))
         Text(
-            "FORRÁS KERESÉSE", fontFamily = SpaceMonoFont, fontSize = 6.5.sp, letterSpacing = 1.8.sp,
+            "FORRÁS KERESÉSE", fontFamily = TextFont, fontSize = 6.5.sp, letterSpacing = 1.8.sp,
             color = Color.White.copy(alpha = 0.55f), modifier = Modifier.padding(top = 6.dp)
         )
     }
@@ -318,10 +318,10 @@ private fun WallEnd(count: Int, onOpenLibrary: () -> Unit) {
         Modifier.fillMaxWidth().height(96.dp).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(wallCountLine(count), fontFamily = SpaceMonoFont, fontSize = 7.sp, letterSpacing = 1.8.sp, color = Color.White.copy(alpha = 0.40f))
+        Text(wallCountLine(count), fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.8.sp, color = Color.White.copy(alpha = 0.40f))
         Spacer(Modifier.weight(1f))
         Text(
-            "ÖSSZES", fontFamily = SpaceMonoFont, fontSize = 7.sp, letterSpacing = 1.8.sp, color = StakText,
+            "ÖSSZES", fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.8.sp, color = StakText,
             modifier = Modifier.combinedClickable(onClick = onOpenLibrary).padding(vertical = 12.dp)
         )
     }

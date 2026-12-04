@@ -60,16 +60,16 @@ import app.stak.nativeapp.data.rules.WatchRuleModel
             Box(Modifier.size(5.dp).background(if(available)StakTextSoft else StakTextFaint,RoundedCornerShape(5.dp)))
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
-                Text(if(available)"In your library"else if(connected)"Not in library"else "Jellyfin not connected",fontFamily=SpaceMonoFont,fontSize=12.sp,color=StakTextMuted)
+                Text(if(available)"In your library"else if(connected)"Not in library"else "Jellyfin not connected",fontFamily=TextFont,fontSize=12.sp,color=StakTextMuted)
                 val quality=if(available&&media.isSeries)listOfNotNull(media.jellyfinVideoHeight?.let{if(it>=2160)"4K"else if(it>=1080)"1080p"else "${it}p"},media.jellyfinHdr?.takeIf{it.isNotBlank()}).joinToString(" · ")else ""
-                if(quality.isNotBlank())Text(quality,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextSoft,maxLines=1,overflow=TextOverflow.Ellipsis)
+                if(quality.isNotBlank())Text(quality,fontFamily=TextFont,fontSize=11.sp,color=StakTextSoft,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
             if(available)JellyfinQualityButton(media,available=true)
         }
         if(!media.isSeries&&(watched||media.progress>0)){
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-                Text(if(watched)"Watched" else if(media.durationMs>media.positionMs)"${((media.durationMs-media.positionMs+59999)/60000)} min left"else "In progress",fontFamily=SpaceMonoFont,fontSize=12.sp,color=StakTextSoft)
-                Text("${if(watched)100 else (media.progress*100).toInt()}%",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+                Text(if(watched)"Watched" else if(media.durationMs>media.positionMs)"${((media.durationMs-media.positionMs+59999)/60000)} min left"else "In progress",fontFamily=TextFont,fontSize=12.sp,color=StakTextSoft)
+                Text("${if(watched)100 else (media.progress*100).toInt()}%",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
             }
             StakProgress(if(watched)1f else media.progress,height=3)
         }
@@ -81,8 +81,8 @@ import app.stak.nativeapp.data.rules.WatchRuleModel
     Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clip(RoundedCornerShape(12.dp)).clickable(role=Role.Button,onClick=onOpen)
         .semantics{contentDescription="Auto-add settings";stateDescription=label}.nothingSignal(label).padding(horizontal=4.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
         Icon(Lucide.Radio,null,tint=if(rule==null)StakTextMuted else StakAccent,modifier=Modifier.size(18.dp))
-        Text("Auto-add",fontFamily=SpaceMonoFont,fontSize=14.sp,color=StakText,modifier=Modifier.weight(1f))
-        Text(label,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextSoft,maxLines=1)
+        Text("Auto-add",fontFamily=TextFont,fontSize=14.sp,color=StakText,modifier=Modifier.weight(1f))
+        Text(label,fontFamily=TextFont,fontSize=11.sp,color=StakTextSoft,maxLines=1)
         Icon(Lucide.ChevronRight,null,tint=StakTextMuted,modifier=Modifier.size(16.dp))
     }
 }
@@ -120,7 +120,7 @@ import app.stak.nativeapp.data.rules.WatchRuleModel
     ){
         Icon(icon,null,tint=if(enabled)iconTint else StakTextFaint,modifier=Modifier.size(14.dp))
         Spacer(Modifier.width(6.dp))
-        Text(label,fontFamily=SpaceMonoFont,fontSize=8.5.sp,letterSpacing=.8.sp,color=if(enabled)StakText else StakTextFaint)
+        Text(label,fontFamily=TextFont,fontSize=8.5.sp,letterSpacing=.8.sp,color=if(enabled)StakText else StakTextFaint)
     }
 }
 
@@ -164,7 +164,7 @@ import app.stak.nativeapp.data.rules.WatchRuleModel
     onClick:(()->Unit)?,
     modifier:Modifier
 ){
-    val dotColor by androidx.compose.animation.animateColorAsState(dot,androidx.compose.animation.core.tween(200),label="chip-dot")
+    val dotColor by androidx.compose.animation.animateColorAsState(dot,androidx.compose.animation.core.tween(StakMotion.Standard),label="chip-dot")
     Row(
         modifier.heightIn(min=40.dp)
             .then(if(onClick!=null)Modifier.clickable(role=Role.Button,onClick=onClick)else Modifier)
@@ -178,12 +178,12 @@ import app.stak.nativeapp.data.rules.WatchRuleModel
         androidx.compose.animation.AnimatedContent(
             targetState=text,
             transitionSpec={
-                androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)) togetherWith
-                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))
+                androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(StakMotion.Standard)) togetherWith
+                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(StakMotion.Quick))
             },
             label="chip-text"
         ){value->
-            Text(value,fontFamily=SpaceMonoFont,fontSize=8.5.sp,letterSpacing=.6.sp,color=StakText.copy(alpha=.9f),maxLines=1)
+            Text(value,fontFamily=TextFont,fontSize=8.5.sp,letterSpacing=.6.sp,color=StakText.copy(alpha=.9f),maxLines=1)
         }
         if(onClick!=null){
             Spacer(Modifier.width(4.dp))
@@ -201,9 +201,9 @@ import app.stak.nativeapp.data.rules.WatchRuleModel
 ){
     Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp)){
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-            Text("SEASONS",fontFamily=DotoFont,fontSize=17.sp,fontWeight=FontWeight.Bold,color=StakText)
+            Text("SEASONS",fontFamily=DisplayFont,fontSize=17.sp,fontWeight=FontWeight.Bold,color=StakText)
             Spacer(Modifier.weight(1f))
-            if(loading)Text("Loading…",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+            if(loading)Text("Loading…",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
         }
         SegmentedBar(
             items=seasons,
@@ -224,8 +224,8 @@ import app.stak.nativeapp.data.rules.WatchRuleModel
     val fraction=if(total>0)(watched.toFloat()/total).coerceIn(0f,1f) else 0f
     Row(Modifier.fillMaxWidth().heightIn(min=32.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
         SegmentedRing(fraction)
-        Text("$watched / $total",fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=13.sp,color=if(watched>0)StakAccentInk else StakText)
-        Text("watched",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)
+        Text("$watched / $total",fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=13.sp,color=if(watched>0)StakAccentInk else StakText)
+        Text("watched",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)
         Spacer(Modifier.weight(1f))
         Column(
             Modifier.clip(RoundedCornerShape(7.dp)).clickable(role=Role.Button,onClick=onToggleGrid)
@@ -247,10 +247,10 @@ import app.stak.nativeapp.data.rules.WatchRuleModel
     Row(Modifier.fillMaxWidth().heightIn(min=32.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
         SegmentedRing(fraction,complete=watched)
         if(watched){
-            Text("Watched",fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=13.sp,color=StakText)
+            Text("Watched",fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=13.sp,color=StakText)
         }else{
-            Text(if(minutesLeft!=null)"$minutesLeft min left" else "In progress",fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=13.sp,color=StakText)
-            Text("· ${(progress*100).toInt()}%",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)
+            Text(if(minutesLeft!=null)"$minutesLeft min left" else "In progress",fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=13.sp,color=StakText)
+            Text("· ${(progress*100).toInt()}%",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)
         }
     }
 }
@@ -297,7 +297,7 @@ import app.stak.nativeapp.data.rules.WatchRuleModel
     val index=seasons.indexOf(selected).coerceAtLeast(0)
     val offset by androidx.compose.animation.core.animateDpAsState(
         targetValue=pitch*index,
-        animationSpec=if(reduced)androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(220),
+        animationSpec=if(reduced)androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(StakMotion.Standard),
         label="season-pill"
     )
     BoxWithConstraints(Modifier.fillMaxWidth()){
@@ -321,7 +321,7 @@ import app.stak.nativeapp.data.rules.WatchRuleModel
                             val active=season==selected
                             val ink by androidx.compose.animation.animateColorAsState(
                                 targetValue=if(active)StakText else StakTextMuted,
-                                animationSpec=if(reduced)androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(160),
+                                animationSpec=if(reduced)androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(StakMotion.Standard),
                                 label="season-ink"
                             )
                             Box(
@@ -336,7 +336,7 @@ import app.stak.nativeapp.data.rules.WatchRuleModel
                             ){
                                 Text(
                                     if(season==0)"SP" else "S$season",
-                                    fontFamily=SpaceMonoFont,
+                                    fontFamily=TextFont,
                                     fontWeight=if(active)FontWeight.Bold else FontWeight.Normal,
                                     fontSize=11.sp,
                                     color=ink
@@ -360,9 +360,9 @@ import app.stak.nativeapp.data.rules.WatchRuleModel
             if(resume)StakProgress(episode.progress,Modifier.align(Alignment.BottomCenter),height=3)
         }
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
-            Text("E${episode.episode.toString().padStart(2,'0')}${if(resume)" · IN PROGRESS"else if(next)" · NEXT UP"else ""}",fontFamily=SpaceMonoFont,fontSize=10.sp,color=if(resume||next)StakAccentInk else StakTextMuted)
-            Text(episode.name,fontFamily=SpaceMonoFont,fontWeight=FontWeight.SemiBold,fontSize=14.sp,lineHeight=19.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
-            Text(listOfNotNull(episode.runtime,episode.released?.take(10)?.let{raw->runCatching{LocalDate.parse(raw).format(DateTimeFormatter.ofPattern("MMM d, yyyy",Locale.ENGLISH))}.getOrDefault(raw)}).joinToString(" · "),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted,maxLines=1,overflow=TextOverflow.Ellipsis)
+            Text("E${episode.episode.toString().padStart(2,'0')}${if(resume)" · IN PROGRESS"else if(next)" · NEXT UP"else ""}",fontFamily=TextFont,fontSize=10.sp,color=if(resume||next)StakAccentInk else StakTextMuted)
+            Text(episode.name,fontFamily=TextFont,fontWeight=FontWeight.SemiBold,fontSize=14.sp,lineHeight=19.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
+            Text(listOfNotNull(episode.runtime,episode.released?.take(10)?.let{raw->runCatching{LocalDate.parse(raw).format(DateTimeFormatter.ofPattern("MMM d, yyyy",Locale.ENGLISH))}.getOrDefault(raw)}).joinToString(" · "),fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted,maxLines=1,overflow=TextOverflow.Ellipsis)
         }
         if(episode.watched)Icon(Lucide.Check,"Watched on Jellyfin",tint=StakTextSoft,modifier=Modifier.size(17.dp))
         else Icon(Lucide.ChevronRight,"Episode details",tint=StakTextFaint,modifier=Modifier.size(16.dp))

@@ -65,7 +65,7 @@ internal class DirectTitleMetadata(
                 val cast = data.objectOrNull("credits")?.objects("cast").orEmpty().take(18).mapNotNull { p -> p.text("id")?.let { TitlePerson(it, p.text("name").orEmpty(), p.text("character").orEmpty(), image(p.text("profile_path"), "w185")) } }
                 val images = data.objectOrNull("images")
                 val gallery = images?.objects("backdrops").orEmpty().take(12).mapNotNull { it.text("file_path")?.let { path -> "https://image.tmdb.org/t/p/w780$path" } }.distinct()
-                val logo = CinematicArtwork.logo(images) ?: CinematicArtwork.metahubLogo(item.imdbId)
+                val logo = CinematicArtwork.metahubLogo(item.imdbId ?: data.objectOrNull("external_ids")?.text("imdb_id"))
                 val trailer = data.objectOrNull("videos")?.objects("results").orEmpty().sortedByDescending { it.get("official")?.asBoolean == true }.firstOrNull { it.text("site") == "YouTube" && it.text("type") == "Trailer" && it.text("key")?.matches(Regex("[A-Za-z0-9_-]{6,32}")) == true }?.text("key")
                 val us = data.objectOrNull(if (kind == "series") "content_ratings" else "release_dates")?.objects("results")?.firstOrNull { it.text("iso_3166_1") == "US" }
                 val certification = if (kind == "series") us?.text("rating") else us?.objects("release_dates")?.firstNotNullOfOrNull { it.text("certification")?.takeIf { value -> value.isNotBlank() } }
@@ -99,6 +99,7 @@ internal class DirectTitleMetadata(
         val trailer = meta.objects("trailers").firstNotNullOfOrNull { it.text("source")?.takeIf { s -> s.matches(Regex("[A-Za-z0-9_-]{6,32}")) && it.text("type") == "Trailer" } }
         return TitleDetails(item, item.genres, episodes = episodes, seasons = episodes.map { it.season }.distinct(), notice = notice, trailerUrl = trailer?.let { "https://www.youtube.com/watch?v=$it" }, logo = item.logo)
     }
+
     suspend fun season(id: String, season: Int): List<Episode> = withContext(Dispatchers.IO) {
         require(season >= 0)
         val tmdbId = if(id.startsWith("tmdb:")) id.substringAfter(':') else

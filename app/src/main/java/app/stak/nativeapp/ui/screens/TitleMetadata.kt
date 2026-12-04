@@ -1,6 +1,11 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package app.stak.nativeapp.ui.screens
 
+import app.stak.nativeapp.ui.components.StakMotion
+import app.stak.nativeapp.ui.components.LocalReducedMotion
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.animation.animateContentSize
 import androidx.compose.material3.Text
@@ -23,26 +28,27 @@ import app.stak.nativeapp.data.tracking.runtimeMinutes
  * Genres first, then one compact wrapping line for film and series facts.
  *
  * The year, the runtime (or the season count) and the age rating share a single
- * run of Space Mono separated by " · " — no serif stamp, no second frame next to
+ * run of Azeret Mono separated by " · " — no serif stamp, no second frame next to
  * the IMDb mark, and no vertical rule, so the line reads as one sentence and the
  * score stays the only thing the eye is asked to find.
  */
-@Composable internal fun TitleMetadata(media:MediaItem,details:TitleDetails?,modifier:Modifier=Modifier){
+@Composable internal fun TitleMetadata(media:MediaItem,details:TitleDetails?,modifier:Modifier=Modifier,ratingsLoading:Boolean=false){
     val runtime=media.runtime?.takeIf{it.isNotBlank()}?.let(::runtimeMinutes)
     val seasons=if(media.isSeries&&runtime==null)details?.seasons?.count{it>0}?.takeIf{it>0}?.let{"$it ${if(it==1)"season"else "seasons"}"}else null
     val certification=(details?.certification?:media.certification)?.takeIf{it.isNotBlank()}
     val facts=titleFactsLine(media.year,runtime?:seasons,certification)
-    Column(modifier.fillMaxWidth().animateContentSize().testTag("title-metadata"),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)){
-        if(media.genres.isNotEmpty())Text(media.genres.take(3).joinToString(" · "),Modifier.testTag("title-genres"),fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=19.sp,color=StakTextMuted,maxLines=2,overflow=TextOverflow.Ellipsis,textAlign=TextAlign.Center)
+    val reduced = LocalReducedMotion.current
+    Column(modifier.fillMaxWidth().animateContentSize(if (reduced) snap() else tween(StakMotion.Standard, easing = StakMotion.Ease)).testTag("title-metadata"),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)){
+        if(media.genres.isNotEmpty())Text(media.genres.take(3).joinToString(" · "),Modifier.testTag("title-genres"),fontFamily=TextFont,fontSize=11.sp,lineHeight=19.sp,color=StakTextMuted,maxLines=2,overflow=TextOverflow.Ellipsis,textAlign=TextAlign.Center)
         Column(Modifier.fillMaxWidth().testTag("title-facts"),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(9.dp)){
-            if(facts.isNotBlank())Text(facts,Modifier.testTag("title-facts-line"),fontFamily=SpaceMonoFont,fontSize=11.5.sp,lineHeight=20.sp,color=StakTextSoft,textAlign=TextAlign.Center)
+            if(facts.isNotBlank())Text(facts,Modifier.testTag("title-facts-line"),fontFamily=TextFont,fontSize=11.5.sp,lineHeight=20.sp,color=StakTextSoft,textAlign=TextAlign.Center)
             // The rating slot keeps its height before the scores arrive, so the hero
             // does not grow under the reader once the metadata lands.
             Row(Modifier.heightIn(min=20.dp).testTag("title-rating-slot"),verticalAlignment=Alignment.CenterVertically){
                 androidx.compose.animation.AnimatedVisibility(details!=null,
-                    enter=androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(200)),
-                    exit=androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))){
-                    details?.let{TitleScoreRow(it)}
+                    enter=if(reduced) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(StakMotion.Standard)),
+                    exit=if(reduced) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(StakMotion.Quick))){
+                    details?.let{TitleScoreRow(it,ratingsLoading)}
                 }
             }
         }

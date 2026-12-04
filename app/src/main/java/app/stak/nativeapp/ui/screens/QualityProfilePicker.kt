@@ -55,9 +55,9 @@ import app.stak.nativeapp.data.net.text
             }
         }
         if (!details) {
-            Text(choice.summary(kind), fontFamily = SpaceMonoFont, fontSize=11.sp, lineHeight = 18.sp, color = StakText)
+            Text(choice.summary(kind), fontFamily = TextFont, fontSize=11.sp, lineHeight = 18.sp, color = StakText)
             choice.warnings().forEach { warning ->
-                Text("⚠ $warning", fontFamily = SpaceMonoFont, fontSize=10.5.sp, lineHeight = 16.sp, color = StakAccent)
+                Text("⚠ $warning", fontFamily = TextFont, fontSize=10.5.sp, lineHeight = 16.sp, color = StakAccent)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

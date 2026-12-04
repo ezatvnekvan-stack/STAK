@@ -24,7 +24,7 @@ import app.stak.nativeapp.ui.components.StakButton
 import app.stak.nativeapp.ui.components.StakButtonVariant
 import app.stak.nativeapp.ui.components.StakLoadingProgress
 import app.stak.nativeapp.ui.components.StakTextField
-import app.stak.nativeapp.ui.theme.SpaceMonoFont
+import app.stak.nativeapp.ui.theme.TextFont
 import app.stak.nativeapp.ui.theme.StakAccent
 import app.stak.nativeapp.ui.theme.StakText
 import app.stak.nativeapp.ui.theme.StakTextMuted
@@ -92,15 +92,15 @@ fun LocalBackupSection(modifier: Modifier = Modifier) {
     }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("LOCAL BACKUP", fontFamily = SpaceMonoFont, fontSize = 10.sp, letterSpacing = 1.4.sp, color = StakTextMuted)
+        Text("LOCAL BACKUP", fontFamily = TextFont, fontSize = 10.sp, letterSpacing = 1.4.sp, color = StakTextMuted)
         Text(
             "Save an encrypted file with your settings, credentials, watchlist and viewing data. It needs the password you choose here and restores on any device — no account required.",
-            fontFamily = SpaceMonoFont, fontSize=11.5.sp, lineHeight = 19.sp, color = StakTextMuted
+            fontFamily = TextFont, fontSize=11.5.sp, lineHeight = 19.sp, color = StakTextMuted
         )
         StakButton("Export data", { exportDialog = true }, Modifier.fillMaxWidth().testTag("backup-export"), enabled = !busy)
         StakButton("Import data", { importLauncher.launch(arrayOf(LocalBackup.MIME, "application/octet-stream", "text/plain")) }, Modifier.fillMaxWidth().testTag("backup-import"), variant = StakButtonVariant.Ghost, enabled = !busy)
         if (busy) StakLoadingProgress()
-        status?.let { message -> Text(message, fontFamily = SpaceMonoFont, fontSize=11.sp, lineHeight = 18.sp, color = StakText) }
+        status?.let { message -> Text(message, fontFamily = TextFont, fontSize=11.sp, lineHeight = 18.sp, color = StakText) }
     }
 
     if (exportDialog) {
@@ -198,10 +198,10 @@ private fun BackupPasswordDialog(
         title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(explanation, fontFamily = SpaceMonoFont, fontSize=11.sp, lineHeight = 17.sp, color = StakTextMuted)
+                Text(explanation, fontFamily = TextFont, fontSize=11.sp, lineHeight = 17.sp, color = StakTextMuted)
                 StakTextField(password, { password = it; error = null }, "Password", secret = true, keyboardType = KeyboardType.Password)
                 if (repeats) StakTextField(repeated, { repeated = it; error = null }, "Repeat password", secret = true, keyboardType = KeyboardType.Password)
-                shownError?.let { Text(it, fontFamily = SpaceMonoFont, fontSize=11.sp, lineHeight = 17.sp, color = StakAccent) }
+                shownError?.let { Text(it, fontFamily = TextFont, fontSize=11.sp, lineHeight = 17.sp, color = StakAccent) }
             }
         },
         confirmButton = { StakButton(confirmLabel, ::submit) },

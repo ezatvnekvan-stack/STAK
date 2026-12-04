@@ -9,6 +9,7 @@ import app.stak.nativeapp.data.rules.autoAddMode
 import app.stak.nativeapp.data.rules.HttpWatcherTransport
 import app.stak.nativeapp.data.rules.WatchEpisode
 import app.stak.nativeapp.data.rules.watchEpisodeReason
+import app.stak.nativeapp.data.rules.watchEpisodeLabel
 import app.stak.nativeapp.data.rules.watchEpisodes
 import app.stak.nativeapp.data.rules.WatcherClient
 import app.stak.nativeapp.data.rules.WatcherCodec
@@ -162,6 +163,16 @@ class AutoAddOverviewTest {
         assertEquals("S01E03",rows.single().label);assertEquals(100000,rows.single().lastCheck)
         assertEquals("Waiting for TorBox cache",watchStatusLabel(rows.single().status))
         assertFalse(watchEpisodeReason(rows.single()).contains("apikey"))
+    }
+
+    @Test fun outOfScopeEpisodesAreNotReportedAsPaused(){
+        val rows=watchEpisodes(JsonParser.parseString("""[{"season":2,"episode_number":1,"status":"paused","status_detail":"Outside the selected episode scope"}]""").asJsonArray)
+        val row=rows.single()
+        assertEquals("Outside your seasons",watchEpisodeLabel(row))
+        assertTrue(watchEpisodeReason(row).contains("outside the seasons"))
+        val realPause=watchEpisodes(JsonParser.parseString("""[{"season":1,"episode_number":2,"status":"paused","status_detail":"Rule paused"}]""").asJsonArray).single()
+        assertEquals("Paused",watchEpisodeLabel(realPause))
+        assertTrue(watchEpisodeReason(realPause).contains("while paused"))
     }
 
     @Test fun attentionAndInProgressFiltersDoNotHidePausedOrPendingRules(){

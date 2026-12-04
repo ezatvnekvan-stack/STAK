@@ -78,6 +78,11 @@ class JellyfinViewModel(private val repository: MediaRepository = MediaRepositor
         val scope=if(settings.jellyfinConnected)app.stak.nativeapp.data.tracking.jellyfinScope() else null
         if(scope!=activeScope){_filters.value=app.stak.nativeapp.data.library.LibraryFilters();_items.value=emptyList();_total.value=null;_resume.value=emptyList();_syncMessage.value=null;activeScope=scope}
         if(scope==null){_items.value=emptyList();_resume.value=emptyList();_loading.value=false;_resumeLoading.value=false;_error.value=null;_resumeError.value=null;return}
+        // Paint the last list immediately; the live call below replaces it.
+        if(_items.value.isEmpty()){
+            val cached=app.stak.nativeapp.data.library.LibraryCache.load()
+            if(cached.isNotEmpty())_items.value=cached
+        }
         job=viewModelScope.launch {
             launch {
                 _resumeLoading.value=true;_resumeError.value=null
@@ -91,7 +96,7 @@ class JellyfinViewModel(private val repository: MediaRepository = MediaRepositor
             _loading.value = true
             _error.value = null
             val fetchedAt=System.currentTimeMillis()
-            try { val loaded=libraryLoader{partial,total->kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate){if(token==generation){_items.value=partial;_total.value=total}}};if(token==generation){_items.value=loaded;app.stak.nativeapp.data.library.observeJellyfin(scope,loaded,fetchedAt)} }
+            try { val loaded=libraryLoader{partial,total->kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate){if(token==generation){_items.value=partial;_total.value=total}}};if(token==generation){_items.value=loaded;app.stak.nativeapp.data.library.LibraryCache.save(loaded);app.stak.nativeapp.data.library.observeJellyfin(scope,loaded,fetchedAt)} }
             catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
             catch (e: Exception) { if(token==generation)_error.value = jellyfinFailureMessage(e) }
             if(token==generation)_loading.value = false

@@ -106,14 +106,14 @@ import app.stak.nativeapp.data.tracking.monthStats
         }
         SectionRow(if (listDay != null) dayTitle(listDay) else "RECENT") {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (listDay != null) Text("CLEAR", fontFamily = SpaceMonoFont, fontSize = 9.sp, letterSpacing = .8.sp, color = StakTextMuted, modifier = Modifier.clickable { onSelectDay(null) })
-                Text("VIEW ALL", fontFamily = SpaceMonoFont, fontSize = 9.sp, letterSpacing = .8.sp, color = StakTextMuted, modifier = Modifier.clickable { onHistory() })
+                if (listDay != null) Text("CLEAR", fontFamily = TextFont, fontSize = 9.sp, letterSpacing = .8.sp, color = StakTextMuted, modifier = Modifier.clickable { onSelectDay(null) })
+                Text("VIEW ALL", fontFamily = TextFont, fontSize = 9.sp, letterSpacing = .8.sp, color = StakTextMuted, modifier = Modifier.clickable { onHistory() })
             }
         }
         if (listEntries.isEmpty()) {
             Text(
                 if (listDay != null) "Nothing watched on this day." else "No viewings in ${month.month.name.lowercase(Locale.ENGLISH).replaceFirstChar { it.uppercase() }}.",
-                fontFamily = SpaceMonoFont, fontSize = 11.5.sp, color = StakTextSoft, modifier = Modifier.padding(top = 8.dp)
+                fontFamily = TextFont, fontSize = 11.5.sp, color = StakTextSoft, modifier = Modifier.padding(top = 8.dp)
             )
             if (!hasJellyfin && onConnect != null) StakButton("Connect Jellyfin", onConnect, compact = true, modifier = Modifier.padding(top = 8.dp))
         } else {
@@ -133,7 +133,7 @@ import app.stak.nativeapp.data.tracking.monthStats
     if (parts.isEmpty()) return
     Text(
         parts.joinToString(" · "),
-        fontFamily = SpaceMonoFont, fontSize = 9.sp, letterSpacing = .8.sp, color = StakTextMuted,
+        fontFamily = TextFont, fontSize = 9.sp, letterSpacing = .8.sp, color = StakTextMuted,
         modifier = Modifier.padding(top = 4.dp)
     )
 }
@@ -146,16 +146,16 @@ import app.stak.nativeapp.data.tracking.monthStats
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(dayTitle(day), fontFamily = DotoFont, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = StakText)
+                    Text(dayTitle(day), fontFamily = DisplayFont, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = StakText)
                     Text(
                         "${rows.size} ${if (rows.size == 1) "entry" else "entries"} · ${formatMinutes(minutes)}",
-                        fontFamily = SpaceMonoFont, fontSize = 9.5.sp, letterSpacing = .6.sp, color = StakTextMuted
+                        fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = .6.sp, color = StakTextMuted
                     )
                 }
                 StakIconButton(onDismiss) { Icon(Lucide.X, "Close day summary", tint = Color.White, modifier = Modifier.size(18.dp)) }
             }
             if (rows.isEmpty()) {
-                Text("Nothing watched on this day.", fontFamily = SpaceMonoFont, fontSize = 11.5.sp, color = StakTextSoft)
+                Text("Nothing watched on this day.", fontFamily = TextFont, fontSize = 11.5.sp, color = StakTextSoft)
             } else {
                 rows.forEach { entry ->
                     val code = if (entry.isEpisode) "S${entry.media.season}E${entry.media.episode} · " else ""
@@ -165,8 +165,8 @@ import app.stak.nativeapp.data.tracking.monthStats
                     ) {
                         LibraryArtwork(entry.media.poster, entry.media.name, Modifier.width(22.dp).height(30.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(entry.media.name, fontFamily = SpaceMonoFont, fontSize = 11.sp, color = StakText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("$code${entryMinutes(entry).first} min", fontFamily = SpaceMonoFont, fontSize = 9.sp, color = StakTextMuted)
+                            Text(entry.media.name, fontFamily = TextFont, fontSize = 11.sp, color = StakText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("$code${entryMinutes(entry).first} min", fontFamily = TextFont, fontSize = 9.sp, color = StakTextMuted)
                         }
                     }
                 }
@@ -180,7 +180,7 @@ import app.stak.nativeapp.data.tracking.monthStats
     val reduced = LocalReducedMotion.current
     var direction by remember { mutableStateOf(1) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text("‹", fontFamily = SpaceMonoFont, fontSize = 18.sp, color = StakTextMuted,
+        Text("‹", fontFamily = TextFont, fontSize = 18.sp, color = StakTextMuted,
             modifier = Modifier.clickable { direction = -1; onMonth(month.minusMonths(1)) }.padding(horizontal = 10.dp, vertical = 2.dp))
         AnimatedContent(
             targetState = month,
@@ -193,12 +193,12 @@ import app.stak.nativeapp.data.tracking.monthStats
         ) { value ->
             Text(
                 value.format(formatter).uppercase(Locale.ENGLISH),
-                fontFamily = DotoFont, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 1.sp, color = StakText
+                fontFamily = DisplayFont, fontWeight = FontWeight.Bold, fontSize = 17.sp, letterSpacing = 1.sp, color = StakText
             )
         }
-        Text("›", fontFamily = SpaceMonoFont, fontSize = 18.sp, color = StakTextMuted,
+        Text("›", fontFamily = TextFont, fontSize = 18.sp, color = StakTextMuted,
             modifier = Modifier.clickable { direction = 1; onMonth(month.plusMonths(1)) }.padding(horizontal = 10.dp, vertical = 2.dp))
-        Text(TODAY_LABEL, fontFamily = SpaceMonoFont, fontSize = 8.sp, letterSpacing = 1.sp, color = StakAccent,
+        Text(TODAY_LABEL, fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.sp, color = StakAccent,
             modifier = Modifier.clickable { onMonth(YearMonth.from(today)) }.padding(8.dp))
     }
 }
@@ -207,9 +207,9 @@ private const val TODAY_LABEL = "TODAY"
 
 @Composable private fun StatCell(value: String, label: String, modifier: Modifier = Modifier, accent: Boolean = false) {
     Column(modifier.padding(horizontal = 10.dp, vertical = 11.dp)) {
-        Text(value, fontFamily = DotoFont, fontWeight = FontWeight.Bold, fontSize = 19.sp, letterSpacing = .4.sp,
+        Text(value, fontFamily = DisplayFont, fontWeight = FontWeight.Bold, fontSize = 19.sp, letterSpacing = .4.sp,
             color = if (accent) StakAccent else StakText, maxLines = 1)
-        Text(label, fontFamily = SpaceMonoFont, fontSize = 7.5.sp, letterSpacing = .9.sp, color = StakTextMuted, maxLines = 1)
+        Text(label, fontFamily = TextFont, fontSize = 7.5.sp, letterSpacing = .9.sp, color = StakTextMuted, maxLines = 1)
     }
 }
 
@@ -219,12 +219,12 @@ private const val TODAY_LABEL = "TODAY"
         var started by remember { mutableStateOf(false) }
         val value by animateFloatAsState(
             targetValue = if (started) minutes.toFloat() else 0f,
-            animationSpec = if (reduced) snap() else tween(700, easing = FastOutSlowInEasing),
+            animationSpec = if (reduced) snap() else tween(StakMotion.Progress, easing = FastOutSlowInEasing),
             label = "count-up-time"
         )
         LaunchedEffect(minutes) { started = true }
-        Text(formatMinutes(value.roundToInt()), fontFamily = DotoFont, fontWeight = FontWeight.Bold, fontSize = 19.sp, letterSpacing = .4.sp, color = StakText, maxLines = 1)
-        Text("WATCHED", fontFamily = SpaceMonoFont, fontSize = 7.5.sp, letterSpacing = .9.sp, color = StakTextMuted, maxLines = 1)
+        Text(formatMinutes(value.roundToInt()), fontFamily = DisplayFont, fontWeight = FontWeight.Bold, fontSize = 19.sp, letterSpacing = .4.sp, color = StakText, maxLines = 1)
+        Text("WATCHED", fontFamily = TextFont, fontSize = 7.5.sp, letterSpacing = .9.sp, color = StakTextMuted, maxLines = 1)
     }
 }
 
@@ -238,20 +238,20 @@ private const val TODAY_LABEL = "TODAY"
         if (delta != 0) {
             Text(
                 if (delta > 0) "+${formatMinutes(delta)}" else "-${formatMinutes(-delta)}",
-                fontFamily = SpaceMonoFont, fontWeight = FontWeight.Bold, fontSize = 9.sp,
+                fontFamily = TextFont, fontWeight = FontWeight.Bold, fontSize = 9.sp,
                 color = if (delta > 0) StakAccent else StakTextSoft
             )
-            Text("vs ${previous.month.month.name.lowercase(Locale.ENGLISH).replaceFirstChar { it.uppercase() }}", fontFamily = SpaceMonoFont, fontSize = 9.sp, color = StakTextMuted)
+            Text("vs ${previous.month.month.name.lowercase(Locale.ENGLISH).replaceFirstChar { it.uppercase() }}", fontFamily = TextFont, fontSize = 9.sp, color = StakTextMuted)
         } else {
-            Text("No change vs last month", fontFamily = SpaceMonoFont, fontSize = 9.sp, color = StakTextMuted)
+            Text("No change vs last month", fontFamily = TextFont, fontSize = 9.sp, color = StakTextMuted)
         }
         if (stats.bestDay != null) {
-            Text("·", fontFamily = SpaceMonoFont, fontSize = 9.sp, color = StakTextFaint)
-            Text("best day ${formatMinutes(stats.bestDayMinutes)}", fontFamily = SpaceMonoFont, fontSize = 9.sp, color = StakTextMuted)
+            Text("·", fontFamily = TextFont, fontSize = 9.sp, color = StakTextFaint)
+            Text("best day ${formatMinutes(stats.bestDayMinutes)}", fontFamily = TextFont, fontSize = 9.sp, color = StakTextMuted)
         }
         if (stats.estimatedMinutes > 0) {
-            Text("·", fontFamily = SpaceMonoFont, fontSize = 9.sp, color = StakTextFaint)
-            Text("${formatMinutes(stats.estimatedMinutes)} estimated", fontFamily = SpaceMonoFont, fontSize = 9.sp, color = StakTextFaint)
+            Text("·", fontFamily = TextFont, fontSize = 9.sp, color = StakTextFaint)
+            Text("${formatMinutes(stats.estimatedMinutes)} estimated", fontFamily = TextFont, fontSize = 9.sp, color = StakTextFaint)
         }
     }
 }
@@ -282,7 +282,7 @@ private const val TODAY_LABEL = "TODAY"
             listOf("M", "T", "W", "T", "F", "S", "S").forEach { label ->
                 Text(
                     label, Modifier.weight(1f),
-                    fontFamily = SpaceMonoFont, fontSize = 8.5.sp, letterSpacing = .4.sp,
+                    fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .4.sp,
                     color = StakTextMuted, textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
             }
@@ -293,7 +293,7 @@ private const val TODAY_LABEL = "TODAY"
                     val index = rowIndex * 7 + columnIndex
                     val appear = remember(month) { Animatable(if (reduced) 1f else 0f) }
                     LaunchedEffect(month, reduced) {
-                        if (!reduced) { delay(index * 6L); appear.animateTo(1f, tween(180)) }
+                        if (!reduced) { delay(index * 6L); appear.animateTo(1f, tween(StakMotion.Standard)) }
                     }
                     val minutes = day?.let { dayMinutes[it] ?: 0 } ?: 0
                     val level = heatLevel(minutes)
@@ -319,7 +319,7 @@ private const val TODAY_LABEL = "TODAY"
                     ) {
                         if (day != null) Text(
                             "${day.dayOfMonth}",
-                            fontFamily = SpaceMonoFont, fontSize = 9.sp, letterSpacing = 0.sp,
+                            fontFamily = TextFont, fontSize = 9.sp, letterSpacing = 0.sp,
                             color = numberColor, maxLines = 1
                         )
                         if (!selected && level > 0) Box(
@@ -347,7 +347,7 @@ private const val TODAY_LABEL = "TODAY"
     Row(Modifier.fillMaxWidth().height(46.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         bars.forEach { (month, minutes) ->
             val target = (minutes.toFloat() / max).coerceIn(0f, 1f)
-            val grow by animateFloatAsState(if (reduced) target else target, tween(500, easing = FastOutSlowInEasing), label = "bar-$month")
+            val grow by animateFloatAsState(target, if (reduced) snap() else tween(StakMotion.Slow, easing = FastOutSlowInEasing), label = "bar-$month")
             val on = month == selected
             Column(
                 Modifier.weight(1f).fillMaxHeight().clickable { onMonth(month) },
@@ -362,7 +362,7 @@ private const val TODAY_LABEL = "TODAY"
                 Spacer(Modifier.height(5.dp))
                 Text(
                     month.month.name.take(3).uppercase(Locale.ENGLISH),
-                    fontFamily = SpaceMonoFont, fontSize = 7.sp, letterSpacing = .6.sp,
+                    fontFamily = TextFont, fontSize = 7.sp, letterSpacing = .6.sp,
                     color = if (on) StakText else StakTextFaint
                 )
             }
@@ -372,7 +372,7 @@ private const val TODAY_LABEL = "TODAY"
 
 @Composable private fun SectionRow(title: String, trailing: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, fontFamily = SpaceMonoFont, fontSize = 9.5.sp, letterSpacing = 1.2.sp, color = StakTextMuted)
+        Text(title, fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = 1.2.sp, color = StakTextMuted)
         Spacer(Modifier.weight(1f))
         trailing()
     }
@@ -393,8 +393,8 @@ private const val TODAY_LABEL = "TODAY"
     ) {
         LibraryArtwork(entry.media.poster, entry.media.name, Modifier.width(26.dp).height(36.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-            Text(entry.media.name, fontFamily = SpaceMonoFont, fontSize = 11.5.sp, color = StakText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("$code$minutes min · $dayLabel", fontFamily = SpaceMonoFont, fontSize = 9.sp, color = if (day == today) StakAccent else StakTextMuted, maxLines = 1)
+            Text(entry.media.name, fontFamily = TextFont, fontSize = 11.5.sp, color = StakText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("$code$minutes min · $dayLabel", fontFamily = TextFont, fontSize = 9.sp, color = if (day == today) StakAccent else StakTextMuted, maxLines = 1)
         }
     }
     Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .06f)))

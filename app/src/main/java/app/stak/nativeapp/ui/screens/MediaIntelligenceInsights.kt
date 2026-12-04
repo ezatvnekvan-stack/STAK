@@ -45,12 +45,12 @@ import app.stak.nativeapp.data.tracking.JournalEntry
         InsightNote("${events.size} local observations",if(data.recording)"Future events recorded on this device; repeated snapshots are deduplicated. Position changes are not measured watch time."else "Observation recording is paused. Stored events remain on this device.")
     }
 }
-@Composable private fun InsightNote(title:String,note:String){Column(Modifier.fillMaxWidth().background(Color(0x50111418),RoundedCornerShape(14.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(title,fontFamily=SpaceMonoFont,fontSize=12.5.sp,color=StakText);Text(note,fontFamily=SpaceMonoFont,fontSize=12.5.sp,color=StakTextMuted)}}
+@Composable private fun InsightNote(title:String,note:String){Column(Modifier.fillMaxWidth().background(Color(0x50111418),RoundedCornerShape(14.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){Text(title,fontFamily=TextFont,fontSize=12.5.sp,color=StakText);Text(note,fontFamily=TextFont,fontSize=12.5.sp,color=StakTextMuted)}}
 @Composable private fun InsightBars(title:String,buckets:List<InsightBucket>,source:String){
     val peak=(buckets.maxOfOrNull{it.count} ?: 1).coerceAtLeast(1)
     Column(Modifier.fillMaxWidth().background(Color(0x50111418),RoundedCornerShape(14.dp)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-        Text(title,fontFamily=SpaceMonoFont,fontSize=13.5.sp,color=StakText)
-        buckets.forEach{row->Column(verticalArrangement=Arrangement.spacedBy(5.dp)){Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(row.label,Modifier.weight(1f),fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextMuted);Text(row.count.toString(),fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakText)};StakProgress(row.count.toFloat()/peak)}}
-        Text(source,fontFamily=SpaceMonoFont,fontSize=10.sp,lineHeight=15.sp,color=StakTextMuted)
+        Text(title,fontFamily=TextFont,fontSize=13.5.sp,color=StakText)
+        buckets.forEach{row->Column(verticalArrangement=Arrangement.spacedBy(5.dp)){Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(row.label,Modifier.weight(1f),fontFamily=TextFont,fontSize=10.5.sp,color=StakTextMuted);Text(row.count.toString(),fontFamily=TextFont,fontSize=10.5.sp,color=StakText)};StakProgress(row.count.toFloat()/peak)}}
+        Text(source,fontFamily=TextFont,fontSize=10.sp,lineHeight=15.sp,color=StakTextMuted)
     }
 }

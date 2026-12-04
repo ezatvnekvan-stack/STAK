@@ -14,5 +14,5 @@ import app.stak.nativeapp.data.net.text
 @Composable internal fun WatchlistSummary(movies:Int,series:Int){
     val text="$movies ${if(movies==1)"movie"else "movies"} · $series series"
     Text(text,Modifier.semantics{contentDescription="Watchlist totals: $text"}.then(Modifier),
-        fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
+        fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
 }

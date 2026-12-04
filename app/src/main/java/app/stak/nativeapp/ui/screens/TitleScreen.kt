@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class,androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package app.stak.nativeapp.ui.screens
+
+import app.stak.nativeapp.ui.components.StakMotion
 import androidx.compose.foundation.shape.RoundedCornerShape
 import app.stak.nativeapp.ui.components.pressMotion
 import app.stak.nativeapp.ui.components.GlassAlertDialog
@@ -21,7 +23,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -91,8 +92,8 @@ import app.stak.nativeapp.ui.components.StakChip
 import app.stak.nativeapp.ui.components.StakProgress
 import app.stak.nativeapp.ui.components.nothingReveal
 import app.stak.nativeapp.ui.components.StakArtwork
-import app.stak.nativeapp.ui.theme.DotoFont
-import app.stak.nativeapp.ui.theme.SpaceMonoFont
+import app.stak.nativeapp.ui.theme.DisplayFont
+import app.stak.nativeapp.ui.theme.TextFont
 import app.stak.nativeapp.ui.theme.Lucide
 import app.stak.nativeapp.ui.theme.StakAccent
 import app.stak.nativeapp.ui.theme.StakAccentSoft
@@ -183,7 +184,7 @@ fun TitleScreen(
         add(remoteWatched);add(episodeStates);keys.size
     }
     val episodeTotal=data?.episodeCount?.takeIf{it>0} ?: episodes.size
-    val topInset = maxOf(WindowInsets.statusBars.asPaddingValues().calculateTopPadding(), 12.dp)
+    val topInset = app.stak.nativeapp.ui.components.safeTopInset(12.dp)
 
     val scroll=androidx.compose.foundation.lazy.rememberLazyListState()
     val chromeHaze=remember{HazeState()}
@@ -214,7 +215,7 @@ fun TitleScreen(
             modifier=Modifier.recordGlassSource(backgroundSource,backgroundView){titlePalette.glow}
         )
         Column(Modifier.fillMaxSize()) {
-        androidx.compose.animation.AnimatedVisibility(visible=showHeader,enter=androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(if(app.stak.nativeapp.ui.components.LocalReducedMotion.current)0 else 160)),exit=androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(if(app.stak.nativeapp.ui.components.LocalReducedMotion.current)0 else 100))){
+        androidx.compose.animation.AnimatedVisibility(visible=showHeader,enter=androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(if(app.stak.nativeapp.ui.components.LocalReducedMotion.current)0 else StakMotion.Standard)),exit=androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(if(app.stak.nativeapp.ui.components.LocalReducedMotion.current)0 else StakMotion.Quick))){
             Column(Modifier.padding(top=topInset)){DetailHeader(media.name,chromeHaze,onBack)}
         }
         LazyColumn(
@@ -227,13 +228,15 @@ fun TitleScreen(
                     details = data,
                     onBack = onBack,
                     topInset = topInset,
-                    image = heroImage
+                    image = heroImage,
+                    metadataLoading = viewModel.loading.collectAsState().value,
+                    ratingsLoading = viewModel.ratingsLoaded.collectAsState().value.not()
                 )
             }
             item(key="management",contentType="management") {
                 Column(Modifier.padding(horizontal=16.dp).padding(top=8.dp).nothingReveal("title-actions:${media.mediaKey}",2).animateContentSize(),verticalArrangement=Arrangement.spacedBy(10.dp)){
                     val metadataNotice=data?.notice?:viewModel.error.collectAsState().value.orEmpty()
-                    if(metadataNotice.isNotBlank())Text(metadataNotice,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
+                    if(metadataNotice.isNotBlank())Text(metadataNotice,fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
                     if(!data?.notice.isNullOrBlank()||viewModel.error.collectAsState().value!=null)StakButton("Retry metadata",{viewModel.load(media.type,media.mediaKey,media)})
                     DetailGlassBar(
                         trailer=data?.trailerUrl!=null,
@@ -268,11 +271,11 @@ fun TitleScreen(
                         androidx.compose.animation.AnimatedVisibility(
                             visible=gridOpen,
                             enter=if(reducedMotion)androidx.compose.animation.EnterTransition.None else
-                                androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180))+
-                                androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(240)),
+                                androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(StakMotion.Standard))+
+                                androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(StakMotion.Standard)),
                             exit=if(reducedMotion)androidx.compose.animation.ExitTransition.None else
-                                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140))+
-                                androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(180))
+                                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(StakMotion.Quick))+
+                                androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(StakMotion.Standard))
                         ){
                             EpisodeRatingPanel(episodes,data?.item?.imdbId?:media.imdbId,gridLoading,onOpenSettings)
                         }
@@ -283,7 +286,7 @@ fun TitleScreen(
                     }
                     Spacer(Modifier.height(4.dp))
                     Column(Modifier.animateContentSize()){
-                        Text(media.overview?:"No synopsis available yet.",fontFamily=SpaceMonoFont,fontSize=13.sp,lineHeight=20.sp,color=StakTextSoft,maxLines=if(synopsisExpanded)Int.MAX_VALUE else 3,overflow=TextOverflow.Ellipsis)
+                        Text(media.overview?:"No synopsis available yet.",fontFamily=TextFont,fontSize=13.sp,lineHeight=20.sp,color=StakTextSoft,maxLines=if(synopsisExpanded)Int.MAX_VALUE else 3,overflow=TextOverflow.Ellipsis)
                         if(media.overview.orEmpty().length>160)StakButton(if(synopsisExpanded)"Read less"else "Read more",{synopsisExpanded=!synopsisExpanded},compact=true,variant=app.stak.nativeapp.ui.components.StakButtonVariant.Ghost)
                     }
                 }
@@ -294,7 +297,7 @@ fun TitleScreen(
                         DetailSeasonSelector(data?.seasons.orEmpty(),selectedSeason,seasonEpisodes,seasonLoading,
                             {season->restoredSeason=season;viewModel.selectSeason(season)})
                         if(seasonError!=null)StakButton("Retry season",{viewModel.selectSeason(selectedSeason)})
-                        if(!seasonLoading&&seasonError==null&&seasonEpisodes.isEmpty())Text("No episodes available for this season.",Modifier.padding(vertical=12.dp),fontFamily=SpaceMonoFont,fontSize=13.sp,color=StakTextMuted)
+                        if(!seasonLoading&&seasonError==null&&seasonEpisodes.isEmpty())Text("No episodes available for this season.",Modifier.padding(vertical=12.dp),fontFamily=TextFont,fontSize=13.sp,color=StakTextMuted)
                     }
                 }
                 item(key="episode-rail",contentType="episode-rail"){
@@ -330,7 +333,8 @@ fun TitleScreen(
 
 @Composable
 private fun TitleHero(
-    media:MediaItem,details:TitleDetails?,onBack:()->Unit,topInset:androidx.compose.ui.unit.Dp,image:String?
+    media:MediaItem,details:TitleDetails?,onBack:()->Unit,topInset:androidx.compose.ui.unit.Dp,image:String?,
+    metadataLoading:Boolean=false,ratingsLoading:Boolean=false
 ){
     val imageHeight=app.stak.nativeapp.ui.components.detailArtworkHeight(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp).dp
     val reduced=LocalReducedMotion.current
@@ -343,8 +347,8 @@ private fun TitleHero(
         val artHeight=imageHeight+108.dp
         androidx.compose.animation.AnimatedVisibility(
             visible=image!=null,
-            enter=androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(if(reduced)0 else 260,easing=app.stak.nativeapp.ui.components.StakMotion.Ease)),
-            exit=androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(if(reduced)0 else 120))
+            enter=androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(if(reduced)0 else StakMotion.Slow,easing=app.stak.nativeapp.ui.components.StakMotion.Ease)),
+            exit=androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(if(reduced)0 else StakMotion.Quick))
         ){
             StakArtwork(
                 image,
@@ -379,17 +383,17 @@ private fun TitleHero(
                 var logoReady by remember(logo){mutableStateOf(false)}
                 val logoAlpha by androidx.compose.animation.core.animateFloatAsState(
                     if(logoReady)1f else 0f,
-                    androidx.compose.animation.core.tween(if(reduced)0 else 220),label="title-logo-fade")
+                    androidx.compose.animation.core.tween(if(reduced)0 else StakMotion.Standard),label="title-logo-fade")
                 Box(Modifier.align(Alignment.BottomCenter).padding(horizontal=28.dp).padding(bottom=14.dp)
                     .fillMaxWidth().heightIn(min=72.dp).nothingReveal("title-brand:${media.mediaKey}",2).testTag("detail-title-brand"),contentAlignment=Alignment.Center){
                     // Only the logo appears; the title is never drawn first and swapped later.
                     if(logo!=null&&!logoFailed)AsyncImage(CinematicArtwork.original(logo),media.name,onError={logoFailed=true},
                         onSuccess={logoReady=true},contentScale=ContentScale.Fit,alignment=Alignment.Center,
                         modifier=Modifier.widthIn(max=310.dp).fillMaxWidth().height(92.dp).graphicsLayer{alpha=logoAlpha})
-                    else if(details!=null)Text(media.name,fontFamily=DotoFont,fontWeight=FontWeight.Black,fontSize=30.sp,lineHeight=36.sp,color=StakText,maxLines=3,overflow=TextOverflow.Ellipsis,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                    else if(details!=null&&!metadataLoading)Text(media.name,fontFamily=DisplayFont,fontWeight=FontWeight.Black,fontSize=30.sp,lineHeight=36.sp,color=StakText,maxLines=3,overflow=TextOverflow.Ellipsis,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
-            TitleMetadata(media,details,Modifier.padding(horizontal=20.dp).padding(top=2.dp,bottom=18.dp).nothingReveal("title-copy:${media.mediaKey}",3))
+            TitleMetadata(media,details,Modifier.padding(horizontal=20.dp).padding(top=2.dp,bottom=18.dp).nothingReveal("title-copy:${media.mediaKey}",3),ratingsLoading=ratingsLoading)
         }
     }
 }

@@ -88,7 +88,7 @@ class RefinementDataTest{
             else json("""{"id":42,"external_ids":{"imdb_id":"tt1234567"},"images":{"logos":[{"iso_639_1":"en","file_path":"/film-logo.png"}]}}""")
         })
         val result=catalog.heroMetadata(MediaItem("tt1234567",imdbId="tt1234567",name="Film"))
-        assertEquals("tt1234567",result.mediaKey);assertTrue(result.logo!!.endsWith("/film-logo.png"));assertEquals(2,paths.size)
+        assertEquals("tt1234567",result.mediaKey);assertEquals("https://images.metahub.space/logo/medium/tt1234567/img",result.logo);assertEquals(2,paths.size)
     }
     @Test fun mismatchedMetadataNeverBrandsTheWrongFilm()=runBlocking{
         val catalog=DirectCatalog(tmdbKey={"fixture"},request={_,_,_->json("""{"external_ids":{"imdb_id":"tt7654321"},"images":{"logos":[{"iso_639_1":"en","file_path":"/wrong.png"}]}}""")})

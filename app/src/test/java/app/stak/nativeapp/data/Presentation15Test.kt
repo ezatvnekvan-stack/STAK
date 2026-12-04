@@ -28,14 +28,21 @@ class Presentation15Test{
 
  }
 
- @Test fun upcomingExcludesMoviesUnknownCoordinatesAndUnselectedSeasons(){
+ @Test fun upcomingExcludesMoviesUnknownCoordinatesAndPastDates(){
 
   val event=ReleaseEvent(show,today,"Ep",1,1)
 
   val feed=ReleaseFeed(listOf(event,event.copy(media=show.copy(type="movie")),event.copy(season=2),event.copy(episode=null),event.copy(date=today.minusDays(1))),emptyList(),1)
 
-  assertEquals(listOf(event),followingUpcomingEvents(feed,listOf(rule()),today))
+  assertEquals(listOf(1,2),followingUpcomingEvents(feed,listOf(rule()),today).map{it.season})
 
+ }
+
+ @Test fun skippedSeasonsNeverHideTheNextRelease(){
+  // A follow that starts at season 2 stores season 1 as skipped; the announced season 2 date that
+  // the details page shows must still reach Coming up.
+  val event=ReleaseEvent(show,today.plusDays(9),"Next",2,1)
+  assertEquals(listOf(event),followingUpcomingEvents(ReleaseFeed(listOf(event),emptyList(),1),listOf(rule().copy(watchedSeasons=listOf(1))),today))
  }
 
  @Test fun upcomingKeepsSeparateFutureEpisodesSorted(){
@@ -46,11 +53,17 @@ class Presentation15Test{
 
  }
 
- @Test fun tmdbRulesKeepTheirOwnSeasonSelection(){
-  val a=rule().copy(seriesImdb=null,seriesTmdb="100",watchedSeasons=listOf(1))
-  val b=rule().copy(seriesImdb=null,seriesTmdb="200",watchedSeasons=listOf(2))
-  val event=ReleaseEvent(show.copy(id="tmdb:200",imdbId=null),today,"Wrong season",1,1)
-  assertTrue(followingUpcomingEvents(ReleaseFeed(listOf(event),emptyList(),1),listOf(a,b),today).isEmpty())
+ @Test fun upcomingKeepsFarFutureReleases(){
+  val event=ReleaseEvent(show,today.plusYears(2),"Far",3,1)
+  assertEquals(listOf(event),followingUpcomingEvents(ReleaseFeed(listOf(event),emptyList(),1),listOf(rule().copy(watchedSeasons=emptyList())),today))
+ }
+
+ @Test fun tmdbRulesOnlyAskForTheirOwnSeries(){
+  val a=rule().copy(seriesImdb=null,seriesTmdb="100")
+  val b=rule().copy(seriesImdb=null,seriesTmdb="200")
+  val event=ReleaseEvent(show.copy(id="tmdb:200",imdbId=null),today,"Episode",1,1)
+  assertEquals(listOf(event),followingUpcomingEvents(ReleaseFeed(listOf(event),emptyList(),1),listOf(a,b),today))
+  assertTrue(followingUpcomingEvents(ReleaseFeed(listOf(event),emptyList(),1),listOf(a),today).isEmpty())
  }
  @Test fun badgesNeverInventAudioOrHdr(){
 

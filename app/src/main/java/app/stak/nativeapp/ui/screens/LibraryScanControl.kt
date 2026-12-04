@@ -49,13 +49,13 @@ class LibraryScanViewModel(private val gateway:LibraryScanGateway=DirectLibraryS
         Column(Modifier.fillMaxWidth().padding(top=10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)){
             if(state.progress!=null)StakProgress(state.progress!!,height=2)else StakLoadingProgress()
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                Text(state.message?:"Scanning library…",Modifier.weight(1f),fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted,maxLines=1)
-                state.progress?.let{Text("${(it*100).toInt()}%",fontFamily=SpaceMonoFont,fontSize=9.5.sp,letterSpacing=.6.sp,color=StakText)}
+                Text(state.message?:"Scanning library…",Modifier.weight(1f),fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted,maxLines=1)
+                state.progress?.let{Text("${(it*100).toInt()}%",fontFamily=TextFont,fontSize=9.5.sp,letterSpacing=.6.sp,color=StakText)}
             }
         }
     } else if(state.message!=null){
         Row(Modifier.fillMaxWidth().padding(top=8.dp),verticalAlignment=Alignment.CenterVertically){
-            Text(state.message.orEmpty(),Modifier.weight(1f),fontFamily=SpaceMonoFont,fontSize=10.sp,lineHeight=15.sp,color=StakTextMuted)
+            Text(state.message.orEmpty(),Modifier.weight(1f),fontFamily=TextFont,fontSize=10.sp,lineHeight=15.sp,color=StakTextMuted)
             if(state.phase=="unknown")StakButton("Check status",viewModel::refresh,variant=StakButtonVariant.Ghost,compact=true,enabled=!checking)
         }
     }

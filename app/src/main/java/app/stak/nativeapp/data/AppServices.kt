@@ -1,4 +1,5 @@
 package app.stak.nativeapp.data
+import android.content.Context
 import app.stak.nativeapp.data.acquisition.SourceSettings
 import app.stak.nativeapp.data.settings.SettingsStore
 
@@ -16,4 +17,13 @@ import app.stak.nativeapp.data.settings.SettingsStore
  */
 object NativeRuntime {
     lateinit var settings: SettingsStore
+
+    /** Application context for work that must outlive the activity (background workers). */
+    lateinit var context: Context
+
+    /** A worker can start the process before the activity ran; initialize the runtime for it. */
+    fun ensureInitialized(applicationContext: Context) {
+        if (!::settings.isInitialized) settings = SettingsStore(applicationContext)
+        if (!::context.isInitialized) context = applicationContext.applicationContext
+    }
 }

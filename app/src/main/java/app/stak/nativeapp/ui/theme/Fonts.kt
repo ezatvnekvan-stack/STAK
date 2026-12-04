@@ -8,11 +8,21 @@ import androidx.compose.ui.text.font.FontVariation
 import app.stak.nativeapp.R
 import app.stak.nativeapp.data.net.text
 
-// Doto is a variable font: register the requested axis explicitly instead of
-// synthesizing bold from a single default instance (which changes dot shapes).
-// Space Mono is the app-wide text face (Details typography system); Doto is only
-// for display/section headings.
-val DotoFont = FontFamily((100..900 step 100).map { weight ->
-    Font(R.font.doto, weight = FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
+// Both faces are variable fonts: register the requested weights explicitly instead of
+// synthesizing them from a single default instance. Unbounded is the display face (section
+// headings, big numbers, title fallbacks); Azeret Mono carries every piece of text. Azeret's
+// default instance is Thin, so an unregistered weight would render the whole UI too light.
+val DisplayFont = FontFamily(listOf(200, 300, 400, 500, 600, 700, 800, 900).map { weight ->
+    Font(
+        R.font.unbounded,
+        weight = FontWeight(weight),
+        variationSettings = FontVariation.Settings(FontVariation.weight(weight))
+    )
 })
-val SpaceMonoFont = FontFamily(Font(R.font.space_mono), Font(R.font.space_mono_bold, FontWeight.Bold))
+val TextFont = FontFamily(listOf(200, 300, 400, 500, 600, 700, 800, 900).map { weight ->
+    Font(
+        R.font.azeret_mono,
+        weight = FontWeight(weight),
+        variationSettings = FontVariation.Settings(FontVariation.weight(weight))
+    )
+})

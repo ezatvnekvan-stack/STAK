@@ -41,7 +41,7 @@ import app.stak.nativeapp.data.net.text
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    label.uppercase(), fontFamily = SpaceMonoFont,
+                    label.uppercase(), fontFamily = TextFont,
                     fontSize = 8.5.sp, letterSpacing = .8.sp,
                     color = if (active) StakText else StakTextMuted,
                     maxLines = 1, overflow = TextOverflow.Ellipsis

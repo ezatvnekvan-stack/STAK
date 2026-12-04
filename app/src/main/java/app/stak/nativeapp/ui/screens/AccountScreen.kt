@@ -218,11 +218,11 @@ import app.stak.nativeapp.ui.components.StakTextField
 
 
 
-import app.stak.nativeapp.ui.theme.DotoFont
+import app.stak.nativeapp.ui.theme.DisplayFont
 
 
 
-import app.stak.nativeapp.ui.theme.SpaceMonoFont
+import app.stak.nativeapp.ui.theme.TextFont
 
 
 
@@ -770,7 +770,7 @@ private fun ConnectionsCard(
 
 
                 "Connections",
-                fontFamily = DotoFont,
+                fontFamily = DisplayFont,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 15.sp,
                 letterSpacing = 0.675.sp,
@@ -997,7 +997,7 @@ private fun ConnectionRow(label: String, detail: String, ok: Boolean, onClick: (
 
 
 
-        Text(label, fontFamily = SpaceMonoFont, fontWeight = FontWeight.SemiBold, fontSize=12.5.sp, color = StakText)
+        Text(label, fontFamily = TextFont, fontWeight = FontWeight.SemiBold, fontSize=12.5.sp, color = StakText)
 
 
 
@@ -1013,7 +1013,7 @@ private fun ConnectionRow(label: String, detail: String, ok: Boolean, onClick: (
 
 
 
-            fontFamily = SpaceMonoFont,
+            fontFamily = TextFont,
 
 
 
@@ -1199,7 +1199,7 @@ private fun SettingsDetail(
 
 
 
-                    fontFamily = SpaceMonoFont,
+                    fontFamily = TextFont,
 
 
 
@@ -1239,7 +1239,7 @@ private fun SettingsDetail(
 
 
 
-                fontFamily = DotoFont,
+                fontFamily = DisplayFont,
 
 
 
@@ -1481,7 +1481,7 @@ private fun SettingsDetail(
 
 
 
-                        Text("Home shelves", fontFamily = SpaceMonoFont, fontWeight = FontWeight.SemiBold, fontSize=13.5.sp, color = StakText)
+                        Text("Home shelves", fontFamily = TextFont, fontWeight = FontWeight.SemiBold, fontSize=13.5.sp, color = StakText)
 
 
 
@@ -1527,7 +1527,7 @@ private fun SettingsDetail(
 
                         Spacer(Modifier.height(16.dp))
 
-                        Text("Navigation", fontFamily = SpaceMonoFont, fontWeight = FontWeight.SemiBold, fontSize=13.5.sp, color = StakText)
+                        Text("Navigation", fontFamily = TextFont, fontWeight = FontWeight.SemiBold, fontSize=13.5.sp, color = StakText)
 
                         val navigation by viewModel.navigation.collectAsState()
 
@@ -1539,7 +1539,7 @@ private fun SettingsDetail(
 
                             if (nav !in listOf("home", "account")) SettingsToggle(label, "", nav in navigation) { viewModel.setNavigation(nav, it) }
 
-                            else Text(label, fontFamily = SpaceMonoFont, fontSize=12.5.sp, color = StakText, modifier = Modifier.padding(vertical = 12.dp))
+                            else Text(label, fontFamily = TextFont, fontSize=12.5.sp, color = StakText, modifier = Modifier.padding(vertical = 12.dp))
 
                             if (nav in navigation) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 
@@ -1571,7 +1571,7 @@ private fun SettingsDetail(
 
 
 
-                        Text("Catalog requests connect directly to Cinemeta or TMDb. Saved titles, settings and viewing progress stay on this device and travel with the encrypted backup file above.", fontFamily = SpaceMonoFont, fontSize=11.5.sp, lineHeight = 19.sp, color = StakTextMuted)
+                        Text("Catalog requests connect directly to Cinemeta or TMDb. Saved titles, settings and viewing progress stay on this device and travel with the encrypted backup file above.", fontFamily = TextFont, fontSize=11.5.sp, lineHeight = 19.sp, color = StakTextMuted)
 
 
 
@@ -1587,7 +1587,7 @@ private fun SettingsDetail(
 
 
 
-                            fontFamily = SpaceMonoFont,
+                            fontFamily = TextFont,
 
 
 
@@ -1643,7 +1643,7 @@ private fun monoStyle() = androidx.compose.ui.text.TextStyle(
 
 
 
-    fontFamily = SpaceMonoFont,
+    fontFamily = TextFont,
 
 
 
@@ -1727,7 +1727,7 @@ private fun AppearancePreview(accent: Long) {
 
 
 
-        Text("STAK", fontFamily = DotoFont, fontWeight = FontWeight.Black, fontSize = 27.sp, color = StakText)
+        Text("STAK", fontFamily = DisplayFont, fontWeight = FontWeight.Black, fontSize = 24.sp, color = StakText)
 
 
 
@@ -1735,7 +1735,7 @@ private fun AppearancePreview(accent: Long) {
 
 
 
-        Text("NATIVE APPEARANCE", fontFamily = SpaceMonoFont, fontSize = 9.sp, letterSpacing = 0.8.sp, color = StakTextMuted)
+        Text("NATIVE APPEARANCE", fontFamily = TextFont, fontSize = 9.sp, letterSpacing = 0.8.sp, color = StakTextMuted)
 
 
 
@@ -1811,7 +1811,7 @@ private fun AppearancePreview(accent: Long) {
 
 
 
-        Text("ACCENT", fontFamily = SpaceMonoFont, fontSize = 9.sp, letterSpacing = 0.8.sp, color = StakTextMuted)
+        Text("ACCENT", fontFamily = TextFont, fontSize = 9.sp, letterSpacing = 0.8.sp, color = StakTextMuted)
 
 
 
@@ -1899,7 +1899,7 @@ private fun ProviderRow(title: String, subtitle: String, active: Boolean) {
 
 
 
-            Text(title, fontFamily = SpaceMonoFont, fontWeight = FontWeight.SemiBold, fontSize=12.5.sp, color = StakText)
+            Text(title, fontFamily = TextFont, fontWeight = FontWeight.SemiBold, fontSize=12.5.sp, color = StakText)
 
 
 
@@ -1907,7 +1907,7 @@ private fun ProviderRow(title: String, subtitle: String, active: Boolean) {
 
 
 
-            Text(subtitle, fontFamily = SpaceMonoFont, fontSize=10.5.sp, color = StakTextMuted)
+            Text(subtitle, fontFamily = TextFont, fontSize=10.5.sp, color = StakTextMuted)
 
 
 
@@ -1959,7 +1959,7 @@ private fun FieldLabel(text: String) {
 
 
 
-    Text(text, fontFamily = SpaceMonoFont, fontSize=10.5.sp, color = StakTextMuted)
+    Text(text, fontFamily = TextFont, fontSize=10.5.sp, color = StakTextMuted)
 
 
 
@@ -2003,7 +2003,7 @@ private fun SettingsToggle(title: String, subtitle: String, checked: Boolean, on
 
 
 
-            Text(title, fontFamily = SpaceMonoFont, fontWeight = FontWeight.SemiBold, fontSize=12.5.sp, color = StakText)
+            Text(title, fontFamily = TextFont, fontWeight = FontWeight.SemiBold, fontSize=12.5.sp, color = StakText)
 
 
 
@@ -2011,7 +2011,7 @@ private fun SettingsToggle(title: String, subtitle: String, checked: Boolean, on
 
 
 
-            Text(subtitle, fontFamily = SpaceMonoFont, fontSize=10.5.sp, color = StakTextMuted)
+            Text(subtitle, fontFamily = TextFont, fontSize=10.5.sp, color = StakTextMuted)
 
 
 

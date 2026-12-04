@@ -52,12 +52,12 @@ fun DiscoverySelect(label: String, value: String, options: List<Pair<String,Stri
             ) {
                 if (label.isNotBlank()) Text(
                     label.uppercase(), Modifier.weight(1f),
-                    fontFamily = SpaceMonoFont, fontSize = 8.5.sp, letterSpacing = .9.sp, color = StakTextMuted, maxLines = 1
+                    fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .9.sp, color = StakTextMuted, maxLines = 1
                 ) else Spacer(Modifier.weight(1f))
                 if (classification && value.isNotBlank()) CertificationBadge(value)
                 else Text(
                     selectedText ?: options.find { it.first == value }?.second ?: value,
-                    fontFamily = SpaceMonoFont, fontSize = 12.sp, color = StakText,
+                    fontFamily = TextFont, fontSize = 12.sp, color = StakText,
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
                 Spacer(Modifier.width(6.dp))
@@ -66,14 +66,14 @@ fun DiscoverySelect(label: String, value: String, options: List<Pair<String,Stri
             Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .08f)))
         }
         GlassDropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 320.dp)) {
-            options.forEach { (id,name) -> DropdownMenuItem(text = { if(classification&&id.isNotBlank())CertificationBadge(name) else Text(name, fontFamily = SpaceMonoFont, fontSize=12.5.sp, color = if (id == value) StakText else StakTextMuted) }, onClick = { open = false; onChange(id) }) }
+            options.forEach { (id,name) -> DropdownMenuItem(text = { if(classification&&id.isNotBlank())CertificationBadge(name) else Text(name, fontFamily = TextFont, fontSize=12.5.sp, color = if (id == value) StakText else StakTextMuted) }, onClick = { open = false; onChange(id) }) }
         }
     }
 }
 
 @Composable
 private fun SectionLabel(label: String) {
-    Text(label.uppercase(), fontFamily = SpaceMonoFont, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, letterSpacing = .96.sp, color = StakText)
+    Text(label.uppercase(), fontFamily = TextFont, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, letterSpacing = .96.sp, color = StakText)
     Spacer(Modifier.height(12.dp))
 }
 
@@ -89,7 +89,7 @@ fun DiscoveryFilterSheet(type: String, value: DiscoveryFilters, genres: List<Dis
     PopupCard(onDismiss = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Filters", Modifier.weight(1f), fontFamily = DotoFont, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = StakText)
+                Text("Filters", Modifier.weight(1f), fontFamily = DisplayFont, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = StakText)
                 StakIconButton(onDismiss) { Icon(Lucide.X, "Close filters", tint = StakText, modifier = Modifier.size(18.dp)) }
             }
             Column(Modifier.fillMaxWidth().heightIn(max = 470.dp).verticalScroll(rememberScrollState())) {
@@ -101,7 +101,7 @@ fun DiscoveryFilterSheet(type: String, value: DiscoveryFilters, genres: List<Dis
                 StakTextField(languageQuery, { languageQuery = it }, "Find a language", modifier = Modifier.semantics { contentDescription = "Find a language" })
                 Spacer(Modifier.height(8.dp))
                 DiscoverySelect("Original language", draft.language, listOf("" to "Any language") + languages, { draft = draft.copy(language = it) })
-                if (languages.isEmpty()) Text("No matching language. Try a name or two-letter code.", fontFamily = SpaceMonoFont, fontSize = 10.sp, color = StakTextMuted, modifier = Modifier.padding(vertical = 6.dp))
+                if (languages.isEmpty()) Text("No matching language. Try a name or two-letter code.", fontFamily = TextFont, fontSize = 10.sp, color = StakTextMuted, modifier = Modifier.padding(vertical = 6.dp))
                 FilterGroupLabel("Release")
                 val decade = draft.yearFrom.takeIf { it.toIntOrNull()?.plus(9) == draft.yearTo.toIntOrNull() }.orEmpty()
                 DiscoverySelect("Decade", decade, listOf("" to "Any / custom range") + (2020 downTo 1900 step 10).map { it.toString() to "${it}s" }, { year -> draft = draft.copy(yearFrom = year, yearTo = year.toIntOrNull()?.plus(9)?.toString().orEmpty()) })
@@ -112,11 +112,11 @@ fun DiscoveryFilterSheet(type: String, value: DiscoveryFilters, genres: List<Dis
                 }
                 FilterGroupLabel("Ratings")
                 DiscoverySelect("Minimum IMDb rating", draft.imdbRating, listOf("" to "Any") + listOf("6","7","8","9").map { it to "$it+" }, { draft = draft.copy(imdbRating = it) })
-                Text("Uses the daily IMDb dataset. Titles without a rating are excluded.", fontFamily = SpaceMonoFont, fontSize = 10.sp, lineHeight = 16.sp, color = StakTextMuted, modifier = Modifier.padding(vertical = 8.dp))
+                Text("Uses the daily IMDb dataset. Titles without a rating are excluded.", fontFamily = TextFont, fontSize = 10.sp, lineHeight = 16.sp, color = StakTextMuted, modifier = Modifier.padding(vertical = 8.dp))
                 FilterGroupLabel("Your library")
                 FilterSwitch("Hide watched", draft.hideWatched) { draft = draft.copy(hideWatched = it) }
                 FilterSwitch("Hide known library titles", draft.hideLibrary) { draft = draft.copy(hideLibrary = it) }
-                if (validation != null) Text(validation, fontFamily = SpaceMonoFont, fontSize = 10.5.sp, lineHeight = 16.sp, color = StakAccentInk, modifier = Modifier.padding(vertical = 10.dp))
+                if (validation != null) Text(validation, fontFamily = TextFont, fontSize = 10.5.sp, lineHeight = 16.sp, color = StakAccentInk, modifier = Modifier.padding(vertical = 10.dp))
             }
             PopupDivider()
             Spacer(Modifier.height(12.dp))
@@ -130,12 +130,12 @@ fun DiscoveryFilterSheet(type: String, value: DiscoveryFilters, genres: List<Dis
 
 @Composable
 private fun FilterGroupLabel(label: String) {
-    Text(label.uppercase(), fontFamily = SpaceMonoFont, fontSize = 8.5.sp, letterSpacing = .9.sp, color = StakTextMuted, modifier = Modifier.padding(top = 14.dp, bottom = 2.dp))
+    Text(label.uppercase(), fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .9.sp, color = StakTextMuted, modifier = Modifier.padding(top = 14.dp, bottom = 2.dp))
 }
 @Composable
 private fun FilterSwitch(label: String, value: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onChange(!value) }, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, fontFamily = SpaceMonoFont, fontSize=11.5.sp, color = StakText, modifier = Modifier.weight(1f))
+        Text(label, fontFamily = TextFont, fontSize=11.5.sp, color = StakText, modifier = Modifier.weight(1f))
         Switch(value, onChange, modifier = Modifier.semantics { contentDescription = label })
     }
     Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha=.08f)))
@@ -145,7 +145,7 @@ private fun FilterSwitch(label: String, value: Boolean, onChange: (Boolean) -> U
 private fun SheetHeading(title: String, subtitle: String?, onDismiss: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, fontFamily = DotoFont, fontWeight = FontWeight.Black, fontSize = 26.sp, lineHeight = 31.2.sp, color = StakText, modifier = Modifier.weight(1f))
+            Text(title, fontFamily = DisplayFont, fontWeight = FontWeight.Black, fontSize = 22.sp, lineHeight = 26.sp, color = StakText, modifier = Modifier.weight(1f))
             IconButton(onDismiss, Modifier.size(48.dp)) { Icon(Lucide.X, "Close", tint = StakTextMuted, modifier = Modifier.size(18.dp)) }
         }
     }
@@ -172,8 +172,8 @@ fun DiscoveryServices(viewModel: DiscoverViewModel) {
             Spacer(Modifier.height(6.dp))
             InlineRetry(error.orEmpty(), "Retry services") { viewModel.refreshServices() }
             Spacer(Modifier.height(6.dp))
-        } else if (loading) Text("Loading services…", fontFamily = SpaceMonoFont, fontSize=11.sp, color = StakTextMuted)
-        if (filters.provider.isNotBlank() && !loading && error == null && selected == null) Text("This service is unavailable for the current region or media type. Clear it or choose another service.", fontFamily = SpaceMonoFont, fontSize=11.sp, lineHeight = 18.sp, color = StakTextMuted)
+        } else if (loading) Text("Loading services…", fontFamily = TextFont, fontSize=11.sp, color = StakTextMuted)
+        if (filters.provider.isNotBlank() && !loading && error == null && selected == null) Text("This service is unavailable for the current region or media type. Clear it or choose another service.", fontFamily = TextFont, fontSize=11.sp, lineHeight = 18.sp, color = StakTextMuted)
     }
     if (sheet) ModalBottomSheet(onDismissRequest = { sheet = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = StakSurface2, contentColor = StakText, dragHandle = null) {
         app.stak.nativeapp.ui.components.SmoothDialogWindow()
@@ -187,7 +187,7 @@ fun DiscoveryServices(viewModel: DiscoverViewModel) {
                 ServiceRow(DiscoveryOption("", "All services"), filters.provider.isBlank()) { viewModel.applyFilters(filters.copy(provider = "")); sheet = false; query = "" }
                 val matches = providers.filter { it.name.contains(query.trim(), true) }
                 matches.forEach { option -> ServiceRow(option, option.id in filters.provider.split('|')) { viewModel.applyFilters(filters.copy(provider = option.id)); sheet = false; query = "" } }
-                if (matches.isEmpty() && !loading) Text(if (error != null) "Services could not be loaded. Close this sheet and retry." else if (providers.isEmpty()) "No services available for this region and media type." else "No matching services. Try another name.", fontFamily = SpaceMonoFont, fontSize=11.sp, lineHeight = 18.sp, color = StakTextMuted)
+                if (matches.isEmpty() && !loading) Text(if (error != null) "Services could not be loaded. Close this sheet and retry." else if (providers.isEmpty()) "No services available for this region and media type." else "No matching services. Try another name.", fontFamily = TextFont, fontSize=11.sp, lineHeight = 18.sp, color = StakTextMuted)
             }
         }
     }
@@ -197,7 +197,7 @@ fun DiscoveryServices(viewModel: DiscoverViewModel) {
 private fun ServiceRow(option: DiscoveryOption, selected: Boolean, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).background(if (selected) Color(0x12FFFFFF) else Color.Transparent).clickable(onClick = onClick).padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (option.id.isNotBlank()) Box(Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xFF181818)), contentAlignment = Alignment.Center) { if (option.logo != null) AsyncImage(option.logo, null, modifier = Modifier.fillMaxSize()) else Text(option.name.take(3), fontSize = 9.sp, color = StakTextMuted) }
-        Text(option.name, fontFamily = SpaceMonoFont, fontSize=13.5.sp, color = StakText, modifier = Modifier.weight(1f))
+        Text(option.name, fontFamily = TextFont, fontSize=13.5.sp, color = StakText, modifier = Modifier.weight(1f))
         if (selected) Icon(Lucide.Check, null, tint = StakAccent, modifier = Modifier.size(16.dp))
     }
 }
@@ -205,7 +205,7 @@ private fun ServiceRow(option: DiscoveryOption, selected: Boolean, onClick: () -
 @Composable
 fun InlineRetry(message: String, action: String = "Retry", onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(StakSurface.copy(alpha=.55f)).border(1.dp,StakBorderSoft,RoundedCornerShape(12.dp)).padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-        Text(message,fontFamily=SpaceMonoFont,fontSize=11.5.sp,lineHeight=20.sp,color=StakTextSoft)
+        Text(message,fontFamily=TextFont,fontSize=11.5.sp,lineHeight=20.sp,color=StakTextSoft)
         StakButton(action,onClick,compact=true,variant=StakButtonVariant.Ghost)
     }
 }
@@ -218,12 +218,12 @@ fun InlineRetry(message: String, action: String = "Retry", onClick: () -> Unit) 
             val shape=RoundedCornerShape(12.dp)
             Box(Modifier.size(48.dp).clip(shape).background(Color(0xFF111214)).border(1.dp,if(active)Color.White.copy(alpha=.85f)else Color.White.copy(alpha=.08f),shape).clickable(enabled=enabled){onSelect(if(active)""else option.id)}.semantics{contentDescription=option.name;this.selected=active},contentAlignment=Alignment.Center){
                 if(option.logo!=null)AsyncImage(option.logo,null,contentScale=androidx.compose.ui.layout.ContentScale.Crop,modifier=Modifier.fillMaxSize())
-                else Text(option.name,fontFamily=SpaceMonoFont,fontSize=9.sp,maxLines=2,overflow=TextOverflow.Ellipsis,color=StakText,modifier=Modifier.padding(horizontal=6.dp).offset(y=(-2).dp))
+                else Text(option.name,fontFamily=TextFont,fontSize=9.sp,maxLines=2,overflow=TextOverflow.Ellipsis,color=StakText,modifier=Modifier.padding(horizontal=6.dp).offset(y=(-2).dp))
                 if(active)Box(Modifier.align(Alignment.BottomCenter).padding(bottom=3.dp).size(5.dp).clip(androidx.compose.foundation.shape.CircleShape).background(StakAccent))
             }
         }
         item{
-            Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF111214)).border(1.dp,StakBorder,RoundedCornerShape(12.dp)).clickable(onClick=onMore).semantics{contentDescription="All services"},contentAlignment=Alignment.Center){Text("More",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)}
+            Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF111214)).border(1.dp,StakBorder,RoundedCornerShape(12.dp)).clickable(onClick=onMore).semantics{contentDescription="All services"},contentAlignment=Alignment.Center){Text("More",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)}
         }
     }
 }

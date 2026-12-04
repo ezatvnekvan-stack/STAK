@@ -27,27 +27,34 @@ internal object TorviaLibrary {
     const val MovieTag = "stak-movies"
     const val SeriesTag = "stak-shows"
     private const val StatusPath = "/TorviaSearch/Status"
+
+    /**
+     * The library sync reports through the plugin's own status endpoint. Its `last` block
+     * carries the PascalCase `FinishedUtc`; the search status has no such field, which is why
+     * the chain used to sit through its whole timeout before refreshing.
+     */
+    private const val SyncStatusPath = "/PhoenicxTorBox/Status"
     private const val SyncPath = "/PhoenicxTorBox/Sync"
 
-    /** The two Jellyfin folders Torvia writes into; a targeted refresh only touches one of them. */
-    private const val MovieLibraryPath = "/media/Tags/stak-movies"
-    private const val SeriesLibraryPath = "/media/Tags/stak-shows"
-
     /** How often the chain asks the plugin whether the sync it started has finished. */
-    private const val PollMillis = 1_500L
+    private const val PollMillis = 800L
 
-    /** The plugin answers in a few seconds, so poll quickly at first and then back off. */
-    private const val FastPollMillis = 500L
-    private const val FastPollWindowMillis = 5_000L
+    /** The plugin answers in about two seconds, so poll quickly at first and then back off. */
+    private const val FastPollMillis = 300L
+    private const val FastPollWindowMillis = 3_000L
 
-    /** Set by an add, consumed by the next chain, so only that library folder is rescanned. */
-    @Volatile private var pendingPath: String? = null
+    /** Set by an add, consumed by the next chain, so it refreshes the library afterwards. */
+    @Volatile private var pendingAdd = false
 
-    /** Upper bound for the wait; the plugin syncs a handful of seconds, a huge one a minute. */
-    private const val ChainTimeoutMillis = 40_000L
+    /** Upper bound for the wait; a normal sync answers in about two seconds. */
+    private const val ChainTimeoutMillis = 20_000L
 
     /** How long the done/failed mark stays on the library header. */
     private const val MarkMillis = 1_600L
+
+    /** How long the Library list waits for the new title to become queryable in Jellyfin. */
+    private const val VisibilityPollMillis = 2_000L
+    private const val VisibilityTimeoutMillis = 90_000L
 
     enum class SyncState { Idle, Syncing, Done, Failed }
 
@@ -55,6 +62,13 @@ internal object TorviaLibrary {
     private val lock = Any()
     private var running: Job? = null
     private var lastOk = false
+
+    /** When the last chain finished successfully; the worker uses it to skip a completed add. */
+    @Volatile var lastSuccessAt: Long = 0L
+        private set
+
+    /** Set when an add arrives while a chain runs, so that chain repeats once for it. */
+    @Volatile private var queued = false
 
     /**
      * Shared with the Library header, so an add and a manual tap show the same spinner, and a
@@ -74,12 +88,29 @@ internal object TorviaLibrary {
      */
     suspend fun afterAdd(torrentId: String, series: Boolean) {
         if (torrentId.isBlank()) return
+        // The worker survives an app death; the in-app chain below is the fast path.
+        runCatching { LibrarySyncWorker.enqueue(NativeRuntime.context, torrentId, series) }
+        tag(torrentId, series)
+        pendingAdd = true
+        startSync()
+    }
+
+    private suspend fun tag(torrentId: String, series: Boolean) {
         val key = NativeRuntime.settings.torboxKey.orEmpty()
         if (key.isNotBlank()) {
             runCatching { DirectTorBoxMutations().setTags(key, torrentId, listOf(if (series) SeriesTag else MovieTag)) }
         }
-        pendingPath = if (series) SeriesLibraryPath else MovieLibraryPath
-        startSync()
+    }
+
+    /** Worker path: tags again (idempotent) and runs the chain to completion. */
+    suspend fun completeAdd(torrentId: String, series: Boolean) {
+        if (torrentId.isBlank()) return
+        tag(torrentId, series)
+        pendingAdd = true
+        start().join()
+        // The title may already be indexed (the in-app chain got that far before the process
+        // died), so the worker warms the newest entry unconditionally.
+        runCatching { JellyfinIntelligence.warmNewest() }
     }
 
     /** Starts the shared chain, or joins the one already running. Does not wait. */
@@ -99,15 +130,33 @@ internal object TorviaLibrary {
 
     private fun start(): Job = synchronized(lock) {
         val active = running
-        if (active != null && active.isActive) return active
+        if (active != null && active.isActive) {
+            // A tag added while the running sync was already under way would be missed;
+            // repeat the chain once the current pass ends.
+            queued = true
+            return active
+        }
         val job = scope.launch {
             state.value = SyncState.Syncing
-            val ok = runCatching { chain() }.getOrDefault(false)
-            lastOk = ok
+            var ok = false
+            while (true) {
+                queued = false
+                ok = runCatching { chain() }.getOrDefault(false)
+                lastOk = ok
+                if (ok) {
+                    revision.value = revision.value + 1
+                    lastSuccessAt = System.currentTimeMillis()
+                }
+                if (!queued) break
+            }
             state.value = if (ok) SyncState.Done else SyncState.Failed
-            if (ok) revision.value = revision.value + 1
-            delay(MarkMillis)
-            if (state.value != SyncState.Syncing) state.value = SyncState.Idle
+        }
+        // The done/failed mark lives outside the job so a new add can start immediately.
+        job.invokeOnCompletion {
+            scope.launch {
+                delay(MarkMillis)
+                if (state.value != SyncState.Syncing) state.value = SyncState.Idle
+            }
         }
         running = job
         job
@@ -118,21 +167,51 @@ internal object TorviaLibrary {
      * the add went into. A manual sync (no pending path) keeps the full library refresh.
      */
     private suspend fun chain(): Boolean {
-        val target = pendingPath
-        pendingPath = null
-        val before = status()?.lastFinished
+        val isAdd = pendingAdd
+        pendingAdd = false
+        val before = syncStatus()?.finishedUtc
+        val beforeMark = runCatching { JellyfinIntelligence.libraryMark() }.getOrNull()
+        val startedAt = java.time.Instant.now().minusSeconds(2)
         if (!sync()) return false
         val started = System.currentTimeMillis()
         val deadline = started + ChainTimeoutMillis
         while (System.currentTimeMillis() < deadline) {
             val elapsed = System.currentTimeMillis() - started
             delay(if (elapsed < FastPollWindowMillis) FastPollMillis else PollMillis)
-            val recent = status() ?: break
-            if (recent.lastFinished != null && recent.lastFinished != before) break
+            val recent = syncStatus() ?: continue
+            val stamp = recent.finishedUtc ?: continue
+            if (stamp == before) continue
+            // Without a previous stamp, accept only a finish that happened after this chain started.
+            val fresh = before != null || runCatching {
+                java.time.Instant.parse(stamp).isAfter(startedAt)
+            }.getOrDefault(true)
+            if (fresh) break
         }
-        val targeted = target != null && runCatching { JellyfinIntelligence.refreshPath(target) }.isSuccess
-        if (!targeted) runCatching { JellyfinIntelligence.scanLibraries() }
+        // A full library refresh is the only reliable way to make Jellyfin pick up a folder that
+        // was written during the plugin's own scan: Media/Updated on the library root is ignored,
+        // and the plugin scan misses that folder. The refresh takes about two seconds here; the
+        // new item's first stream probe runs in the same pass.
+        if (isAdd) runCatching { JellyfinIntelligence.scanLibraries() }
+        if (isAdd && beforeMark != null) scope.launch { awaitVisible(beforeMark) }
         return true
+    }
+
+    /**
+     * Reloads the Library list when the added title is actually queryable as a Movie or Series.
+     * The early revision bump only reloads the header; this one is what puts the new row on screen.
+     */
+    private suspend fun awaitVisible(before: JellyfinIntelligence.LibraryMark) {
+        val deadline = System.currentTimeMillis() + VisibilityTimeoutMillis
+        while (System.currentTimeMillis() < deadline) {
+            delay(VisibilityPollMillis)
+            val mark = runCatching { JellyfinIntelligence.libraryMark() }.getOrNull() ?: continue
+            if (mark.total != before.total || mark.newest != before.newest) {
+                revision.value = revision.value + 1
+                // Resolve the new title's streams now, so the first play in any client is instant.
+                runCatching { JellyfinIntelligence.warmNewest() }
+                return
+            }
+        }
     }
 
     /** POST /PhoenicxTorBox/Sync — needs an admin Jellyfin token; a refusal is not an error here. */
@@ -146,6 +225,23 @@ internal object TorviaLibrary {
                 DirectJellyfin.authorizationHeaders(token).forEach { (name, value) -> builder.header(name, value) }
                 DirectJellyfin.client.newCall(builder.build()).execute().use { response -> response.isSuccessful }
             }.getOrDefault(false)
+        }
+    }
+
+    /** Status of the library sync itself; null when Jellyfin or the plugin is unavailable. */
+    suspend fun syncStatus(): SyncStatus? {
+        val server = NativeRuntime.settings.jellyfinUrl.orEmpty().trimEnd('/')
+        val token = NativeRuntime.settings.jellyfinToken.orEmpty()
+        if (server.isBlank() || token.isBlank()) return null
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                val builder = Request.Builder().url(server + SyncStatusPath).get()
+                DirectJellyfin.authorizationHeaders(token).forEach { (name, value) -> builder.header(name, value) }
+                DirectJellyfin.client.newCall(builder.build()).execute().use { response ->
+                    if (!response.isSuccessful) return@use null
+                    parseSyncStatus(response.body?.string().orEmpty())
+                }
+            }.getOrNull()
         }
     }
 
@@ -174,3 +270,27 @@ internal object TorviaLibrary {
         }
     }
 }
+
+internal data class SyncStatus(
+    val finishedUtc: String?,
+    val ok: Boolean,
+    val added: Int,
+    val librariesScanned: Int,
+    val message: String?,
+)
+
+/**
+ * Parses `GET /PhoenicxTorBox/Status`. The plugin serialises its `last` block in PascalCase
+ * (`FinishedUtc`, `Ok`, `Added`, `LibrariesScanned`), unlike the search status endpoint.
+ */
+internal fun parseSyncStatus(body: String): SyncStatus? = runCatching {
+    val root = JsonParser.parseString(body).asJsonObject
+    val last = root.get("last")?.takeIf { it.isJsonObject }?.asJsonObject ?: return@runCatching null
+    SyncStatus(
+        finishedUtc = last.get("FinishedUtc")?.takeIf { it.isJsonPrimitive }?.asString,
+        ok = last.get("Ok")?.takeIf { it.isJsonPrimitive }?.asBoolean == true,
+        added = last.get("Added")?.takeIf { it.isJsonPrimitive }?.asInt ?: 0,
+        librariesScanned = last.get("LibrariesScanned")?.takeIf { it.isJsonPrimitive }?.asInt ?: 0,
+        message = last.get("Message")?.takeIf { it.isJsonPrimitive }?.asString,
+    )
+}.getOrNull()

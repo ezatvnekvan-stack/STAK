@@ -38,6 +38,7 @@ import app.stak.nativeapp.data.rules.autoAddMode
 import app.stak.nativeapp.data.rules.ServerEvent
 import app.stak.nativeapp.data.rules.WatchEpisode
 import app.stak.nativeapp.data.rules.watchEpisodeReason
+import app.stak.nativeapp.data.rules.watchEpisodeLabel
 import app.stak.nativeapp.data.rules.watchEventLabel
 import app.stak.nativeapp.data.rules.watchNeedsAttention
 import app.stak.nativeapp.data.rules.watchQuality
@@ -158,16 +159,16 @@ import app.stak.nativeapp.data.rules.watchStatusLabel
                 item(key="activity-header"){
                     Column(Modifier.padding(bottom=4.dp)){
                         StakGroupHeader("Activity")
-                        Text("Latest events reported by the server.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextMuted,modifier=Modifier.padding(bottom=4.dp))
+                        Text("Latest events reported by the server.",fontFamily=TextFont,fontSize=10.5.sp,color=StakTextMuted,modifier=Modifier.padding(bottom=4.dp))
                     }
                 }
                 items(events.take(8)){event->
                     Row(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalAlignment=Alignment.Top,horizontalArrangement=Arrangement.spacedBy(10.dp)){
                         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)){
-                            Text(watchEventLabel(event.kind),fontFamily=SpaceMonoFont,fontSize=11.5.sp,color=StakText)
-                            event.episode?.takeIf{it.isNotBlank()}?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=9.sp,color=StakTextMuted)}
+                            Text(watchEventLabel(event.kind),fontFamily=TextFont,fontSize=11.5.sp,color=StakText)
+                            event.episode?.takeIf{it.isNotBlank()}?.let{Text(it,fontFamily=TextFont,fontSize=9.sp,color=StakTextMuted)}
                         }
-                        Text(watchRelative(event.at,now),fontFamily=SpaceMonoFont,fontSize=9.sp,color=StakTextMuted)
+                        Text(watchRelative(event.at,now),fontFamily=TextFont,fontSize=9.sp,color=StakTextMuted)
                     }
                     HorizontalDivider(color=Color.White.copy(alpha=.07f))
                 }
@@ -188,8 +189,8 @@ internal data class AutoAddGroup(val label:String,val rules:List<WatchRuleModel>
 @Composable private fun AutoAddMessage(title:String,body:String,action:String,onClick:()->Unit){
     Column(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
         StakHairline()
-        Text(title,fontFamily=SpaceMonoFont,fontWeight=FontWeight.SemiBold,fontSize=11.5.sp,color=StakText)
-        Text(body,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)
+        Text(title,fontFamily=TextFont,fontWeight=FontWeight.SemiBold,fontSize=11.5.sp,color=StakText)
+        Text(body,fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)
         StakButton(action,onClick,compact=true,variant=StakButtonVariant.Ghost)
         StakHairline()
     }
@@ -199,7 +200,7 @@ internal data class AutoAddGroup(val label:String,val rules:List<WatchRuleModel>
     Row(Modifier.clip(RoundedCornerShape(8.dp)).border(1.dp,if(attention)StakAccent.copy(alpha=.6f) else Color.White.copy(alpha=.22f),RoundedCornerShape(8.dp))
         .nothingSignal(label).padding(horizontal=8.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
         Box(Modifier.size(4.dp).background(if(attention)StakAccent else StakText,RoundedCornerShape(2.dp)))
-        Text(label,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakText)
+        Text(label,fontFamily=TextFont,fontSize=11.sp,color=StakText)
     }
 }
 
@@ -240,15 +241,15 @@ internal data class AutoAddGroup(val label:String,val rules:List<WatchRuleModel>
     LaunchedEffect(rule.ruleId){WatchRules.loadEpisodes(rule.ruleId)}
     GlassDialog(onDismiss=onDismiss){
         Column(Modifier.fillMaxWidth().heightIn(max=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.78f).verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-            Text(rule.seriesName,fontFamily=DotoFont,fontSize=22.sp,color=StakText)
+            Text(rule.seriesName,fontFamily=DisplayFont,fontSize=19.sp,color=StakText)
             AutoAddBadge(autoAddMode(rule),watchNeedsAttention(rule,status))
-            Text(watchQuality(rule),fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)
-            Text("Updated: ${watchRelative(status?.fetchedAt?:0,now)}",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+            Text(watchQuality(rule),fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)
+            Text("Updated: ${watchRelative(status?.fetchedAt?:0,now)}",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
             status?.let{value->
-                if(value.nextCheck>0)Text("Next check: ${watchRelative(value.nextCheck,now)}",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
-                if(value.lastAdded>0)Text("Last added: ${watchRelative(value.lastAdded,now)}",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+                if(value.nextCheck>0)Text("Next check: ${watchRelative(value.nextCheck,now)}",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
+                if(value.lastAdded>0)Text("Last added: ${watchRelative(value.lastAdded,now)}",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
             }
-            if(issue!=null)Text("Connection unavailable. These are the last known episode states.",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+            if(issue!=null)Text("Connection unavailable. These are the last known episode states.",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
             FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
                 StakButton("Settings",onEdit,compact=true,enabled=!busy)
                 StakButton(if(rule.paused)"Resume" else "Pause",{scope.launch{busy=true;try{WatchRules.setPaused(rule.ruleId,!rule.paused);notice=WatchRules.issue.value?:"Change confirmed by watcher."}finally{busy=false}}},compact=true,enabled=!busy&&rule.pendingAction!="off")
@@ -260,34 +261,34 @@ internal data class AutoAddGroup(val label:String,val rules:List<WatchRuleModel>
                     finally{busy=false}}},compact=true,enabled=!busy&&!rule.paused&&rule.pendingAction!="off")
                 StakButton("View title",onOpenTitle,compact=true,variant=StakButtonVariant.Ghost)
             }
-            notice?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)}
+            notice?.let{Text(it,fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)}
             if(busy)StakLoadingProgress()
             if(rule.kind=="movie"){
-                Text("MOVIE",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
-                Text(followingSummary(rule,status,emptyList()),fontFamily=SpaceMonoFont,fontSize=11.5.sp,lineHeight=20.sp,color=StakTextMuted)
-                Text("A movie rule looks for one release. Only cached releases are added; nothing is deleted.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted)
+                Text("MOVIE",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
+                Text(followingSummary(rule,status,emptyList()),fontFamily=TextFont,fontSize=11.5.sp,lineHeight=20.sp,color=StakTextMuted)
+                Text("A movie rule looks for one release. Only cached releases are added; nothing is deleted.",fontFamily=TextFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted)
             }else{
-            Text("EPISODES",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
-            if(rows.isEmpty())Text("Episode details appear after a successful status update.",fontFamily=SpaceMonoFont,fontSize=11.5.sp,color=StakTextMuted)
+            Text("EPISODES",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
+            if(rows.isEmpty())Text("Episode details appear after a successful status update.",fontFamily=TextFont,fontSize=11.5.sp,color=StakTextMuted)
             rows.forEach{episode->
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable{selectedEpisode=if(selectedEpisode==episode.label)null else episode.label}.padding(vertical=10.dp)){
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                        Text(episode.label,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakText)
-                        Text(watchStatusLabel(episode.status),Modifier.weight(1f),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakText)
+                        Text(episode.label,fontFamily=TextFont,fontSize=11.sp,color=StakText)
+                        Text(watchEpisodeLabel(episode),Modifier.weight(1f),fontFamily=TextFont,fontSize=11.sp,color=StakText)
                         Icon(Lucide.ChevronDown,"Episode details",tint=StakTextMuted,modifier=Modifier.size(14.dp))
                     }
                     NothingExpand(selectedEpisode==episode.label){Column(Modifier.padding(top=10.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-                        Text(watchEpisodeReason(episode),fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)
+                        Text(watchEpisodeReason(episode),fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)
                         AutoAddStages(episode.status)
-                        Text("Last check: ${watchRelative(episode.lastCheck,now)}",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
-                        if(episode.nextCheck>0)Text("Next check: ${watchRelative(episode.nextCheck,now)}",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+                        Text("Last check: ${watchRelative(episode.lastCheck,now)}",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
+                        if(episode.nextCheck>0)Text("Next check: ${watchRelative(episode.nextCheck,now)}",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
                     }}
                 }
                 HorizontalDivider(color=Color.White.copy(alpha=.08f))
             }
             }
             StakButton(if(rule.pendingAction=="off")"Retry stop request" else if(rule.kind=="movie")"Stop following movie" else "Turn off Auto-add",{stop=true},compact=true,enabled=!busy,variant=StakButtonVariant.Destructive)
-            Text("Turning off keeps existing TorBox items and watcher history.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted)
+            Text("Turning off keeps existing TorBox items and watcher history.",fontFamily=TextFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted)
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End){StakButton("Close",onDismiss,compact=true,variant=StakButtonVariant.Ghost)}
     }
@@ -303,7 +304,7 @@ internal data class AutoAddGroup(val label:String,val rules:List<WatchRuleModel>
         listOf("Release","TorBox","Filter","Jellyfin").forEachIndexed{i,label->
             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)){
                 Box(Modifier.size(6.dp).nothingSignal(stage).background(if(i<=stage&&status!="connection_unavailable")StakText else Color.White.copy(alpha=.16f),RoundedCornerShape(2.dp)))
-                Text(label,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+                Text(label,fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
             }
         }
     }

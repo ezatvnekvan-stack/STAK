@@ -24,6 +24,43 @@ class HomeViewModel(private val repository: MediaRepository = MediaRepository(),
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
 
+    private val _heroItems = MutableStateFlow<List<MediaItem>>(emptyList())
+    val heroItems: StateFlow<List<MediaItem>> = _heroItems
+    private var heroJob: Job? = null
+    private var heroGeneration = 0
+
+    /**
+     * The classic hero is a random slice of the library, enriched with the same textless artwork,
+     * logo and certification the old global hero used. The raw Jellyfin items show first; the
+     * enriched list replaces them when the (cached) metadata arrives. Order is preserved.
+     */
+    fun loadHero(items: List<MediaItem>) {
+        val token = ++heroGeneration
+        heroJob?.cancel()
+        if (items.isEmpty()) {
+            _heroItems.value = emptyList()
+            return
+        }
+        _heroItems.value = items
+        heroJob = viewModelScope.launch {
+            val permits = kotlinx.coroutines.sync.Semaphore(2)
+            val enriched = items.map { item ->
+                async {
+                    val branded = try {
+                        permits.withPermit { brandLoader(item) }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        item
+                    }
+                    // TMDb may have no certification; keep the server's OfficialRating then.
+                    branded.copy(certification = branded.certification ?: item.certification)
+                }
+            }.awaitAll()
+            if (token == heroGeneration) _heroItems.value = enriched
+        }
+    }
+
     private val _comingUp=MutableStateFlow<ReleaseFeed?>(null);val comingUp:StateFlow<ReleaseFeed?> = _comingUp
     private val _comingLoading=MutableStateFlow(false);val comingLoading:StateFlow<Boolean> = _comingLoading
     private val _comingError=MutableStateFlow<String?>(null);val comingError:StateFlow<String?> = _comingError

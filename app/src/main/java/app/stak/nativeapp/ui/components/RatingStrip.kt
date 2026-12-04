@@ -75,7 +75,7 @@ private const val METACRITIC_PATH =
 }
 
 @Composable private fun Score(text: String) {
-    Text(text, fontFamily = SpaceMonoFont, fontSize = 13.5.sp, lineHeight = 18.sp, color = StakText, maxLines = 1)
+    Text(text, fontFamily = TextFont, fontSize = 13.5.sp, lineHeight = 18.sp, color = StakText, maxLines = 1)
 }
 
 @Composable private fun RatingDivider() {

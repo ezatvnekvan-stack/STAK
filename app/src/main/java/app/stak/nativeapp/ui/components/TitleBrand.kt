@@ -18,6 +18,6 @@ import app.stak.nativeapp.data.net.text
     var failed by remember(item.logo){mutableStateOf(false)}
     Box(modifier.height(height),contentAlignment=Alignment.BottomStart){
     if(item.logo!=null&&!failed)AsyncImage(item.logo,item.name,contentScale=ContentScale.Fit,alignment=Alignment.BottomStart,onError={failed=true},modifier=Modifier.fillMaxSize().testTag("title-logo-${item.mediaKey}"))
-    else Text(item.name.uppercase(),Modifier,fontFamily=DotoFont,fontWeight=FontWeight.ExtraBold,fontSize=20.sp,lineHeight=26.sp,letterSpacing=.5.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
+    else Text(item.name.uppercase(),Modifier,fontFamily=DisplayFont,fontWeight=FontWeight.ExtraBold,fontSize=18.sp,lineHeight=23.sp,letterSpacing=.5.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
     }
 }

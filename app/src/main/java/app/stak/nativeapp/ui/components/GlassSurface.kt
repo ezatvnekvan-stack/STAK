@@ -74,40 +74,36 @@ fun Modifier.recordGlassSource(source:GlassSource,view:android.view.View,key:(()
         content()
     }
 }
-/** Haze source and child share a window. Parent layers are replayed into that window before blurring. */
+/**
+ * Opaque dialog card: the same surface as the filter sheet (`PopupCard`), no backdrop blur.
+ * The blur/haze replay is gone on purpose; panels read as solid #0F1011 with a hairline.
+ */
 @Composable fun GlassDialog(onDismiss:()->Unit,content:@Composable ()->Unit){
-    val parent=LocalGlassSource.current
-    val useHaze=parent?.hazeState!=null
-    Dialog(onDismissRequest=onDismiss,properties=DialogProperties(usePlatformDefaultWidth=!useHaze)){
+    Dialog(onDismissRequest=onDismiss,properties=DialogProperties(usePlatformDefaultWidth=false)){
         SmoothDialogWindow()
         val view=LocalView.current
-        DisposableEffect(view){val window=(view.parent as? DialogWindowProvider)?.window;window?.setBackgroundDrawableResource(android.R.color.transparent);window?.setDimAmount(if(useHaze)0f else .12f);window?.setWindowAnimations(0);onDispose{}}
-        val layer=rememberGraphicsLayer();val source=remember(layer){GlassSource(layer,crossWindow=true,hazeState=if(useHaze)HazeState() else null)}
-        if(useHaze&&parent!=null){
-            DisposableEffect(parent){parent.requests.intValue++;onDispose{parent.requests.intValue--}}
-            val replayLayer=rememberGraphicsLayer();val replay=remember(replayLayer){GlassSource(replayLayer,crossWindow=true,hazeState=HazeState())}
-            var origin by remember{mutableStateOf(Offset.Zero)}
-            Box(Modifier.fillMaxSize().onGloballyPositioned{coordinates->val location=IntArray(2);view.getLocationOnScreen(location);origin=Offset(location[0].toFloat(),location[1].toFloat())+coordinates.positionInRoot()}.clickable(remember{MutableInteractionSource()},indication=null,onClick=onDismiss),contentAlignment=Alignment.Center){
-                Box(Modifier.matchParentSize().recordGlassSource(replay,view).drawBehind{
-                    val relative=origin-parent.origin.value
-                    if(parent.generation.longValue>=0)translate(-relative.x,-relative.y){drawLayer(parent.layer)}
-                })
-                Box(Modifier.matchParentSize().background(Color.Black.copy(alpha=.14f)))
-                CompositionLocalProvider(LocalGlassSource provides source){
-                    GlassSurface(Modifier.widthIn(max=560.dp).fillMaxWidth().padding(horizontal=28.dp).premiumEntrance().recordGlassSource(source,view).clickable(remember{MutableInteractionSource()},indication=null,onClick={}),source=replay){content()}
-                }
-            }
-        }else CompositionLocalProvider(LocalGlassSource provides source){GlassSurface(Modifier.fillMaxWidth().premiumEntrance().recordGlassSource(source,view),source=parent){content()}}
+        DisposableEffect(view){val window=(view.parent as? DialogWindowProvider)?.window;window?.setBackgroundDrawableResource(android.R.color.transparent);window?.setDimAmount(.62f);window?.setWindowAnimations(0);onDispose{}}
+        Box(
+            Modifier.fillMaxSize().clickable(remember{MutableInteractionSource()},indication=null,onClick=onDismiss),
+            contentAlignment=Alignment.Center
+        ){
+            Box(
+                Modifier.fillMaxWidth().padding(horizontal=12.dp).widthIn(max=460.dp)
+                    .premiumEntrance()
+                    .popupSurface(RoundedCornerShape(18.dp))
+                    .clickable(remember{MutableInteractionSource()},indication=null){}
+            ){ content() }
+        }
     }
 }
 @Composable fun GlassAlertDialog(onDismissRequest:()->Unit,title:@Composable ()->Unit,text:@Composable ()->Unit,confirmButton:@Composable ()->Unit,dismissButton:(@Composable ()->Unit)?=null,containerColor:Color=Color.Transparent){
     PopupCard(onDismiss=onDismissRequest){
         CompositionLocalProvider(
             LocalContentColor provides app.stak.nativeapp.ui.theme.StakText,
-            androidx.compose.material3.LocalTextStyle provides androidx.compose.ui.text.TextStyle(fontFamily=app.stak.nativeapp.ui.theme.SpaceMonoFont,fontSize=12.5.sp,lineHeight=21.sp)
+            androidx.compose.material3.LocalTextStyle provides androidx.compose.ui.text.TextStyle(fontFamily=app.stak.nativeapp.ui.theme.TextFont,fontSize=12.5.sp,lineHeight=21.sp)
         ){
             Column(Modifier.fillMaxWidth().heightIn(max=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.8f).padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
-                androidx.compose.material3.ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontFamily=app.stak.nativeapp.ui.theme.DotoFont,fontSize=18.sp,lineHeight=24.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.Bold)){title()}
+                androidx.compose.material3.ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontFamily=app.stak.nativeapp.ui.theme.DisplayFont,fontSize=16.sp,lineHeight=21.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.Bold)){title()}
                 Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){text()}
                 androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp,androidx.compose.ui.Alignment.End),verticalArrangement=Arrangement.spacedBy(4.dp)){dismissButton?.invoke();confirmButton()}
             }
@@ -116,5 +112,8 @@ fun Modifier.recordGlassSource(source:GlassSource,view:android.view.View,key:(()
 }
 @Composable fun GlassDropdownMenu(expanded:Boolean,onDismissRequest:()->Unit,modifier:Modifier=Modifier,containerColor:Color=Color.Transparent,content:@Composable ColumnScope.()->Unit){
     if(expanded)PauseCinematicMotion()
-    DropdownMenu(expanded,onDismissRequest,modifier=modifier,containerColor=Color.Transparent,tonalElevation=0.dp,shadowElevation=0.dp){GlassSurface{Column(content=content)}}
+    DropdownMenu(expanded,onDismissRequest,modifier=modifier,containerColor=Color.Transparent,tonalElevation=0.dp,shadowElevation=0.dp){
+        // Opaque popup surface, not the blurred backdrop: menus must read the same as the filter sheet.
+        Column(Modifier.popupSurface(RoundedCornerShape(12.dp)).padding(vertical = 4.dp)){content()}
+    }
 }

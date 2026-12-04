@@ -41,7 +41,7 @@ internal fun StakHairline(alpha: Float = .08f) {
     Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = alpha)))
 }
 
-/** Header + section bar, identical on Jellyfin, TorBox and Auto-add. */
+/** Header with the source pill, identical on Jellyfin, TorBox, Auto-add and the Series Center. */
 @Composable
 internal fun LibraryTopBar(
     section: String,
@@ -52,72 +52,8 @@ internal fun LibraryTopBar(
     actions: @Composable (onClose: () -> Unit) -> Unit = {}
 ) {
     Column {
-        LibraryHeader(actions, syncState, onSync)
-        Spacer(Modifier.height(10.dp))
-        StakSectionBar(section, onSection, autoAddBadge)
-        Spacer(Modifier.height(14.dp))
-    }
-}
-
-/**
- * The library's primary navigation as one glass bar: three cells, hairline
- * dividers and a white underline on the selected cell. Red appears only as a
- * count when a section needs attention.
- */
-@Composable
-internal fun StakSectionBar(
-    current: String,
-    onSelect: (String) -> Unit,
-    autoAddBadge: String? = null,
-    modifier: Modifier = Modifier
-) {
-    GlassBarSurface(modifier.fillMaxWidth()) {
-        StakSectionCell("JELLYFIN", current == "jellyfin", null, Modifier.weight(1f)) { onSelect("jellyfin") }
-        GlassBarDivider()
-        StakSectionCell("TORBOX", current == "torbox", null, Modifier.weight(1f)) { onSelect("torbox") }
-        GlassBarDivider()
-        StakSectionCell("AUTO-ADD", current == "autoadd", autoAddBadge, Modifier.weight(1f)) { onSelect("autoadd") }
-    }
-}
-
-@Composable
-private fun StakSectionCell(
-    label: String,
-    selected: Boolean,
-    badge: String?,
-    modifier: Modifier,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier
-            .height(40.dp)
-            .clickable(role = Role.Tab, onClick = onClick)
-            .semantics {
-                contentDescription = label.lowercase().replaceFirstChar { it.uppercase() }
-                stateDescription = if (selected) "Selected" else "Not selected"
-            },
-        contentAlignment = Alignment.Center
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Text(
-                label,
-                fontFamily = SpaceMonoFont, fontSize = 8.5.sp, letterSpacing = .9.sp,
-                color = if (selected) StakText else StakTextMuted, maxLines = 1
-            )
-            if (!badge.isNullOrBlank()) {
-                Text(badge, fontFamily = SpaceMonoFont, fontSize = 8.5.sp, letterSpacing = .6.sp, color = StakAccent, maxLines = 1)
-            }
-        }
-        Box(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .width(26.dp)
-                .height(2.dp)
-                .background(if (selected) StakText else Color.Transparent)
-        )
+        LibraryHeader(actions, syncState, onSync, section, onSection, autoAddBadge)
+        Spacer(Modifier.height(12.dp))
     }
 }
 
@@ -132,12 +68,12 @@ internal fun StakCountLine(
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             left.uppercase(), Modifier.weight(1f),
-            fontFamily = SpaceMonoFont, fontSize = 9.5.sp, letterSpacing = 1.sp,
+            fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = 1.sp,
             color = StakTextMuted, maxLines = 1
         )
         if (!right.isNullOrBlank()) Text(
             right.uppercase(),
-            fontFamily = SpaceMonoFont, fontSize = 9.5.sp, letterSpacing = .8.sp,
+            fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = .8.sp,
             color = rightColor, maxLines = 1
         )
     }
@@ -157,7 +93,7 @@ internal fun StakGroupHeader(label: String, count: Int? = null, accent: Boolean 
         )
         if (count != null && count > 0) Text(
             "$count",
-            fontFamily = SpaceMonoFont, fontSize = 9.5.sp, letterSpacing = .8.sp,
+            fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = .8.sp,
             color = if (accent) StakAccent else StakTextMuted
         )
     }
@@ -214,7 +150,7 @@ internal fun StakToolRow(
             Box(Modifier.weight(1f)) {
                 if (query.isEmpty()) Text(
                     placeholder,
-                    fontFamily = SpaceMonoFont, fontSize = 11.5.sp, color = StakTextFaint,
+                    fontFamily = TextFont, fontSize = 11.5.sp, color = StakTextFaint,
                     maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 androidx.compose.foundation.text.BasicTextField(
@@ -223,7 +159,7 @@ internal fun StakToolRow(
                     enabled = enabled,
                     singleLine = true,
                     textStyle = androidx.compose.ui.text.TextStyle(
-                        fontFamily = SpaceMonoFont, fontSize = 12.sp, color = StakText
+                        fontFamily = TextFont, fontSize = 12.sp, color = StakText
                     ),
                     cursorBrush = androidx.compose.ui.graphics.SolidColor(StakAccent),
                     visualTransformation = if (ghost.isNullOrEmpty()) androidx.compose.ui.text.input.VisualTransformation.None else androidx.compose.ui.text.input.VisualTransformation { text ->
@@ -281,7 +217,7 @@ private fun LibraryBarCell(
         }
         if (label != null) {
             if (icon != null) Spacer(Modifier.width(6.dp))
-            Text(label, fontFamily = SpaceMonoFont, fontSize = 8.5.sp, letterSpacing = .8.sp, color = StakText, maxLines = 1)
+            Text(label, fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .8.sp, color = StakText, maxLines = 1)
         }
     }
 }
@@ -309,7 +245,7 @@ internal fun StakSegments(
             ) {
                 Text(
                     option.second.uppercase(),
-                    fontFamily = SpaceMonoFont, fontSize = 8.5.sp, letterSpacing = .8.sp,
+                    fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .8.sp,
                     color = if (on) StakText else StakTextMuted, maxLines = 1
                 )
                 Box(
@@ -333,7 +269,12 @@ internal fun StakPosterTile(
     artworkModifier: Modifier = Modifier,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier.fillMaxWidth().clickable(onClick = onClick)) {
+    val press = rememberPressMotion()
+    Column(modifier.fillMaxWidth().pressMotion(press).clickable(
+        interactionSource = press.source,
+        indication = androidx.compose.foundation.LocalIndication.current,
+        onClick = onClick
+    )) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(2f / 3f)
                 .then(artworkModifier)
@@ -353,11 +294,11 @@ internal fun StakPosterTile(
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            title, fontFamily = SpaceMonoFont, fontSize = 10.5.sp, lineHeight = 14.5.sp, color = StakText,
-            maxLines = 2, minLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            title, fontFamily = TextFont, fontSize = 10.5.sp, lineHeight = 14.5.sp, color = StakText,
+            maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
         if (!meta.isNullOrBlank()) Text(
-            meta, fontFamily = SpaceMonoFont, fontSize = 9.sp, color = StakTextMuted,
+            meta, fontFamily = TextFont, fontSize = 9.sp, color = StakTextMuted,
             maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
     }
@@ -392,13 +333,13 @@ internal fun StakRow(
             LibraryArtwork(poster, title, Modifier.width(artworkWidth.dp).height(artworkHeight.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    title, fontFamily = SpaceMonoFont, fontWeight = FontWeight.SemiBold,
+                    title, fontFamily = TextFont, fontWeight = FontWeight.SemiBold,
                     fontSize = 12.5.sp, lineHeight = 18.sp, color = StakText,
                     maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 meta.filter { it.isNotBlank() }.forEach { line ->
                     Text(
-                        line, fontFamily = SpaceMonoFont, fontSize = 10.sp, lineHeight = 15.sp,
+                        line, fontFamily = TextFont, fontSize = 10.sp, lineHeight = 15.sp,
                         color = StakTextMuted, maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
@@ -427,10 +368,10 @@ internal fun StakSheetRow(
         ) {
             Text(
                 label.uppercase(), Modifier.weight(1f),
-                fontFamily = SpaceMonoFont, fontSize = 8.5.sp, letterSpacing = .9.sp, color = StakTextMuted
+                fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .9.sp, color = StakTextMuted
             )
             if (!value.isNullOrBlank()) Text(
-                value, fontFamily = SpaceMonoFont, fontSize = 12.sp, color = StakText,
+                value, fontFamily = TextFont, fontSize = 12.sp, color = StakText,
                 maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
             trailing?.invoke()
@@ -468,6 +409,7 @@ internal fun StakSkeleton(count: Int = 6, modifier: Modifier = Modifier) {
 internal fun StakSortAction(
     current: String,
     options: List<Pair<String, String>>,
+    semanticsLabel: String = "Sort library",
     onSelect: (String) -> Unit
 ) {
     var open by remember { mutableStateOf(false) }
@@ -475,12 +417,12 @@ internal fun StakSortAction(
     Box {
         Row(
             Modifier.height(30.dp).clickable(role = Role.Button) { open = true }
-                .semantics { contentDescription = "Sort library, currently $label" }
+                .semantics { contentDescription = "$semanticsLabel, currently $label" }
                 .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                label.uppercase(), fontFamily = SpaceMonoFont, fontSize = 9.5.sp,
+                label.uppercase(), fontFamily = TextFont, fontSize = 9.5.sp,
                 letterSpacing = .8.sp, color = StakTextMuted, maxLines = 1
             )
             Spacer(Modifier.width(4.dp))
@@ -510,7 +452,7 @@ internal fun StakActionCell(
     ) {
         Text(
             label.uppercase(),
-            fontFamily = SpaceMonoFont, fontSize = 8.5.sp, letterSpacing = .8.sp,
+            fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .8.sp,
             color = when {
                 !enabled -> StakTextFaint
                 destructive -> StakAccent

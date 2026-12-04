@@ -26,7 +26,7 @@ class TitleMetadataTest {
         val detail = catalog.details("movie", "tmdb:42")
         assertEquals("tt1234567",detail.item.imdbId); assertEquals("PG-13",detail.certification)
         assertEquals("Actor",detail.cast.single().name); assertTrue(detail.crew.single().role.contains("Director")); assertTrue(detail.crew.single().role.contains("Writer"))
-        assertTrue(detail.logo!!.endsWith("/logo.png")); assertEquals("https://www.youtube.com/watch?v=realTrailer",detail.trailerUrl)
+        assertEquals("https://images.metahub.space/logo/medium/tt1234567/img", detail.logo); assertEquals("https://www.youtube.com/watch?v=realTrailer",detail.trailerUrl)
         assertEquals(listOf("Earlier","Later"),detail.collection.map { it.name }); assertEquals("Related",detail.related.single().name)
         assertTrue(detail.gallery.single().endsWith("/image.jpg")); assertNull(detail.imdbRating)
     }

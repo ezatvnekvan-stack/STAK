@@ -29,7 +29,7 @@ import app.stak.nativeapp.data.net.text
     PopupCard(onDismiss=onDismiss) {
         Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Text("Library filters",Modifier.weight(1f),fontFamily=DotoFont,fontWeight=FontWeight.Bold,fontSize=18.sp,color=StakText)
+                Text("Library filters",Modifier.weight(1f),fontFamily=DisplayFont,fontWeight=FontWeight.Bold,fontSize=16.sp,color=StakText)
                 StakIconButton(onDismiss){Icon(Lucide.X,"Close filters",tint=StakText,modifier=Modifier.size(18.dp))}
             }
             Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(0.dp)) {

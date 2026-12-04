@@ -41,6 +41,8 @@ internal object CinematicArtwork {
     }
 
     fun logo(images: JsonObject?, fallback: String? = null): String? {
+        // Deprecated: the hero, Details and Continue cards use a clean metahub wordmark; this
+        // lockup-preferring helper stays only for older call sites.
         val logos = images?.objects("logos").orEmpty()
         val english = logos.filter { it.text("iso_639_1") == "en" }
         val neutral = logos.filter { it.text("iso_639_1").isNullOrBlank() }
@@ -50,8 +52,6 @@ internal object CinematicArtwork {
             return if (height > 0) width / height else 0.0
         }
         fun clean(group: List<JsonObject>) = group.filter { ratio(it) >= 2.5 }
-        // Branded lockups (studio mark + title) are the preferred look on Details; a plain
-        // wordmark is the fallback when the provider has no lockup.
         fun lockup(group: List<JsonObject>) = group.filter { ratio(it) in 1.1..3.0 }
         fun bestOf(group: List<JsonObject>) = best(group)
         return image(bestOf(lockup(english))) ?: image(bestOf(lockup(neutral)))

@@ -68,7 +68,7 @@ private class LightPhase(var value:Float=.22f)
     val global=LocalCinematicMotion.current
     val enabled=LocalCinematicEnabled.current
     val moving=enabled&&!LocalReducedMotion.current&&lifecycle.isAtLeast(Lifecycle.State.RESUMED)&&!paused()&&global?.busy!=true
-    val phase=if(moving){val offset=remember{StartOffset((memory.value*32000).toInt(),StartOffsetType.FastForward)};rememberInfiniteTransition(label="cinematic-light").animateFloat(0f,1f,infiniteRepeatable(tween(32000,easing=LinearEasing),RepeatMode.Restart,offset),label="light-drift")}else rememberUpdatedState(memory.value)
+    val phase=if(moving){val offset=remember{StartOffset((memory.value*32000).toInt(),StartOffsetType.FastForward)};rememberInfiniteTransition(label="cinematic-light").animateFloat(0f,1f,infiniteRepeatable(tween(StakMotion.DriftMax,easing=LinearEasing),RepeatMode.Restart,offset),label="light-drift")}else rememberUpdatedState(memory.value)
     Box(modifier.fillMaxSize().graphicsLayer().drawWithCache{
         val base=cinemaPalette(tint.value).background
         val image=softLight

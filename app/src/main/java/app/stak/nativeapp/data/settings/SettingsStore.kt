@@ -137,6 +137,10 @@ class SettingsStore(context: Context, namespace:String = "") {
     var imdbRatingsKeepFiles:Boolean
         get()=prefs.getBoolean("imdb_ratings_keep_files",true)
         set(value)=prefs.edit().putBoolean("imdb_ratings_keep_files",value).apply()
+    /** Set once the one-time playback warm-up sweep has resolved every library title. */
+    var libraryWarmDone:Boolean
+        get()=prefs.getBoolean("library_warm_done",false)
+        set(value)=prefs.edit().putBoolean("library_warm_done",value).apply()
     /** IMDb ids the next daily download should keep. */
     var imdbRatingsWantedJson:String?
         get()=prefs.getString("imdb_ratings_wanted_v1",null)

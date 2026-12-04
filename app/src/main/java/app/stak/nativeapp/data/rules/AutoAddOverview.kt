@@ -95,12 +95,22 @@ fun watchStatusLabel(status:String):String=when(status){
     else->"Waiting for an update"
 }
 
+/** Episode rows reuse the "paused" status for seasons outside the rule's scope. */
+fun watchEpisodeLabel(row:WatchEpisode):String {
+    val detail=row.detail.lowercase()
+    return when {
+        row.status=="paused"&&"outside the selected" in detail->"Outside your seasons"
+        else->watchStatusLabel(row.status)
+    }
+}
+
 fun watchEpisodeReason(row:WatchEpisode):String {
     val text=row.detail.lowercase()
     return when {
         row.status=="connection_unavailable"->"A connected service could not be reached. Your rule remains saved."
         row.status=="waiting_torbox_cache"->"A release must be cached before it can be added."
         row.status=="available_jellyfin"->"This episode has been verified in your Jellyfin library."
+        row.status=="paused"&&"outside the selected" in text->"This episode sits outside the seasons selected for this rule, so auto-add skips it."
         row.status=="paused"->"No new releases will be added while paused."
         "resolution" in text||"2160" in text||"1080" in text->"Available releases do not meet your resolution setting."
         "atmos" in text->"No release with the required Atmos audio has been verified."

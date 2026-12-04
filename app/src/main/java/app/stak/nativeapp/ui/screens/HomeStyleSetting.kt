@@ -30,10 +30,10 @@ fun HomeStyleSetting(settings: SettingsStore = NativeRuntime.settings) {
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text("Home style", fontFamily = DotoFont, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = StakText)
+            Text("Home style", fontFamily = DisplayFont, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = StakText)
             Text(
                 if (style == "wall") "Library wall" else "Classic shelves",
-                fontFamily = SpaceMonoFont, fontSize = 11.sp, color = StakTextMuted
+                fontFamily = TextFont, fontSize = 11.sp, color = StakTextMuted
             )
         }
         StakSegments(
@@ -46,7 +46,7 @@ fun HomeStyleSetting(settings: SettingsStore = NativeRuntime.settings) {
                 "Your library as one poster wall: a continue insert, the Coming band after the third row, and long-press to expand a title in place. No hero, no shelves."
             else
                 "The rotating hero and the curated shelves: Up next, Coming up, Most anticipated, For you and Trending. Use this for discovery on the home screen.",
-            fontFamily = SpaceMonoFont, fontSize = 10.5.sp, lineHeight = 17.sp, color = StakTextMuted
+            fontFamily = TextFont, fontSize = 10.5.sp, lineHeight = 17.sp, color = StakTextMuted
         )
     }
 }

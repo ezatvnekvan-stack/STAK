@@ -55,11 +55,11 @@ fun ListsScreen(onOpenTitle:(MediaItem,String)->Unit,sharedScope:SharedTransitio
                         Spacer(Modifier.weight(1f))
                         StakButton(if(state.saved.any{it.id==current.id})"Saved"else "Save list",{viewModel.toggleSaved(current)},compact=true,icon=Lucide.Bookmark)
                     }
-                    Text(current.name,fontFamily=DotoFont,fontWeight=FontWeight.ExtraBold,fontSize=20.sp,lineHeight=26.sp,color=StakText)
-                    Text("${current.owner} · ${current.count} items",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)
+                    Text(current.name,fontFamily=DisplayFont,fontWeight=FontWeight.ExtraBold,fontSize=18.sp,lineHeight=23.sp,color=StakText)
+                    Text("${current.owner} · ${current.count} items",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)
                     current.description?.takeIf{it.isNotBlank()}?.let{description->
                         var expanded by androidx.compose.runtime.saveable.rememberSaveable(current.id){mutableStateOf(false)}
-                        Text(description,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=19.sp,color=StakTextSoft,maxLines=if(expanded)Int.MAX_VALUE else 3,overflow=TextOverflow.Ellipsis)
+                        Text(description,fontFamily=TextFont,fontSize=11.sp,lineHeight=19.sp,color=StakTextSoft,maxLines=if(expanded)Int.MAX_VALUE else 3,overflow=TextOverflow.Ellipsis)
                         if(description.length>140)StakButton(if(expanded)"Read less"else "Read more",{expanded=!expanded},compact=true,variant=StakButtonVariant.Ghost)
                     }
                 }
@@ -76,7 +76,7 @@ fun ListsScreen(onOpenTitle:(MediaItem,String)->Unit,sharedScope:SharedTransitio
                 var media by remember(item){mutableStateOf(item)}
                 LaunchedEffect(item.id){kotlinx.coroutines.delay(80);media=viewModel.artwork(item)}
                 val key="public-list-${current.id}-${item.type}-${item.mediaKey}"
-                StakPosterTile(poster=media.poster,title=media.name,meta=listOfNotNull(media.year,if(media.isSeries)"Series" else "Movie").joinToString(" · "),watched=item.mediaKey in watchIds||item.id in watchIds,progress=0f,onClick={onOpenTitle(media,key)},artworkModifier=Modifier.stakSharedElement(sharedScope,animatedScope,key))
+                StakPosterTile(poster=media.poster,title=media.name,meta=listOfNotNull(media.year,if(media.isSeries)"Series" else "Movie").joinToString(" · "),watched=item.mediaKey in watchIds||item.id in watchIds,progress=0f,onClick={onOpenTitle(media,key)},modifier=stakItemMotion(),artworkModifier=Modifier.stakSharedElement(sharedScope,animatedScope,key))
             }
         }
         if(state.loading)item(span={GridItemSpan(maxLineSpan)}){StakSkeleton(4,Modifier.padding(horizontal=16.dp))}
@@ -95,14 +95,14 @@ fun ListsScreen(onOpenTitle:(MediaItem,String)->Unit,sharedScope:SharedTransitio
         Row(Modifier.fillMaxWidth().height(138.dp),horizontalArrangement=Arrangement.spacedBy(3.dp)){
             repeat(3){index->Box(Modifier.weight(1f).fillMaxHeight().background(Color.White.copy(alpha=.035f))){
                 val artwork=previews.getOrNull(index)?.poster
-                if(artwork==null)Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text("STAK",fontFamily=DotoFont,fontSize=18.sp,color=StakTextFaint)}
+                if(artwork==null)Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text("STAK",fontFamily=DisplayFont,fontSize=18.sp,color=StakTextFaint)}
                 else StakArtwork(artwork,null,Modifier.fillMaxSize())
             }}
         }
         Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){
-                Text(list.name,fontFamily=SpaceMonoFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
-                Text("${list.owner} · ${list.count} items",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Text(list.name,fontFamily=TextFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
+                Text("${list.owner} · ${list.count} items",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
             StakButton(if(saved)"Saved"else "Save",onSave,compact=true,icon=Lucide.Bookmark,iconTint=if(saved)StakAccent else StakTextMuted)
         }

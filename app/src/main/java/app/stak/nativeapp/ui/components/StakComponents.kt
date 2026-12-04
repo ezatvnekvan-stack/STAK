@@ -68,8 +68,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import app.stak.nativeapp.data.MediaItem
-import app.stak.nativeapp.ui.theme.DotoFont
-import app.stak.nativeapp.ui.theme.SpaceMonoFont
+import app.stak.nativeapp.ui.theme.DisplayFont
+import app.stak.nativeapp.ui.theme.TextFont
 import app.stak.nativeapp.ui.theme.StakAccent
 import app.stak.nativeapp.ui.theme.StakAccentSoft
 import app.stak.nativeapp.ui.theme.StakBorder
@@ -111,7 +111,7 @@ fun StakToast(text: String, modifier: Modifier = Modifier) {
     ) {
         Box(Modifier.size(6.dp).clip(CircleShape).background(StakAccent))
         Spacer(Modifier.width(8.dp))
-        Text(text, fontFamily = SpaceMonoFont, fontSize = 10.sp, color = StakTextSoft)
+        Text(text, fontFamily = TextFont, fontSize = 10.sp, color = StakTextSoft)
     }
 }
 
@@ -121,18 +121,33 @@ fun StakSectionHeader(
     title: String,
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
-    onAction: (() -> Unit)? = null
+    onAction: (() -> Unit)? = null,
+    subtitle: String? = null
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            title.uppercase(),
-            style = app.stak.nativeapp.ui.theme.StakType.Group,
-            color = StakText
-        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                title.uppercase(),
+                style = app.stak.nativeapp.ui.theme.StakType.Group,
+                color = StakText
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    subtitle.uppercase(),
+                    fontFamily = TextFont,
+                    fontSize = 9.sp,
+                    lineHeight = 12.sp,
+                    letterSpacing = .9.sp,
+                    color = StakTextMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
         if (actionLabel != null && onAction != null) {
             Row(
                 modifier = Modifier
@@ -144,7 +159,7 @@ fun StakSectionHeader(
             ) {
                 Text(
                     actionLabel.uppercase(),
-                    fontFamily = SpaceMonoFont,
+                    fontFamily = TextFont,
                     fontWeight = FontWeight.Normal,
                     fontSize = 10.sp,
                     letterSpacing = 1.sp,
@@ -196,7 +211,7 @@ fun StakProgress(value:Float,modifier:Modifier=Modifier,height:Int=6,color:Color
 
 @Composable
 fun StakLoadingProgress(modifier:Modifier=Modifier) {
-    val phase=if(!nothingLoopEnabled())androidx.compose.runtime.rememberUpdatedState(.7f) else rememberInfiniteTransition(label="segmented-loading").animateFloat(0f,1.4f,infiniteRepeatable(tween(1300,easing=LinearEasing),RepeatMode.Restart),label="loading-position")
+    val phase=if(!nothingLoopEnabled())androidx.compose.runtime.rememberUpdatedState(.7f) else rememberInfiniteTransition(label="segmented-loading").animateFloat(0f,1.4f,infiniteRepeatable(tween(StakMotion.Loading,easing=LinearEasing),RepeatMode.Restart),label="loading-position")
     androidx.compose.foundation.Canvas(modifier.fillMaxWidth().height(4.dp).then(Modifier.semantics{progressBarRangeInfo=androidx.compose.ui.semantics.ProgressBarRangeInfo.Indeterminate})) {
         val step=9.dp.toPx();val radius=size.height/2
         repeat(7){index->
@@ -220,13 +235,13 @@ fun StakTextField(
     secret: Boolean = false,
     height: Int = 48,
     onSubmit: (() -> Unit)? = null,
-    textStyle: TextStyle = TextStyle(fontFamily = SpaceMonoFont, fontSize=12.5.sp, color = StakText),
+    textStyle: TextStyle = TextStyle(fontFamily = TextFont, fontSize=12.5.sp, color = StakText),
     keyboardType: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
     enabled: Boolean = true
 ) {
     val shape = RoundedCornerShape(3.dp)
     var fieldFocused by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    val fieldEdge by androidx.compose.animation.animateColorAsState(if(fieldFocused)Color.White.copy(alpha=.7f) else Color.White.copy(alpha=.10f),if(LocalReducedMotion.current)androidx.compose.animation.core.snap() else tween(160),label="field-focus")
+    val fieldEdge by androidx.compose.animation.animateColorAsState(if(fieldFocused)Color.White.copy(alpha=.7f) else Color.White.copy(alpha=.10f),if(LocalReducedMotion.current)androidx.compose.animation.core.snap() else tween(StakMotion.Standard),label="field-focus")
     Box(modifier.fillMaxWidth().clip(shape).background(Color(0xFF0C0D0F)).border(1.dp,fieldEdge,shape)) {
     Row(
         modifier = Modifier
@@ -254,7 +269,7 @@ fun StakTextField(
                 modifier = Modifier.fillMaxWidth().heightIn(min = height.dp).onFocusChanged{fieldFocused=it.isFocused},
                 decorationBox = { innerField ->
                     Box(Modifier.fillMaxWidth().heightIn(min = height.dp), contentAlignment = Alignment.CenterStart) {
-                        if (value.isEmpty()) Text(placeholder, fontFamily = SpaceMonoFont, fontSize=12.5.sp, color = StakTextFaint, maxLines = 1)
+                        if (value.isEmpty()) Text(placeholder, fontFamily = TextFont, fontSize=12.5.sp, color = StakTextFaint, maxLines = 1)
                         innerField()
                     }
                 }
@@ -276,7 +291,6 @@ fun StakPosterCard(
     showProgress: Boolean = true,
     badge: String? = null,
     compactTitle: Boolean = false,
-    reserveTitleLines: Boolean = false,
     inWatchlist: Boolean = false,
     showTypeSuffix: Boolean = false,
     titleSize: Int = 0,
@@ -296,7 +310,7 @@ fun StakPosterCard(
     val shape = RoundedCornerShape(3.dp)
     Box(modifier) {
     Column(modifier = Modifier.fillMaxWidth().pressMotion(press).combinedClickable(interactionSource=press.source,indication=LocalIndication.current,onClick=onClick,onLongClick={posterMenu=true})) {
-        Box(Modifier.fillMaxWidth().padding(start=if(rank!=null)24.dp else 0.dp)){
+        Box(Modifier.fillMaxWidth()){
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -356,7 +370,7 @@ fun StakPosterCard(
                 ) {
                     Text(
                         badge.uppercase(),
-                        fontFamily = SpaceMonoFont,
+                        fontFamily = TextFont,
                         fontWeight = FontWeight.Bold,
                         fontSize = 8.sp,
                         letterSpacing = 0.4.sp,
@@ -380,13 +394,22 @@ fun StakPosterCard(
                 }
             }
         }
-        rank?.let{PosterRank(it,Modifier.align(Alignment.BottomStart).offset(x=(-24).dp,y=4.dp))}
+        rank?.let{
+            Box(Modifier.align(Alignment.TopStart).padding(8.dp)
+                .clip(RoundedCornerShape(3.dp)).background(Color.Black.copy(alpha = .70f))
+                .border(1.dp, Color.White.copy(alpha = .22f), RoundedCornerShape(3.dp))
+                .padding(horizontal = 6.dp, vertical = 2.dp)
+                .testTag("poster-rank-$it")) {
+                Text("$it", fontFamily = DisplayFont, fontWeight = FontWeight.Black,
+                    fontSize = 18.sp, lineHeight = 20.sp, color = StakText)
+            }
+        }
         }
         Spacer(Modifier.height(8.dp))
-        Column(modifier = Modifier.padding(start=if(rank!=null)25.dp else 1.dp,end=1.dp)) {
+        Column(modifier = Modifier.padding(start=1.dp,end=1.dp)) {
             Text(
                 item.name,
-                fontFamily = SpaceMonoFont,
+                fontFamily = TextFont,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = titleFontSize,
                 lineHeight = titleLineHeight,
@@ -402,7 +425,7 @@ fun StakPosterCard(
                 base
             }
             Row(Modifier.fillMaxWidth().padding(top=3.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-                Text(meta.orEmpty(),fontFamily=SpaceMonoFont,fontSize=yearFontSize,lineHeight=yearLineHeight,color=yearColor,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
+                Text(meta.orEmpty(),fontFamily=TextFont,fontSize=yearFontSize,lineHeight=yearLineHeight,color=yearColor,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
                 if(showLibraryBadge&&(posterActions?.isInJellyfin?.invoke(item) ?: (item.jellyfinId!=null))){Spacer(Modifier.width(6.dp));JellyfinBadge(compact=true)}
             }
         }
@@ -443,8 +466,8 @@ fun StakEmpty(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .08f)))
-        Text(title, fontFamily = DotoFont, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 26.sp, color = StakText)
-        Text(text, fontFamily = SpaceMonoFont, fontSize = 11.5.sp, lineHeight = 19.sp, color = StakTextMuted)
+        Text(title, fontFamily = DisplayFont, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 22.sp, color = StakText)
+        Text(text, fontFamily = TextFont, fontSize = 11.5.sp, lineHeight = 19.sp, color = StakTextMuted)
         if (actionLabel != null && onAction != null) {
             StakButton(actionLabel, onAction, variant = StakButtonVariant.Outlined, compact = true)
         }
@@ -454,7 +477,7 @@ fun StakEmpty(
 
 @Composable
 fun ShimmerBox(modifier: Modifier = Modifier, corner: Int = 16) {
-    val alpha=if(!nothingLoopEnabled())androidx.compose.runtime.rememberUpdatedState(.4f) else rememberInfiniteTransition(label="shimmer").animateFloat(.25f,.55f,infiniteRepeatable(tween(1100,easing=LinearEasing),RepeatMode.Reverse),label="alpha")
+    val alpha=if(!nothingLoopEnabled())androidx.compose.runtime.rememberUpdatedState(.4f) else rememberInfiniteTransition(label="shimmer").animateFloat(.25f,.55f,infiniteRepeatable(tween(StakMotion.Loop,easing=LinearEasing),RepeatMode.Reverse),label="alpha")
     Box(modifier.clip(RoundedCornerShape(corner.dp)).drawBehind{drawRect(StakSurface3.copy(alpha=alpha.value))})
 }
 

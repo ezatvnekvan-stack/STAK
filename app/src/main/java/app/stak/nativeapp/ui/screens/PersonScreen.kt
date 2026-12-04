@@ -131,7 +131,7 @@ fun PersonScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             items(knownFor, key = { "${it.item.type}:${it.item.mediaKey}" }) { credit ->
-                                KnownForCard(credit) { onOpenTitle(credit.item) }
+                                KnownForCard(credit, stakItemMotion()) { onOpenTitle(credit.item) }
                             }
                         }
                         Spacer(Modifier.height(6.dp))
@@ -156,12 +156,12 @@ fun PersonScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "FILMOGRAPHY", Modifier.weight(1f), fontFamily = SpaceMonoFont,
+                        "FILMOGRAPHY", Modifier.weight(1f), fontFamily = TextFont,
                         fontSize = 9.sp, letterSpacing = 1.2.sp, color = StakTextMuted
                     )
                     Text(
                         if (newestFirst) "NEWEST" else "POPULAR",
-                        fontFamily = SpaceMonoFont, fontSize = 9.sp, letterSpacing = 0.8.sp,
+                        fontFamily = TextFont, fontSize = 9.sp, letterSpacing = 0.8.sp,
                         color = StakTextMuted, modifier = Modifier.clickable { newestFirst = !newestFirst }.padding(8.dp)
                     )
                 }
@@ -204,7 +204,7 @@ fun PersonScreen(
                             Text(
                                 if (appearancesOpen) "HIDE APPEARANCES"
                                 else "APPEARANCES · ${appearances.size}",
-                                fontFamily = SpaceMonoFont, fontSize = 9.sp,
+                                fontFamily = TextFont, fontSize = 9.sp,
                                 letterSpacing = 1.sp, color = StakTextMuted
                             )
                         }
@@ -256,7 +256,7 @@ private fun PersonHero(profile: PersonProfile?, page: PersonPage?, onBack: () ->
             if (!placeholder) {
                 Text(
                     (profile?.name?.take(1) ?: "?").uppercase(),
-                    fontFamily = DotoFont, fontSize = 96.sp, color = Color.White.copy(alpha = 0.14f),
+                    fontFamily = DisplayFont, fontSize = 80.sp, color = Color.White.copy(alpha = 0.14f),
                     modifier = Modifier.align(Alignment.Center)
                 )
             }
@@ -288,14 +288,14 @@ private fun PersonHero(profile: PersonProfile?, page: PersonPage?, onBack: () ->
         Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 16.dp, vertical = 14.dp)) {
             Text(
                 profile?.name.orEmpty().uppercase(),
-                fontFamily = DotoFont, fontSize = 28.sp, lineHeight = 30.sp,
+                fontFamily = DisplayFont, fontSize = 24.sp, lineHeight = 27.sp,
                 letterSpacing = 2.sp, color = StakText,
                 maxLines = 2, overflow = TextOverflow.Ellipsis
             )
             if (facts.isNotBlank()) {
                 Spacer(Modifier.height(7.dp))
                 Text(
-                    facts, fontFamily = SpaceMonoFont, fontSize = 9.sp, lineHeight = 14.sp,
+                    facts, fontFamily = TextFont, fontSize = 9.sp, lineHeight = 14.sp,
                     letterSpacing = 0.5.sp, color = StakTextMuted
                 )
             }
@@ -310,18 +310,19 @@ private fun SectionLine(title: String, right: String? = null) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            title, Modifier.weight(1f), fontFamily = SpaceMonoFont, fontSize = 9.sp,
+            title, Modifier.weight(1f), fontFamily = TextFont, fontSize = 9.sp,
             letterSpacing = 1.2.sp, color = StakTextMuted
         )
         if (right != null) {
-            Text(right, fontFamily = SpaceMonoFont, fontSize = 8.5.sp, letterSpacing = 0.6.sp, color = StakTextFaint)
+            Text(right, fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = 0.6.sp, color = StakTextFaint)
         }
     }
 }
 
 @Composable
-private fun KnownForCard(credit: PersonCredit, onClick: () -> Unit) {
-    Column(Modifier.width(78.dp).clickable(onClick = onClick)) {
+private fun KnownForCard(credit: PersonCredit, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val press = rememberPressMotion()
+    Column(modifier.width(78.dp).pressMotion(press).clickable(interactionSource = press.source, indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick)) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(2f / 3f)
                 .clip(RoundedCornerShape(3.dp))
@@ -337,7 +338,7 @@ private fun KnownForCard(credit: PersonCredit, onClick: () -> Unit) {
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            credit.item.name, fontFamily = SpaceMonoFont, fontSize = 8.5.sp, lineHeight = 11.sp,
+            credit.item.name, fontFamily = TextFont, fontSize = 8.5.sp, lineHeight = 11.sp,
             color = StakTextMuted, maxLines = 2, overflow = TextOverflow.Ellipsis
         )
     }
@@ -368,13 +369,13 @@ private fun PersonCreditRow(credit: PersonCredit, muted: Boolean = false, onClic
         }
         Column(Modifier.weight(1f)) {
             Text(
-                credit.item.name, fontFamily = SpaceMonoFont, fontSize = 11.5.sp,
+                credit.item.name, fontFamily = TextFont, fontSize = 11.5.sp,
                 color = if (muted) StakTextMuted else StakText,
                 maxLines = 1, overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                creditMeta(credit), fontFamily = SpaceMonoFont, fontSize = 9.sp,
+                creditMeta(credit), fontFamily = TextFont, fontSize = 9.sp,
                 color = StakTextFaint, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
         }
@@ -437,21 +438,21 @@ internal fun SearchPeopleRows(people: List<PersonSummary>, onOpen: (PersonSummar
                         )
                     } else {
                         Text(
-                            person.name.take(1).uppercase(), fontFamily = DotoFont,
+                            person.name.take(1).uppercase(), fontFamily = DisplayFont,
                             fontSize = 18.sp, color = StakTextFaint
                         )
                     }
                 }
                 Column(Modifier.weight(1f)) {
                     Text(
-                        person.name, fontFamily = SpaceMonoFont, fontSize = 12.5.sp,
+                        person.name, fontFamily = TextFont, fontSize = 12.5.sp,
                         color = StakText, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     Spacer(Modifier.height(3.dp))
                     Text(
                         listOfNotNull(person.department.uppercase(), person.knownFor.takeIf { it.isNotBlank() })
                             .joinToString(" · "),
-                        fontFamily = SpaceMonoFont, fontSize = 9.sp, color = StakTextMuted,
+                        fontFamily = TextFont, fontSize = 9.sp, color = StakTextMuted,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }

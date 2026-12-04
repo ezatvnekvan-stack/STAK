@@ -44,22 +44,22 @@ import app.stak.nativeapp.data.settings.SettingsStore
             }
         }else Column(Modifier.fillMaxSize().padding(top=app.stak.nativeapp.ui.components.safeTopInset(20.dp)).padding(bottom=app.stak.nativeapp.ui.components.safeBottomInset(8.dp)).padding(horizontal=24.dp)){
             Row(Modifier.fillMaxWidth().height(64.dp),verticalAlignment=Alignment.CenterVertically){
-                Text("STAK",fontFamily=DotoFont,fontWeight=FontWeight.Black,fontSize=22.sp,color=StakText)
+                Text("STAK",fontFamily=DisplayFont,fontWeight=FontWeight.Black,fontSize=19.sp,color=StakText)
                 Spacer(Modifier.weight(1f))
                 if(step<3)StakButton("Set up later",onFinish,variant=StakButtonVariant.Ghost,compact=true)
             }
             Row(Modifier.fillMaxWidth().padding(vertical=12.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
                 repeat(4){i->
-                    val color by animateColorAsState(if(i==step)StakAccent else if(i<step)Color.White else StakHairline,if(reduced)snap() else tween(240),label="setup-progress")
+                    val color by animateColorAsState(if(i==step)StakAccent else if(i<step)Color.White else StakHairline,if(reduced)snap() else tween(StakMotion.Standard),label="setup-progress")
                     Box(Modifier.weight(1f).height(2.dp).background(color,RoundedCornerShape(2.dp)))
                 }
             }
             AnimatedContent(step,modifier=Modifier.weight(1f),transitionSpec={
-                (fadeIn(tween(if(reduced)0 else 260))+slideInHorizontally(tween(if(reduced)0 else 260)){it/15}) togetherWith fadeOut(tween(if(reduced)0 else 140))
+                (fadeIn(tween(if(reduced)0 else StakMotion.Slow))+slideInHorizontally(tween(if(reduced)0 else StakMotion.Slow)){it/15}) togetherWith fadeOut(tween(if(reduced)0 else StakMotion.Quick))
             },label="setup-step"){page->
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top=24.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
-                    Text("0${page+1} / 04",fontFamily=SpaceMonoFont,fontSize=10.sp,letterSpacing=2.sp,color=StakTextMuted)
-                    Text(listOf("Your cinema.\nConnected.","Bring your\nlibrary.","Choose your\nsources.","Make it\nyours.")[page],fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=34.sp,lineHeight=42.sp,letterSpacing = 0.sp,color=StakText)
+                    Text("0${page+1} / 04",fontFamily=TextFont,fontSize=10.sp,letterSpacing=2.sp,color=StakTextMuted)
+                    Text(listOf("Your cinema.\nConnected.","Bring your\nlibrary.","Choose your\nsources.","Make it\nyours.")[page],fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=34.sp,lineHeight=42.sp,letterSpacing = 0.sp,color=StakText)
                     Spacer(Modifier.height(4.dp))
                     when(page){
                         0->{
@@ -101,7 +101,7 @@ import app.stak.nativeapp.data.settings.SettingsStore
         }
     }
 }
-@Composable private fun SetupCopy(text:String){Text(text,fontFamily=SpaceMonoFont,fontSize=13.5.sp,lineHeight=23.sp,color=StakTextMuted)}
+@Composable private fun SetupCopy(text:String){Text(text,fontFamily=TextFont,fontSize=13.5.sp,lineHeight=23.sp,color=StakTextMuted)}
 @Composable private fun SetupOption(title:String,detail:String,checked:Boolean,onChange:(Boolean)->Unit){
-    Row(Modifier.fillMaxWidth().padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(title,fontFamily=SpaceMonoFont,fontSize=14.sp,fontWeight=FontWeight.SemiBold,color=StakText);Text(detail,fontFamily=SpaceMonoFont,fontSize=14.sp,color=StakTextMuted)};Switch(checked,onChange)}
+    Row(Modifier.fillMaxWidth().padding(vertical=10.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){Text(title,fontFamily=TextFont,fontSize=14.sp,fontWeight=FontWeight.SemiBold,color=StakText);Text(detail,fontFamily=TextFont,fontSize=14.sp,color=StakTextMuted)};Switch(checked,onChange)}
 }

@@ -15,8 +15,8 @@ import app.stak.nativeapp.data.net.text
 @Composable fun CollectionSummary(values:List<Pair<String,String>>,modifier:Modifier=Modifier){
     Row(modifier.fillMaxWidth().padding(vertical=6.dp),horizontalArrangement=Arrangement.spacedBy(28.dp)){
         values.forEach{(value,label)->Row(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-            Text(value,Modifier.animateContentSize(if(LocalReducedMotion.current)snap() else spring()),fontFamily=SpaceMonoFont,fontSize=16.sp,fontWeight=FontWeight.SemiBold,color=StakText)
-            Text(label,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+            Text(value,Modifier.animateContentSize(if(LocalReducedMotion.current)snap() else spring()),fontFamily=TextFont,fontSize=16.sp,fontWeight=FontWeight.SemiBold,color=StakText)
+            Text(label,fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
         }}
     }
 }

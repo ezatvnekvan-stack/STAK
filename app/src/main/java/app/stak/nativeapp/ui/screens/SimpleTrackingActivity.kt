@@ -36,7 +36,7 @@ import app.stak.nativeapp.data.Episode
     val dateFormat=remember(period){DateTimeFormatter.ofPattern(if(period=="all")"MMM yyyy"else "MMM d",Locale.ENGLISH)}
     Column(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
         TrackingSection(if(period=="all")"LAST 12 MONTHS"else "DAILY ACTIVITY")
-        Text("${bins.first().start.format(dateFormat)} – ${bins.last().end.format(dateFormat)}",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+        Text("${bins.first().start.format(dateFormat)} – ${bins.last().end.format(dateFormat)}",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
         val peak=bins.maxOf{it.count}.coerceAtLeast(1)
         val reveal=rememberNothingReveal("activity:$period:${bins.map{it.count}}",duration=420)
         Row(Modifier.fillMaxWidth().height(96.dp),horizontalArrangement=Arrangement.spacedBy(3.dp),verticalAlignment=Alignment.Bottom){bins.forEachIndexed{i,bin->
@@ -52,7 +52,7 @@ import app.stak.nativeapp.data.Episode
         }}
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
             listOf(bins.first(),bins[bins.size/2],bins.last()).distinct().forEach{bin->
-                Text(bin.start.format(DateTimeFormatter.ofPattern(if(period=="all")"MMM"else "MMM d",Locale.ENGLISH)),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+                Text(bin.start.format(DateTimeFormatter.ofPattern(if(period=="all")"MMM"else "MMM d",Locale.ENGLISH)),fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
             }
         }
         if(current!=null){
@@ -60,15 +60,15 @@ import app.stak.nativeapp.data.Episode
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                 StakIconButton({if(selected>0)selected--}){Icon(Lucide.ChevronRight,"Previous ${if(period=="all")"month"else "day"}",modifier=Modifier.size(18.dp).then(Modifier.graphicsLayer{rotationZ=180f}),tint=if(selected>0)StakText else StakTextFaint)}
                 Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally){
-                    Text(current.start.format(DateTimeFormatter.ofPattern(if(period=="all")"MMMM yyyy"else "EEE, MMM d",Locale.ENGLISH)),fontFamily=SpaceMonoFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,color=StakText)
-                    Text("${current.count} ${if(current.count==1)"viewing"else "viewings"}",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextSoft)
+                    Text(current.start.format(DateTimeFormatter.ofPattern(if(period=="all")"MMMM yyyy"else "EEE, MMM d",Locale.ENGLISH)),fontFamily=TextFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,color=StakText)
+                    Text("${current.count} ${if(current.count==1)"viewing"else "viewings"}",fontFamily=TextFont,fontSize=11.sp,color=StakTextSoft)
                 }
                 StakIconButton({if(selected<bins.lastIndex)selected++}){Icon(Lucide.ChevronRight,"Next ${if(period=="all")"month"else "day"}",modifier=Modifier.size(18.dp),tint=if(selected<bins.lastIndex)StakText else StakTextFaint)}
             }
             entries.filter{journalDay(it.watchedAt)?.let{d->!d.isBefore(current.start)&&!d.isAfter(current.end)}==true}.take(3).forEach{entry->
                 Row(Modifier.fillMaxWidth().heightIn(min=44.dp).clickable{onOpen(entry.media)},verticalAlignment=Alignment.CenterVertically){
-                    Text(entry.media.name,fontFamily=SpaceMonoFont,fontSize=11.5.sp,color=StakTextSoft,modifier=Modifier.weight(1f),maxLines=1,overflow=TextOverflow.Ellipsis)
-                    if(entry.isEpisode)Text("S${entry.media.season} E${entry.media.episode}",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)
+                    Text(entry.media.name,fontFamily=TextFont,fontSize=11.5.sp,color=StakTextSoft,modifier=Modifier.weight(1f),maxLines=1,overflow=TextOverflow.Ellipsis)
+                    if(entry.isEpisode)Text("S${entry.media.season} E${entry.media.episode}",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)
                 }
             }
         }

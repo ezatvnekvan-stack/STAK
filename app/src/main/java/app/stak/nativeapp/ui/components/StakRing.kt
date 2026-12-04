@@ -38,7 +38,7 @@ fun StakRing(
     val target = fraction.coerceIn(0f, 1f)
     val anim = remember(ticks) { Animatable(0f) }
     LaunchedEffect(target, reduced) {
-        if (reduced) anim.snapTo(target) else anim.animateTo(target, tween(700, easing = FastOutSlowInEasing))
+        if (reduced) anim.snapTo(target) else anim.animateTo(target, tween(StakMotion.Progress, easing = FastOutSlowInEasing))
     }
     val progress = if (complete) 1f else anim.value
     Canvas(modifier.size(size)) {

@@ -26,6 +26,6 @@ import app.stak.nativeapp.data.net.text
             drawArc(StakTextSoft,-90f,180f,true,Offset.Zero,Size(size.width*.46f,size.height))
             drawArc(StakTextSoft,90f,180f,true,Offset(size.width*.54f,0f),Size(size.width*.46f,size.height))
         }
-        Text(label.uppercase(),fontFamily=DotoFont,fontWeight=FontWeight.Bold,fontSize=10.sp,lineHeight=13.sp,color=StakTextSoft)
+        Text(label.uppercase(),fontFamily=DisplayFont,fontWeight=FontWeight.Bold,fontSize=9.sp,lineHeight=12.sp,color=StakTextSoft)
     }
 }

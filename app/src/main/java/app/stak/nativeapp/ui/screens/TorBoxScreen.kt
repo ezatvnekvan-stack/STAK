@@ -126,12 +126,12 @@ import app.stak.nativeapp.data.library.TorviaLibrary
                         Spacer(Modifier.height(6.dp))
                         StakCountLine("${picked.size} selected", "Selection", StakAccent)
                     }
-                    if(actionBusy)Text("Applying TorBox operation…",fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextMuted,modifier=Modifier.padding(top=6.dp))
-                    if(approvalAccount==credentialScope("torbox:$torboxKey"))approvalIssue?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextSoft,modifier=Modifier.padding(top=6.dp))}
-                    actionMessage?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted,modifier=Modifier.padding(top=6.dp))}
+                    if(actionBusy)Text("Applying TorBox operation…",fontFamily=TextFont,fontSize=10.5.sp,color=StakTextMuted,modifier=Modifier.padding(top=6.dp))
+                    if(approvalAccount==credentialScope("torbox:$torboxKey"))approvalIssue?.let{Text(it,fontFamily=TextFont,fontSize=10.5.sp,color=StakTextSoft,modifier=Modifier.padding(top=6.dp))}
+                    actionMessage?.let{Text(it,fontFamily=TextFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakTextMuted,modifier=Modifier.padding(top=6.dp))}
                     if(loading && shown.isEmpty()){Spacer(Modifier.height(8.dp));StakSkeleton(5)}
                     if(loading && shown.isNotEmpty()){Spacer(Modifier.height(8.dp));StakLoadingProgress(Modifier.fillMaxWidth())}
-                    if(matching)Text("Matching posters…",fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextMuted,modifier=Modifier.padding(top=6.dp))
+                    if(matching)Text("Matching posters…",fontFamily=TextFont,fontSize=10.5.sp,color=StakTextMuted,modifier=Modifier.padding(top=6.dp))
                     if(error!=null){Spacer(Modifier.height(4.dp));StakState("Could not load TorBox",error.orEmpty(),"Retry TorBox",onAction={viewModel.refresh(torboxKey)})}
                 }
             }
@@ -169,14 +169,14 @@ internal fun libraryBytes(bytes:Long):String=when {
         if(selecting)Checkbox(picked,{onToggle()},modifier=Modifier.size(28.dp))
         LibraryArtwork(entry.metadata?.poster,torrent.name,Modifier.width(42.dp).height(63.dp))
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-            Text(entry.metadata?.name ?: torrent.name,fontFamily=SpaceMonoFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,lineHeight=19.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
+            Text(entry.metadata?.name ?: torrent.name,fontFamily=TextFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,lineHeight=19.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
             val quality=remember(torrent.name){inferredQuality(torrent.name)}
             val tags=listOfNotNull(quality.value("resolution"),quality.value("hdr")?.takeIf{it.isNotBlank()&&!it.contains("unspecified",true)},libraryBytes(torrent.size)).joinToString(" · ")
-            Text(tags,Modifier.semantics{contentDescription="Filename quality tags and TorBox reported size: $tags"},fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=14.sp,color=StakTextMuted,maxLines=1,overflow=TextOverflow.Ellipsis)
-            if(status=="active")Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){StakProgress(torrent.progress,Modifier.weight(1f),height=2);Text("${(torrent.progress.coerceIn(0f,1f)*100).toInt()}%",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)}
+            Text(tags,Modifier.semantics{contentDescription="Filename quality tags and TorBox reported size: $tags"},fontFamily=TextFont,fontSize=11.sp,lineHeight=14.sp,color=StakTextMuted,maxLines=1,overflow=TextOverflow.Ellipsis)
+            if(status=="active")Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){StakProgress(torrent.progress,Modifier.weight(1f),height=2);Text("${(torrent.progress.coerceIn(0f,1f)*100).toInt()}%",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)}
             else Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
                 Box(Modifier.size(4.dp).background(if(status=="done")Color(0xff10b981)else StakAccent,RoundedCornerShape(4.dp)))
-                Text(if(status=="done")"Ready"else "Error",fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextSoft)
+                Text(if(status=="done")"Ready"else "Error",fontFamily=TextFont,fontSize=10.5.sp,color=StakTextSoft)
             }
         }
         if(!selecting)StakIconButton(onActions){Icon(Icons.Default.MoreVert,"Torrent actions for ${torrent.name}",tint=StakTextMuted,modifier=Modifier.size(19.dp))}
@@ -202,30 +202,30 @@ internal fun libraryBytes(bytes:Long):String=when {
             if(file.name.matches(Regex("(?i).*\\.(mkv|mp4|avi|m4v|ts)$")))resolver.resolve(file.name)?.let{artwork=artwork+(file.id to it)}
         }
     }
-    GlassAlertDialog(onDismissRequest=onDismiss,containerColor=StakSurface,title={Text(entry.metadata?.name ?: torrent.name,fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=15.sp,color=StakText,maxLines=3,overflow=TextOverflow.Ellipsis)},text={
+    GlassAlertDialog(onDismissRequest=onDismiss,containerColor=StakSurface,title={Text(entry.metadata?.name ?: torrent.name,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=15.sp,color=StakText,maxLines=3,overflow=TextOverflow.Ellipsis)},text={
         Column {
-            Text(torrent.name,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+            Text(torrent.name,fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
             Spacer(Modifier.height(10.dp))
             entry.metadata?.let{media->StakButton("Title details",{onDismiss();onOpenTitle(media)},variant=StakButtonVariant.Ghost)}
             StakTextField(fileQuery,{fileQuery=it},"Search files")
             Spacer(Modifier.height(8.dp))
-            message?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)}
+            message?.let{Text(it,fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)}
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically){
                 StakButton("Add to STAK Movies",{scope.launch{runCatching{app.stak.nativeapp.data.library.TorviaLibrary.afterAdd(torrent.id,false)};message="Tagged for the STAK Movies library."}},enabled=busy==null,compact=true)
                 StakButton("STAK Shows",{scope.launch{runCatching{app.stak.nativeapp.data.library.TorviaLibrary.afterAdd(torrent.id,true)};message="Tagged for the STAK Shows library."}},enabled=busy==null,compact=true,variant=StakButtonVariant.Ghost)
             }
-            Text("Tagged downloads appear in the matching STAK Jellyfin library after the next sync.",fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextMuted)
+            Text("Tagged downloads appear in the matching STAK Jellyfin library after the next sync.",fontFamily=TextFont,fontSize=10.5.sp,color=StakTextMuted)
             val files=torrent.files.filter{it.name.contains(fileQuery,true)}
             LazyColumn(Modifier.fillMaxWidth().heightIn(max=360.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                if(files.isEmpty())item{Text(if(torrent.files.isEmpty())"No files are available yet." else "No matching files.",fontFamily=SpaceMonoFont,color=StakTextMuted)}
+                if(files.isEmpty())item{Text(if(torrent.files.isEmpty())"No files are available yet." else "No matching files.",fontFamily=TextFont,color=StakTextMuted)}
                 items(files,key={it.id+":"+it.name}){file->
                     Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.Top) {
                         LibraryArtwork(artwork[file.id]?.poster ?: entry.metadata?.poster,file.name,Modifier.width(36.dp).height(54.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(file.name,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakText)
+                            Text(file.name,fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakText)
                             StakButton("Media info",{quality=inferredQuality(file.name,file.size,"TorBox file API + filename")},variant=StakButtonVariant.Ghost,compact=true)
-                            Text(libraryBytes(file.size),fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=14.sp,color=StakTextMuted)
-                            TextButton(onClick={busy=file.id;message=null;scope.launch{try{val url=DirectServices.download(key,torrent.id,file.id);clipboard.setText(AnnotatedString(url));message="Download link copied."}catch(cancelled:CancellationException){throw cancelled}catch(_:Exception){message="Could not get the file link. Retry when TorBox is ready."}finally{busy=null}}},enabled=busy==null&&torrent.finished&&file.id.isNotBlank()) {Text(if(busy==file.id)"Getting link…" else "Copy download link",fontFamily=SpaceMonoFont,fontSize=11.sp)}
+                            Text(libraryBytes(file.size),fontFamily=TextFont,fontSize=11.sp,lineHeight=14.sp,color=StakTextMuted)
+                            TextButton(onClick={busy=file.id;message=null;scope.launch{try{val url=DirectServices.download(key,torrent.id,file.id);clipboard.setText(AnnotatedString(url));message="Download link copied."}catch(cancelled:CancellationException){throw cancelled}catch(_:Exception){message="Could not get the file link. Retry when TorBox is ready."}finally{busy=null}}},enabled=busy==null&&torrent.finished&&file.id.isNotBlank()) {Text(if(busy==file.id)"Getting link…" else "Copy download link",fontFamily=TextFont,fontSize=11.sp)}
                         }
                     }
                 }

@@ -40,21 +40,21 @@ import app.stak.nativeapp.data.tracking.viewingInsights
     val reveal=rememberNothingReveal("activity-grid:$offset",duration=420)
     Column(modifier.fillMaxWidth().testTag("watching-activity").clip(RoundedCornerShape(16.dp)).border(1.dp,Color(0x30FFFFFF),RoundedCornerShape(16.dp)).padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-            Text("ACTIVITY",fontFamily=DotoFont,fontSize=18.sp,fontWeight=FontWeight.Bold,color=StakText,modifier=Modifier.weight(1f))
-            TextButton(onClick=onDetails){Text("Details ›",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextSoft)}
+            Text("ACTIVITY",fontFamily=DisplayFont,fontSize=18.sp,fontWeight=FontWeight.Bold,color=StakText,modifier=Modifier.weight(1f))
+            TextButton(onClick=onDetails){Text("Details ›",fontFamily=TextFont,fontSize=11.sp,color=StakTextSoft)}
         }
         Row(verticalAlignment=Alignment.CenterVertically){
             StakIconButton({offset++;selected=null}){Text("‹",color=StakText,fontSize=24.sp,modifier=Modifier.semantics{contentDescription="Previous 12 weeks"})}
-            Text("${days.first().date.format(dateFormat)} – ${days.last().date.coerceAtMost(today).format(dateFormat)}",Modifier.weight(1f),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+            Text("${days.first().date.format(dateFormat)} – ${days.last().date.coerceAtMost(today).format(dateFormat)}",Modifier.weight(1f),fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
             StakIconButton({if(offset>0){offset--;selected=null}}){Text("›",color=if(offset>0)StakText else StakTextFaint,fontSize=24.sp,modifier=Modifier.semantics{contentDescription="Next 12 weeks"})}
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(3.dp)){
             Spacer(Modifier.weight(1f))
-            days.chunked(7).forEachIndexed{i,w->Text(if(i==0||w.first().date.month!=days[(i-1)*7].date.month)w.first().date.format(DateTimeFormatter.ofPattern("MMM",Locale.ENGLISH))else "",Modifier.weight(1f),fontFamily=SpaceMonoFont,fontSize=8.sp,color=StakTextMuted,maxLines=1)}
+            days.chunked(7).forEachIndexed{i,w->Text(if(i==0||w.first().date.month!=days[(i-1)*7].date.month)w.first().date.format(DateTimeFormatter.ofPattern("MMM",Locale.ENGLISH))else "",Modifier.weight(1f),fontFamily=TextFont,fontSize=8.sp,color=StakTextMuted,maxLines=1)}
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(3.dp)){
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
-                repeat(7){i->Box(Modifier.fillMaxWidth().aspectRatio(1f),contentAlignment=Alignment.Center){if(i in listOf(0,2,4))Text(listOf("M","T","W","T","F","S","S")[i],fontFamily=SpaceMonoFont,fontSize=9.sp,color=StakTextMuted)}}
+                repeat(7){i->Box(Modifier.fillMaxWidth().aspectRatio(1f),contentAlignment=Alignment.Center){if(i in listOf(0,2,4))Text(listOf("M","T","W","T","F","S","S")[i],fontFamily=TextFont,fontSize=9.sp,color=StakTextMuted)}}
             }
             days.chunked(7).forEach{week->Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
                 week.forEach{day->val future=day.date>today
@@ -63,18 +63,18 @@ import app.stak.nativeapp.data.tracking.viewingInsights
                 }
             }}
         }
-        Row(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.CenterVertically){Text("Less",fontFamily=SpaceMonoFont,fontSize=9.sp,color=StakTextMuted);listOf(.08f,.3f,.6f,1f).forEach{a->Box(Modifier.size(9.dp).background(if(a==.08f)Color.White.copy(alpha=a)else StakAccent.copy(alpha=a),RoundedCornerShape(2.dp)))};Text("More",fontFamily=SpaceMonoFont,fontSize=9.sp,color=StakTextMuted)}
+        Row(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.CenterVertically){Text("Less",fontFamily=TextFont,fontSize=9.sp,color=StakTextMuted);listOf(.08f,.3f,.6f,1f).forEach{a->Box(Modifier.size(9.dp).background(if(a==.08f)Color.White.copy(alpha=a)else StakAccent.copy(alpha=a),RoundedCornerShape(2.dp)))};Text("More",fontFamily=TextFont,fontSize=9.sp,color=StakTextMuted)}
         val runtime=if(summary.knownRuntimeTitles==0&&summary.total>0)"—"else "${summary.knownMinutes/60}h ${summary.knownMinutes%60}m${if(summary.runtimeIncomplete)"+"else ""}"
-        Text("${summary.movies} movies · ${summary.episodes} episodes · $runtime est.",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextSoft)
+        Text("${summary.movies} movies · ${summary.episodes} episodes · $runtime est.",fontFamily=TextFont,fontSize=11.sp,color=StakTextSoft)
         NothingExpand(current!=null){Column(verticalArrangement=Arrangement.spacedBy(6.dp)){
             current?.let{day->
                 Row(verticalAlignment=Alignment.CenterVertically){
                     StakIconButton({selected=day.date.minusDays(1).coerceAtLeast(days.first().date).toString()}){Text("‹",color=StakText,fontSize=22.sp,modifier=Modifier.semantics{contentDescription="Previous activity day"})}
-                    Text(day.date.format(DateTimeFormatter.ofPattern("EEE, MMM d, yyyy",Locale.ENGLISH)),Modifier.weight(1f),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakText)
+                    Text(day.date.format(DateTimeFormatter.ofPattern("EEE, MMM d, yyyy",Locale.ENGLISH)),Modifier.weight(1f),fontFamily=TextFont,fontSize=11.sp,color=StakText)
                     StakIconButton({selected=day.date.plusDays(1).coerceAtMost(days.last().date).coerceAtMost(today).toString()}){Text("›",color=StakText,fontSize=22.sp,modifier=Modifier.semantics{contentDescription="Next activity day"})}
                 }
-                if(day.entries.isEmpty())Text("No recorded viewings",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
-                day.entries.forEach{e->Text(e.media.name+(if(e.isEpisode)" · S${e.media.season} E${e.media.episode}"else ""),Modifier.fillMaxWidth().heightIn(min=44.dp).clickable{onOpen(e.media)}.padding(vertical=10.dp),fontFamily=SpaceMonoFont,fontSize=11.5.sp,color=StakText)}
+                if(day.entries.isEmpty())Text("No recorded viewings",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
+                day.entries.forEach{e->Text(e.media.name+(if(e.isEpisode)" · S${e.media.season} E${e.media.episode}"else ""),Modifier.fillMaxWidth().heightIn(min=44.dp).clickable{onOpen(e.media)}.padding(vertical=10.dp),fontFamily=TextFont,fontSize=11.5.sp,color=StakText)}
             }
         }}
     }

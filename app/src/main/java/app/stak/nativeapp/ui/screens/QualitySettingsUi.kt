@@ -45,13 +45,13 @@ import app.stak.nativeapp.data.settings.warnings
                 if (preset == QualityProfileDocument.CUSTOM) StakChip(QualityProfileDocument.CUSTOM, true, {})
             }
             QualityPresets.all.firstOrNull { it.name == preset }?.let {
-                Text(it.subtitle, fontFamily = SpaceMonoFont, fontSize=10.5.sp, color = StakTextMuted)
+                Text(it.subtitle, fontFamily = TextFont, fontSize=10.5.sp, color = StakTextMuted)
             }
         }
 
-        Text(choice.summary(kind), fontFamily = SpaceMonoFont, fontSize=11.sp, lineHeight = 18.sp, color = StakText)
+        Text(choice.summary(kind), fontFamily = TextFont, fontSize=11.sp, lineHeight = 18.sp, color = StakText)
         choice.warnings().forEach { warning ->
-            Text("⚠ $warning", fontFamily = SpaceMonoFont, fontSize=10.5.sp, lineHeight = 16.sp, color = StakAccent)
+            Text("⚠ $warning", fontFamily = TextFont, fontSize=10.5.sp, lineHeight = 16.sp, color = StakAccent)
         }
 
         QLabel("Resolution")
@@ -90,7 +90,7 @@ import app.stak.nativeapp.data.settings.warnings
                 StakChip("${value.toInt()} GB", choice.maxGb == value, { onChange(choice.copy(maxGb = value)) })
             }
         }
-        Text("HDR/DV releases are larger; a tight cap can remove them from the results.", fontFamily = SpaceMonoFont, fontSize=10.5.sp, lineHeight = 16.sp, color = StakTextMuted)
+        Text("HDR/DV releases are larger; a tight cap can remove them from the results.", fontFamily = TextFont, fontSize=10.5.sp, lineHeight = 16.sp, color = StakTextMuted)
 
         QLabel("Audio")
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -112,7 +112,7 @@ import app.stak.nativeapp.data.settings.warnings
         Text(
             if (choice.preferDynamicRange) "A 1080p Dolby Vision/HDR release outranks a 4K SDR one."
             else "A 4K SDR release outranks a 1080p Dolby Vision/HDR one.",
-            fontFamily = SpaceMonoFont, fontSize=10.5.sp, lineHeight = 16.sp, color = StakTextMuted
+            fontFamily = TextFont, fontSize=10.5.sp, lineHeight = 16.sp, color = StakTextMuted
         )
 
         if (showScope && kind != "movie") {
@@ -153,7 +153,7 @@ import app.stak.nativeapp.data.settings.warnings
 
 @Composable private fun DynamicRow(label: String, value: String, onChange: (String) -> Unit) {
     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(label, fontFamily = SpaceMonoFont, fontSize=11.sp, color = StakText, modifier = Modifier.widthIn(min = 96.dp))
+        Text(label, fontFamily = TextFont, fontSize=11.sp, color = StakText, modifier = Modifier.widthIn(min = 96.dp))
         StakChip("Any", value == WatchModes.MODE_ANY, { onChange(WatchModes.MODE_ANY) })
         StakChip("Prefer", value == WatchModes.MODE_PREFERRED, { onChange(WatchModes.MODE_PREFERRED) })
         StakChip("Require", value == WatchModes.MODE_MANDATORY, { onChange(WatchModes.MODE_MANDATORY) })
@@ -161,6 +161,6 @@ import app.stak.nativeapp.data.settings.warnings
 }
 
 @Composable internal fun QLabel(text: String) = Text(
-    text.uppercase(), fontFamily = SpaceMonoFont, fontSize = 10.sp, letterSpacing = 1.2.sp,
+    text.uppercase(), fontFamily = TextFont, fontSize = 10.sp, letterSpacing = 1.2.sp,
     color = StakTextMuted, modifier = Modifier.padding(top = 8.dp)
 )

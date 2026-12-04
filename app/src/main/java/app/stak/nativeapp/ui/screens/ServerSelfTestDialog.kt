@@ -14,8 +14,8 @@ import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.data.library.ServerSelfTest
 import app.stak.nativeapp.ui.components.GlassAlertDialog
 import app.stak.nativeapp.ui.components.StakButton
-import app.stak.nativeapp.ui.theme.DotoFont
-import app.stak.nativeapp.ui.theme.SpaceMonoFont
+import app.stak.nativeapp.ui.theme.DisplayFont
+import app.stak.nativeapp.ui.theme.TextFont
 import app.stak.nativeapp.ui.theme.StakAccent
 import app.stak.nativeapp.ui.theme.StakSuccess
 import app.stak.nativeapp.ui.theme.StakText
@@ -27,23 +27,23 @@ import app.stak.nativeapp.data.net.text
 internal fun ServerSelfTestDialog(result: ServerSelfTest, onDismiss: () -> Unit) {
     GlassAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Server self-test", fontFamily = DotoFont, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = StakText) },
+        title = { Text("Server self-test", fontFamily = DisplayFont, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = StakText) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 result.checks.forEach { check ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
                         Text(
                             if (check.ok) "OK" else "FAIL",
-                            fontFamily = SpaceMonoFont,
+                            fontFamily = TextFont,
                             fontWeight = FontWeight.Bold,
                             fontSize = 9.5.sp,
                             color = if (check.ok) StakSuccess else StakAccent,
                             modifier = Modifier.width(32.dp)
                         )
                         Column(Modifier.weight(1f)) {
-                            Text(check.label, fontFamily = SpaceMonoFont, fontSize = 11.5.sp, color = StakText)
+                            Text(check.label, fontFamily = TextFont, fontSize = 11.5.sp, color = StakText)
                             if (check.detail.isNotBlank()) {
-                                Text(check.detail, fontFamily = SpaceMonoFont, fontSize = 10.5.sp, lineHeight = 16.sp, color = StakTextMuted)
+                                Text(check.detail, fontFamily = TextFont, fontSize = 10.5.sp, lineHeight = 16.sp, color = StakTextMuted)
                             }
                         }
                     }

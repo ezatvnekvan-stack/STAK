@@ -49,7 +49,7 @@ class CalendarRepository(
         if(followed.isEmpty())return@withContext ReleaseFeed(emptyList(),emptyList(),0)
         require(key().isNotBlank()){ "Configure TMDb in Metadata & ratings to load Coming up." }
         require(region.matches(Regex("[A-Z]{2}")))
-        val end=today.plusDays(30);val permits=Semaphore(3)
+        val end=today.plusYears(3);val permits=Semaphore(3)
         val unique=followed.distinctBy{"${it.type}:${it.mediaKey}"}
         val results=unique.map{item->async{permits.withPermit{
             try{

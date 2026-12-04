@@ -68,17 +68,17 @@ fun SearchScreen(viewModel: DiscoverViewModel, onOpenTitle: (MediaItem, String) 
                 if(suggesting && query.isNotBlank() && items.isNotEmpty()) {
                     LazyRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                         items(items.take(3),key={"${it.type}:${it.mediaKey}"}) { item ->
-                            Text(item.name,fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakText,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.widthIn(max=304.dp).heightIn(min=40.dp).border(1.dp,Color.White.copy(alpha=.18f),RoundedCornerShape(7.dp)).clickable{suggesting=false;onOpenTitle(item,"suggest-${item.mediaKey}")}.padding(horizontal=10.dp,vertical=8.dp))
+                            Text(item.name,fontFamily=TextFont,fontSize=10.sp,color=StakText,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.widthIn(max=304.dp).heightIn(min=40.dp).border(1.dp,Color.White.copy(alpha=.18f),RoundedCornerShape(7.dp)).clickable{suggesting=false;onOpenTitle(item,"suggest-${item.mediaKey}")}.padding(horizontal=10.dp,vertical=8.dp))
                         }
                     }
                     Spacer(Modifier.height(14.dp))
                 }
-                if(notice!=null) { Text(notice.orEmpty(),fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted);Spacer(Modifier.height(12.dp)) }
+                if(notice!=null) { Text(notice.orEmpty(),fontFamily=TextFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted);Spacer(Modifier.height(12.dp)) }
                 if(chips.isNotEmpty()) {
                     LazyRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) { items(chips,key={it.first}) { (id,label)->if(id=="certification")CertificationFilterChip(label){viewModel.clearFilter(id)}else StakButton("$label ×",{viewModel.clearFilter(id)},compact=true) } }
                     Spacer(Modifier.height(12.dp))
                 }
-                if(browsing) Text(if(query.isBlank()) "${items.size} TITLES" else "RESULTS · ${items.size}",fontFamily=SpaceMonoFont,fontSize=9.5.sp,letterSpacing=1.sp,color=StakTextMuted)
+                if(browsing) Text(if(query.isBlank()) "${items.size} TITLES" else "RESULTS · ${items.size}",fontFamily=TextFont,fontSize=9.5.sp,letterSpacing=1.sp,color=StakTextMuted)
                 if(people.isNotEmpty()){Spacer(Modifier.height(8.dp));StakSegments(listOf("titles" to "TITLES ${items.size}","people" to "PEOPLE ${people.size}"),tab,{tab=it})}
             }
         }

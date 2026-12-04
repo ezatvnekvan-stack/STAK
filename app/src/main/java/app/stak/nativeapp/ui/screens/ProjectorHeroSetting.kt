@@ -34,17 +34,17 @@ fun ProjectorHeroSetting(settings: SettingsStore = NativeRuntime.settings) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("Projector hero", fontFamily = DotoFont, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 15.sp, color = StakText)
+                Text("Projector hero", fontFamily = DisplayFont, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 15.sp, color = StakText)
                 Text(
                     if (enabled) "Artwork drawn as printer dots" else "Classic photograph",
-                    fontFamily = SpaceMonoFont, fontSize = 11.sp, color = StakTextMuted
+                    fontFamily = TextFont, fontSize = 11.sp, color = StakTextMuted
                 )
             }
             Switch(enabled, { value -> enabled = value; settings.projectorHero = value })
         }
         Text(
             "The home artwork becomes a halftone dot field: it assembles when a new title appears, then breathes with a fine print grain. Turn it off for the plain picture.",
-            fontFamily = SpaceMonoFont, fontSize = 10.5.sp, lineHeight = 17.sp, color = StakTextMuted
+            fontFamily = TextFont, fontSize = 10.5.sp, lineHeight = 17.sp, color = StakTextMuted
         )
     }
 }

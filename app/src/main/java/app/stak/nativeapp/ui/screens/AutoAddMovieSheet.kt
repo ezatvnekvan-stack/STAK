@@ -75,25 +75,25 @@ import app.stak.nativeapp.data.settings.warnings
             verticalArrangement=Arrangement.spacedBy(12.dp)
         ){
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                Text("AUTO-ADD",fontFamily=SpaceMonoFont,fontSize=9.sp,letterSpacing=1.2.sp,color=StakTextMuted)
+                Text("AUTO-ADD",fontFamily=TextFont,fontSize=9.sp,letterSpacing=1.2.sp,color=StakTextMuted)
                 Spacer(Modifier.weight(1f))
                 StakIconButton(onDismiss){Icon(Lucide.X,"Close auto-add",tint=Color.White,modifier=Modifier.size(18.dp))}
             }
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(11.dp)){
                 AsyncImage(media.poster,null,contentScale=ContentScale.Crop,modifier=Modifier.width(42.dp).height(56.dp).clip(RoundedCornerShape(7.dp)).background(StakSurface))
                 Column(verticalArrangement=Arrangement.spacedBy(3.dp)){
-                    Text(media.name,fontFamily=DotoFont,fontWeight=FontWeight.Black,fontSize=19.sp,lineHeight=24.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
-                    Text("Movie · cached releases only",fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextMuted)
+                    Text(media.name,fontFamily=DisplayFont,fontWeight=FontWeight.Black,fontSize=19.sp,lineHeight=24.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
+                    Text("Movie · cached releases only",fontFamily=TextFont,fontSize=10.5.sp,color=StakTextMuted)
                 }
             }
             if(!paired){
-                Text("Connect STAK Server in Settings to enable Auto-add.",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=Color(0xFFFFB86B))
+                Text("Connect STAK Server in Settings to enable Auto-add.",fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=Color(0xFFFFB86B))
                 StakButton("Open settings",onOpenSettings,compact=true)
             }
-            issue?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=Color(0xFFFFB86B))}
+            issue?.let{Text(it,fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=Color(0xFFFFB86B))}
 
             if(key==null){
-                Text("This movie has no IMDb id, so it cannot be followed automatically.",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)
+                Text("This movie has no IMDb id, so it cannot be followed automatically.",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
                 return@Column
             }
 
@@ -113,19 +113,19 @@ import app.stak.nativeapp.data.settings.warnings
                 verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)
             ){
                 Box(Modifier.size(6.dp).clip(RoundedCornerShape(3.dp)).background(if(existing!=null)Color(0xFF2ECC71) else StakTextFaint))
-                Text(stateLabel,fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=9.5.sp,letterSpacing=.9.sp,color=StakText)
-                Text("· $stateDetail",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
+                Text(stateLabel,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=9.5.sp,letterSpacing=.9.sp,color=StakText)
+                Text("· $stateDetail",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
                 if(existing!=null){
                     Text(
                         if(paused)"RESUME" else "PAUSE",
-                        fontFamily=SpaceMonoFont,fontSize=9.5.sp,letterSpacing=.9.sp,color=StakTextSoft,
+                        fontFamily=TextFont,fontSize=9.5.sp,letterSpacing=.9.sp,color=StakTextSoft,
                         modifier=Modifier.clickable(enabled=!busy){saveRule(!paused)}
                     )
                 }
             }
 
             Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
-                Text("QUALITY PROFILE",fontFamily=SpaceMonoFont,fontSize=9.5.sp,letterSpacing=1.sp,color=StakTextMuted)
+                Text("QUALITY PROFILE",fontFamily=TextFont,fontSize=9.5.sp,letterSpacing=1.sp,color=StakTextMuted)
                 val currentRaw=QualityProfiles.nameFor(choice)
                 val current=if(QualityPresets.all.any{it.name==currentRaw})"Default" else currentRaw
                 Row(
@@ -133,14 +133,14 @@ import app.stak.nativeapp.data.settings.warnings
                         .clickable{choosing=true}.padding(horizontal=13.dp,vertical=13.dp),
                     verticalAlignment=Alignment.CenterVertically
                 ){
-                    Text(current,fontFamily=SpaceMonoFont,fontWeight=FontWeight.Bold,fontSize=12.sp,color=StakText,modifier=Modifier.weight(1f))
+                    Text(current,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=12.sp,color=StakText,modifier=Modifier.weight(1f))
                     Icon(Lucide.ChevronRight,null,tint=StakTextMuted,modifier=Modifier.size(15.dp))
                 }
-                Text(choice.summary("movie"),fontFamily=SpaceMonoFont,fontSize=10.sp,lineHeight=16.sp,color=StakTextMuted)
-                choice.warnings().forEach{warning->Text("· $warning",fontFamily=SpaceMonoFont,fontSize=10.sp,lineHeight=15.sp,color=StakAccent)}
+                Text(choice.summary("movie"),fontFamily=TextFont,fontSize=10.sp,lineHeight=16.sp,color=StakTextMuted)
+                choice.warnings().forEach{warning->Text("· $warning",fontFamily=TextFont,fontSize=10.sp,lineHeight=15.sp,color=StakAccent)}
             }
 
-            notice?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)}
+            notice?.let{Text(it,fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)}
 
             StakButton(
                 if(busy)"Saving…" else if(existing==null)"Follow movie" else "Save changes",
@@ -148,10 +148,10 @@ import app.stak.nativeapp.data.settings.warnings
                 modifier=Modifier.fillMaxWidth(),enabled=!busy
             )
             if(existing!=null){
-                Text("Stop following",fontFamily=SpaceMonoFont,fontSize=10.sp,letterSpacing=.6.sp,color=StakTextMuted,
+                Text("Stop following",fontFamily=TextFont,fontSize=10.sp,letterSpacing=.6.sp,color=StakTextMuted,
                     modifier=Modifier.fillMaxWidth().clickable(enabled=!busy){confirmStop=true}.padding(vertical=6.dp))
             }
-            Text("Manage profiles ›",fontFamily=SpaceMonoFont,fontSize=10.sp,letterSpacing=.6.sp,color=StakTextMuted,
+            Text("Manage profiles ›",fontFamily=TextFont,fontSize=10.sp,letterSpacing=.6.sp,color=StakTextMuted,
                 modifier=Modifier.fillMaxWidth().clickable{onOpenSettings()}.padding(bottom=2.dp))
         }
     }
@@ -167,7 +167,7 @@ import app.stak.nativeapp.data.settings.warnings
     if(confirmStop&&existing!=null)GlassAlertDialog(
         onDismissRequest={confirmStop=false},
         title={Text("Stop following?")},
-        text={Text("${media.name} will no longer be added automatically. Releases already in TorBox and their library entries are kept.",fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)},
+        text={Text("${media.name} will no longer be added automatically. Releases already in TorBox and their library entries are kept.",fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)},
         confirmButton={StakButton("Stop following",{
             scope.launch{
                 busy=true

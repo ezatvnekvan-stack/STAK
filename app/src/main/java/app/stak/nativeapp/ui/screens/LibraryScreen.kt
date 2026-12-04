@@ -85,17 +85,13 @@ import app.stak.nativeapp.data.library.TorviaLibrary
                         onTrailing={viewModel.setFilters(filters.copy(layout=if(filters.layout=="list")"grid" else "list"))}
                     )
                     Spacer(Modifier.height(8.dp))
-                    StakSegments(
-                        listOf("all" to "All","movie" to "Movies","series" to "Series"),
-                        filters.type,
-                        {viewModel.setFilters(filters.copy(type=it))}
-                    )
-                    Spacer(Modifier.height(10.dp))
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                         StakCountLine(
                             libraryCountLabel(shown.size, displayLoading, total),
                             modifier = Modifier.weight(1f)
                         )
+                        StakSortAction(filters.type,libraryTypeOptions,semanticsLabel="Filter library"){viewModel.setFilters(filters.copy(type=it))}
+                        Spacer(Modifier.width(10.dp))
                         StakSortAction(filters.sort,librarySortOptions){viewModel.setFilters(filters.copy(sort=it))}
                     }
                     LibraryScanControl(connected,refresh,scanModel)
@@ -118,6 +114,7 @@ import app.stak.nativeapp.data.library.TorviaLibrary
         items(shown,key={it.jellyfinId ?: it.id},contentType={filters.layout}) { item ->
             val key="library-all-${item.jellyfinId ?: item.id}"
             Column(stakItemMotion()) {
+                app.stak.nativeapp.ui.components.PrefetchOnReach(item)
                 if(filters.layout=="list")LibraryMediaRow(item,{onOpenTitle(item,key)})
                 else StakPosterTile(
                     poster=item.poster,
@@ -132,7 +129,7 @@ import app.stak.nativeapp.data.library.TorviaLibrary
                     Modifier.fillMaxWidth().clickable{versions=item}.padding(horizontal=2.dp,vertical=8.dp),
                     verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.End
                 ){
-                    Text(libraryVersionsLabel(item.jellyfinVersionIds.orEmpty().size),fontFamily=SpaceMonoFont,fontSize=9.sp,letterSpacing=.8.sp,color=StakTextMuted)
+                    Text(libraryVersionsLabel(item.jellyfinVersionIds.orEmpty().size),fontFamily=TextFont,fontSize=9.sp,letterSpacing=.8.sp,color=StakTextMuted)
                     Spacer(Modifier.width(4.dp))
                     Icon(Lucide.ChevronRight,null,tint=StakTextMuted,modifier=Modifier.size(12.dp))
                 }
@@ -156,7 +153,7 @@ import app.stak.nativeapp.data.library.TorviaLibrary
             onLongClick={menu=true}
         ){
             if(item.watched)Icon(Lucide.Check,"Watched",tint=StakAccentInk,modifier=Modifier.size(15.dp))
-            else if(item.progress>0)Text("${watchedPercent(item.progress)}%",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)
+            else if(item.progress>0)Text("${watchedPercent(item.progress)}%",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)
         }
         PosterContextMenu(item,menu,{menu=false},onClick)
     }

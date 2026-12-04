@@ -65,8 +65,8 @@ val LocalGlyphSignals = staticCompositionLocalOf<GlyphSignals?> { null }
         }
         handled = event
         glow.snapTo(0f)
-        glow.animateTo(1f, tween(180, easing = FastOutSlowInEasing))
-        glow.animateTo(0f, tween(660, easing = FastOutSlowInEasing))
+        glow.animateTo(1f, tween(StakMotion.Standard, easing = FastOutSlowInEasing))
+        glow.animateTo(0f, tween(StakMotion.Ambient, easing = FastOutSlowInEasing))
     }
     Canvas(modifier.fillMaxSize().testTag("glyph-background")) {
         drawRect(Color(0xFF090A0B))
@@ -101,7 +101,7 @@ private fun DrawScope.drawGlyphGeometry(layout: GlyphLayout, pulse: Float = 0f) 
 
 @Composable fun BackgroundStylePicker(selected: BackgroundStyle, onSelect: (BackgroundStyle) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Background", fontFamily = SpaceMonoFont, fontSize = 12.sp, color = StakTextSoft)
+        Text("Background", fontFamily = TextFont, fontSize = 12.sp, color = StakTextSoft)
         Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             BackgroundStyle.entries.forEach { style ->
                 val active = selected == style
@@ -118,13 +118,13 @@ private fun DrawScope.drawGlyphGeometry(layout: GlyphLayout, pulse: Float = 0f) 
                     }
                     Row(Modifier.fillMaxWidth().background(Color(0xFF131414)).padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(style.label, fontFamily = SpaceMonoFont, fontSize=12.5.sp, color = StakText)
+                        Text(style.label, fontFamily = TextFont, fontSize=12.5.sp, color = StakText)
                         if (active) Canvas(Modifier.size(5.dp)) { drawCircle(StakAccent) }
                     }
                 }
             }
         }
         Text("Glyph adds quiet graphite lines and brief light signals. Atmosphere controls both backgrounds.",
-            fontFamily = SpaceMonoFont, fontSize=11.sp, lineHeight = 17.sp, color = StakTextMuted)
+            fontFamily = TextFont, fontSize=11.sp, lineHeight = 17.sp, color = StakTextMuted)
     }
 }

@@ -48,41 +48,41 @@ object StakLine {
 }
 
 /**
- * The type scale. Space Mono carries the text, Doto only display and headings.
+ * The type scale. Azeret Mono carries the text, Unbounded only display and headings.
  * Sizes assume the monospaced face: it is wider per character than a sans, so the
  * body tops out at 12.5 sp and labels stay at 9.5 sp with wide tracking.
  */
 object StakType {
     val Display = TextStyle(
-        fontFamily = DotoFont, fontWeight = FontWeight.Black,
-        fontSize = 30.sp, lineHeight = 36.sp
+        fontFamily = DisplayFont, fontWeight = FontWeight.Bold,
+        fontSize = 26.sp, lineHeight = 32.sp, letterSpacing = (-0.2).sp
     )
     val Section = TextStyle(
-        fontFamily = DotoFont, fontWeight = FontWeight.Bold,
-        fontSize = 20.sp, lineHeight = 26.sp
+        fontFamily = DisplayFont, fontWeight = FontWeight.Bold,
+        fontSize = 17.sp, lineHeight = 22.sp
     )
     val Group = TextStyle(
-        fontFamily = DotoFont, fontWeight = FontWeight.ExtraBold,
-        fontSize = 15.sp, lineHeight = 20.sp, letterSpacing = 0.675.sp
+        fontFamily = DisplayFont, fontWeight = FontWeight.Bold,
+        fontSize = 13.5.sp, lineHeight = 18.sp
     )
     val Title = TextStyle(
-        fontFamily = SpaceMonoFont, fontWeight = FontWeight.Normal,
+        fontFamily = TextFont, fontWeight = FontWeight.Normal,
         fontSize = 13.sp, lineHeight = 19.sp
     )
     val Body = TextStyle(
-        fontFamily = SpaceMonoFont, fontWeight = FontWeight.Normal,
+        fontFamily = TextFont, fontWeight = FontWeight.Normal,
         fontSize = 11.5.sp, lineHeight = 19.sp
     )
     val BodyWide = TextStyle(
-        fontFamily = SpaceMonoFont, fontWeight = FontWeight.Normal,
+        fontFamily = TextFont, fontWeight = FontWeight.Normal,
         fontSize = 12.5.sp, lineHeight = 20.sp
     )
     val Meta = TextStyle(
-        fontFamily = SpaceMonoFont, fontWeight = FontWeight.Normal,
+        fontFamily = TextFont, fontWeight = FontWeight.Normal,
         fontSize = 10.5.sp, lineHeight = 15.sp
     )
     val Label = TextStyle(
-        fontFamily = SpaceMonoFont, fontWeight = FontWeight.Medium,
+        fontFamily = TextFont, fontWeight = FontWeight.Medium,
         fontSize = 9.5.sp, lineHeight = 13.sp, letterSpacing = 0.9.sp
     )
 }

@@ -35,12 +35,12 @@ import app.stak.nativeapp.data.net.text
         ){
             Icon(icon,null,tint=StakTextMuted,modifier=Modifier.size(18.dp))
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
-                Text(title,fontFamily=SpaceMonoFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,lineHeight=18.sp,color=StakText,maxLines=1)
-                Text(detail,fontFamily=SpaceMonoFont,fontSize=10.5.sp,lineHeight=15.sp,color=StakTextMuted,maxLines=2)
+                Text(title,fontFamily=TextFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,lineHeight=18.sp,color=StakText,maxLines=1)
+                Text(detail,fontFamily=TextFont,fontSize=10.5.sp,lineHeight=15.sp,color=StakTextMuted,maxLines=2)
             }
             status?.let{
                 val attention=Regex("(?i)no key|not configured|no indexers|missing|error").containsMatchIn(it)
-                Text(it,fontFamily=SpaceMonoFont,fontSize=9.5.sp,letterSpacing=.4.sp,color=if(attention)StakAccentInk else if(it=="Ready"||it=="Saved")StakTextSoft else StakTextMuted,maxLines=1)
+                Text(it,fontFamily=TextFont,fontSize=9.5.sp,letterSpacing=.4.sp,color=if(attention)StakAccentInk else if(it=="Ready"||it=="Saved")StakTextSoft else StakTextMuted,maxLines=1)
             }
             Icon(Lucide.ChevronRight,null,tint=StakTextFaint,modifier=Modifier.size(14.dp))
         }

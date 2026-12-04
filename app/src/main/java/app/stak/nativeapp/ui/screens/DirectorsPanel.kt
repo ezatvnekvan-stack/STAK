@@ -39,12 +39,12 @@ fun DirectorsPanel(onOpenTitle: (MediaItem, String) -> Unit) {
     }
     Column {
         Row(Modifier.fillMaxWidth().height(44.dp).clickable { expanded = !expanded }, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("DIRECTORS", fontFamily = SpaceMonoFont, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = StakText)
-            Text(if (expanded) "−" else "+", fontFamily = SpaceMonoFont, fontSize = 12.sp, color = StakTextMuted)
+            Text("DIRECTORS", fontFamily = TextFont, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = StakText)
+            Text(if (expanded) "−" else "+", fontFamily = TextFont, fontSize = 12.sp, color = StakTextMuted)
         }
         if (expanded) {
             StakTextField(query, { query = it }, "Search directors")
-            error?.let { Text(it, fontFamily = SpaceMonoFont, fontSize=11.sp, lineHeight = 18.sp, color = StakTextMuted) }
+            error?.let { Text(it, fontFamily = TextFont, fontSize=11.sp, lineHeight = 18.sp, color = StakTextMuted) }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(people, key = { it.first }) { (id, name) ->
                     StakButton(name, {
@@ -61,6 +61,6 @@ fun DirectorsPanel(onOpenTitle: (MediaItem, String) -> Unit) {
             }
         }
         Spacer(Modifier.height(20.dp))
-        Text("TMDb / JustWatch · US", fontFamily = SpaceMonoFont, fontSize = 10.sp, color = StakTextFaint)
+        Text("TMDb / JustWatch · US", fontFamily = TextFont, fontSize = 10.sp, color = StakTextFaint)
     }
 }

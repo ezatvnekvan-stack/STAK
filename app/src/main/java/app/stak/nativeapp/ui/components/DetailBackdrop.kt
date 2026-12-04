@@ -49,7 +49,7 @@ fun DetailBackdrop(
     val progress by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(24_000, easing = LinearEasing), RepeatMode.Restart),
+        animationSpec = infiniteRepeatable(tween(StakMotion.DriftLong, easing = LinearEasing), RepeatMode.Restart),
         label = "detail-field"
     )
     val animate = !reduced && !paused

@@ -45,7 +45,7 @@ fun ProviderSettings(id: String, controller: ConnectionSettingsController, onBac
         StakPageHeader(when (id) { "account" -> "TorBox account"; "metadata" -> "Metadata & ratings"; else -> "Jellyfin" })
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onBack), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, backLabel, tint = StakText, modifier = Modifier.size(18.dp))
-            Text(backLabel, fontFamily = SpaceMonoFont, fontWeight = FontWeight.Normal, fontSize=11.5.sp, color = StakText)
+            Text(backLabel, fontFamily = TextFont, fontWeight = FontWeight.Normal, fontSize=11.5.sp, color = StakText)
         }
         when (id) {
             "metadata" -> MetadataProviderSettings(controller, s) { submit(it) }
@@ -53,24 +53,24 @@ fun ProviderSettings(id: String, controller: ConnectionSettingsController, onBac
             "jellyfin" -> JellyfinProviderSettings(controller, s) { submit(it) }
         }
         if (s.busy.isNotBlank()) { Spacer(Modifier.height(12.dp)); SmallLabel("Saving…") }
-        s.error?.let { Spacer(Modifier.height(12.dp)); Text(it, fontFamily = SpaceMonoFont, fontSize=11.sp, lineHeight = 18.sp, color = StakAccentInk) }
+        s.error?.let { Spacer(Modifier.height(12.dp)); Text(it, fontFamily = TextFont, fontSize=11.sp, lineHeight = 18.sp, color = StakAccentInk) }
         s.message?.let { Spacer(Modifier.height(12.dp)); Body(it, 12) }
     }
 }
 
-@Composable private fun Body(text: String, size: Int = 14) { Text(text, fontFamily = SpaceMonoFont, fontSize = size.sp, lineHeight = (size * 1.5).sp, color = StakTextMuted) }
-@Composable private fun SmallLabel(text: String) { Text(text.uppercase(), fontFamily = SpaceMonoFont, fontSize = 10.sp, letterSpacing = 1.1.sp, color = StakTextMuted) }
-@Composable private fun SectionHeading(text: String) { Text(text.uppercase(), fontFamily = DotoFont, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 21.75.sp, letterSpacing = .675.sp, color = StakText) }
+@Composable private fun Body(text: String, size: Int = 14) { Text(text, fontFamily = TextFont, fontSize = size.sp, lineHeight = (size * 1.5).sp, color = StakTextMuted) }
+@Composable private fun SmallLabel(text: String) { Text(text.uppercase(), fontFamily = TextFont, fontSize = 10.sp, letterSpacing = 1.1.sp, color = StakTextMuted) }
+@Composable private fun SectionHeading(text: String) { Text(text.uppercase(), fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, lineHeight = 19.sp, letterSpacing = .3.sp, color = StakText) }
 @Composable private fun Panel(padding: Int = 12, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth().border(1.dp, Color.White.copy(alpha = .08f), RoundedCornerShape(12.dp)).padding(padding.dp), content = content)
 }
 @Composable private fun ProviderLink(label: String, url: String) {
     val uri = LocalUriHandler.current
-    Text(label.uppercase(), fontFamily = SpaceMonoFont, fontSize = 11.sp, letterSpacing = 1.1.sp, color = StakTextMuted, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { uri.openUri(url) }.padding(vertical = 14.dp))
+    Text(label.uppercase(), fontFamily = TextFont, fontSize = 11.sp, letterSpacing = 1.1.sp, color = StakTextMuted, modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { uri.openUri(url) }.padding(vertical = 14.dp))
 }
 @Composable private fun MetadataToggle(text: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, fontFamily = SpaceMonoFont, fontSize=12.5.sp, color = StakText, modifier = Modifier.weight(1f))
+        Text(text, fontFamily = TextFont, fontSize=12.5.sp, color = StakText, modifier = Modifier.weight(1f))
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) { Checkbox(checked, onChange, enabled = enabled, colors = CheckboxDefaults.colors(checkedColor = StakAccent, uncheckedColor = StakTextMuted), modifier = Modifier.size(16.dp).semantics { contentDescription = text }) }
     }
 }
@@ -159,9 +159,9 @@ private fun TorboxProviderSettings(c: ConnectionSettingsController, s: Connectio
     if (s.torboxSaved) {
         val account = s.account
         for (row in listOf(listOf("E-mail" to (account?.email ?: "…"), "Plan" to (account?.plan ?: "…")), listOf("Expires" to (account?.expires?.take(10) ?: "…"), "Downloaded" to (account?.let { "%.2f GB".format(it.downloaded / 1_000_000_000.0) } ?: "…")))) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEach { (label, value) -> Column(Modifier.weight(1f)) { Panel(16) { SmallLabel(label); Spacer(Modifier.height(10.dp)); Text(value, fontFamily = SpaceMonoFont, fontSize = 14.sp, color = StakText) } } } }; Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEach { (label, value) -> Column(Modifier.weight(1f)) { Panel(16) { SmallLabel(label); Spacer(Modifier.height(10.dp)); Text(value, fontFamily = TextFont, fontSize = 14.sp, color = StakText) } } } }; Spacer(Modifier.height(10.dp))
         }
-        Panel(16) { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { SmallLabel("Active key"); Spacer(Modifier.height(4.dp)); Text(s.maskedTorbox, fontFamily = SpaceMonoFont, fontSize = 14.sp, color = StakText) }; StakButton("Sign out", { submit(c::signOutTorbox) }, variant = StakButtonVariant.Destructive, enabled = enabled) } }
+        Panel(16) { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { SmallLabel("Active key"); Spacer(Modifier.height(4.dp)); Text(s.maskedTorbox, fontFamily = TextFont, fontSize = 14.sp, color = StakText) }; StakButton("Sign out", { submit(c::signOutTorbox) }, variant = StakButtonVariant.Destructive, enabled = enabled) } }
         Spacer(Modifier.height(12.dp))
     }
     Column(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 20.dp)) {
@@ -213,7 +213,7 @@ private fun JellyfinProviderSettings(c: ConnectionSettingsController, s: Connect
 
 @Composable private fun LoginModeChip(label: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
     Box(Modifier.heightIn(min = 44.dp).background(if (selected) StakAccent.copy(alpha = .12f) else Color.Transparent, RoundedCornerShape(12.dp)).border(1.dp, if (selected) StakAccent else Color(0x29FFFFFF), RoundedCornerShape(12.dp)).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
-        Text(label.uppercase(), fontFamily = SpaceMonoFont, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, lineHeight = 14.sp, color = if (selected) StakAccent else StakText)
+        Text(label.uppercase(), fontFamily = TextFont, fontWeight = FontWeight.SemiBold, fontSize = 10.sp, lineHeight = 14.sp, color = if (selected) StakAccent else StakText)
     }
 }
 
@@ -291,9 +291,9 @@ private fun JellyfinProviderSettings(c: ConnectionSettingsController, s: Connect
                 "Updated ${app.stak.nativeapp.data.rules.watchRelative(value.updated)} · ${value.titles.size} titles · ${value.episodes.size} episodes" +
                     if (app.stak.nativeapp.data.catalog.ImdbRatingsCache.hasFiles()) " · files on device" else ""
             } ?: if (busy) "Downloading the daily datasets…" else "Not downloaded yet. The first run keeps titles you open, follow or add to the watchlist.",
-            fontFamily = SpaceMonoFont, fontSize = 10.sp, lineHeight = 15.sp, color = StakTextMuted
+            fontFamily = TextFont, fontSize = 10.sp, lineHeight = 15.sp, color = StakTextMuted
         )
-        note?.let { Text(it, fontFamily = SpaceMonoFont, fontSize=10.5.sp, lineHeight = 16.sp, color = StakTextMuted, modifier = Modifier.padding(top = 4.dp)) }
+        note?.let { Text(it, fontFamily = TextFont, fontSize=10.5.sp, lineHeight = 16.sp, color = StakTextMuted, modifier = Modifier.padding(top = 4.dp)) }
         Spacer(Modifier.height(10.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             StakButton(if (busy) "Working…" else "Update now", {

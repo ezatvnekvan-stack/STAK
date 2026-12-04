@@ -12,12 +12,42 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 
 val LocalReducedMotion=staticCompositionLocalOf{false}
+
+/**
+ * One motion scale for the whole app. Every animation takes its duration from here, so a timing
+ * change is one edit instead of forty. Do not pass a bare number to `tween`: the
+ * `MotionBudgetTest` fails when a hardcoded duration appears outside this object.
+ */
 object StakMotion {
-    const val Quick=120
-    const val Standard=220
-    const val Atmosphere=500
-    val Ease=FastOutSlowInEasing
+    /** Press, chip focus, small fades. */
+    const val Quick = 120
+    /** Dialogs, visibility changes, field focus, most layout animation. */
+    const val Standard = 200
+    /** Sheets, reveals, morphs, chart bars. */
+    const val Slow = 320
+    /** Pager settle and the hero card turn. */
+    const val Hero = 620
+    /** Ring and progress growth. */
+    const val Progress = 700
+    /** Ambient colour crossfades. */
+    const val Ambient = 900
+    /** Shimmer loop. */
+    const val Loop = 1100
+    /** Loading sweep loop. */
+    const val Loading = 1300
+    /** Hero autoplay interval. */
+    const val Autoplay = 9_000
+    /** The poster's slow drift and the hero glow pulse. */
+    const val Breath = 7_000
+    /** Backdrop and projector drift loops (the only long-running values). */
+    const val DriftShort = 6_000
+    const val DriftMid = 12_000
+    const val DriftLong = 24_000
+    const val DriftMax = 32_000
+    const val Atmosphere = Ambient
+    val Ease = FastOutSlowInEasing
 }
+
 data class PressMotion(val source:MutableInteractionSource,val scale:State<Float>)
 @Composable fun rememberPressMotion(enabled:Boolean=true):PressMotion {
     val source=remember{MutableInteractionSource()}
@@ -28,11 +58,11 @@ data class PressMotion(val source:MutableInteractionSource,val scale:State<Float
 fun Modifier.pressMotion(motion:PressMotion)=graphicsLayer{scaleX=motion.scale.value;scaleY=motion.scale.value}
 @Composable fun LazyItemScope.stakItemMotion():Modifier {
     val reduced=LocalReducedMotion.current
-    return Modifier.animateItem(fadeInSpec=if(reduced)null else tween(StakMotion.Quick),placementSpec=if(reduced)null else spring(dampingRatio=1f,stiffness=500f),fadeOutSpec=if(reduced)null else tween(120))
+    return Modifier.animateItem(fadeInSpec=if(reduced)null else tween(StakMotion.Quick),placementSpec=if(reduced)null else spring(dampingRatio=1f,stiffness=500f),fadeOutSpec=if(reduced)null else tween(StakMotion.Quick))
 }
 @Composable fun LazyGridItemScope.stakItemMotion():Modifier {
     val reduced=LocalReducedMotion.current
-    return Modifier.animateItem(fadeInSpec=if(reduced)null else tween(StakMotion.Quick),placementSpec=if(reduced)null else spring(dampingRatio=1f,stiffness=500f),fadeOutSpec=if(reduced)null else tween(120))
+    return Modifier.animateItem(fadeInSpec=if(reduced)null else tween(StakMotion.Quick),placementSpec=if(reduced)null else spring(dampingRatio=1f,stiffness=500f),fadeOutSpec=if(reduced)null else tween(StakMotion.Quick))
 }
 @Composable fun SmoothDialogWindow(){
     PauseCinematicMotion()

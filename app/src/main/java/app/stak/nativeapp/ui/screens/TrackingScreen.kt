@@ -150,7 +150,7 @@ import app.stak.nativeapp.data.tracking.seriesProgress
                 item(key="history-controls"){
                     Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
                         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                            Text("${selected.size} ${if(selected.size==1)"entry"else "entries"}",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted,modifier=Modifier.weight(1f))
+                            Text("${selected.size} ${if(selected.size==1)"entry"else "entries"}",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted,modifier=Modifier.weight(1f))
                             if(archive.isNotEmpty()){
                                 StakChip("Jellyfin",!earlier,{earlier=false})
                                 Spacer(Modifier.width(6.dp))
@@ -167,7 +167,7 @@ import app.stak.nativeapp.data.tracking.seriesProgress
                                         val on=year==month.year
                                         Text(
                                             "$year",
-                                            fontFamily=SpaceMonoFont,fontSize=9.sp,letterSpacing=.8.sp,
+                                            fontFamily=TextFont,fontSize=9.sp,letterSpacing=.8.sp,
                                             color=if(on)StakText else StakTextFaint,
                                             modifier=Modifier.clickable{
                                                 historyMonths.firstOrNull{it.year==year}?.let{target->
@@ -184,7 +184,7 @@ import app.stak.nativeapp.data.tracking.seriesProgress
                                     val on=ym==month
                                     Text(
                                         ym.format(DateTimeFormatter.ofPattern("MMM yy",Locale.ENGLISH)).uppercase(Locale.ENGLISH),
-                                        fontFamily=SpaceMonoFont,fontSize=9.sp,letterSpacing=.8.sp,
+                                        fontFamily=TextFont,fontSize=9.sp,letterSpacing=.8.sp,
                                         color=if(on)StakText else StakTextFaint,
                                         modifier=Modifier
                                             .clip(androidx.compose.foundation.shape.RoundedCornerShape(7.dp))
@@ -196,29 +196,29 @@ import app.stak.nativeapp.data.tracking.seriesProgress
                         }
                     }
                 }
-                if(selected.isEmpty())item{Text("No viewings in this selection.",fontFamily=SpaceMonoFont,fontSize=11.5.sp,color=StakTextMuted)}
+                if(selected.isEmpty())item{Text("No viewings in this selection.",fontFamily=TextFont,fontSize=11.5.sp,color=StakTextMuted)}
                 historyMonths.forEach{ym->
                     val monthRows=selected.filter{entryDay(it)?.let{day->YearMonth.from(day)}==ym}
                     val monthLabel=run{
                         val mins=monthRows.sumOf{entryMinutes(it).first}
                         listOfNotNull(ym.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)).uppercase(Locale.ENGLISH),"${monthRows.size} ${if(monthRows.size==1)"entry"else "entries"}",formatMinutes(mins).takeIf{mins>0}).joinToString("  ·  ")
                     }
-                    item(key="month:$ym"){Text(monthLabel,fontFamily=DotoFont,fontWeight=FontWeight.Bold,fontSize=14.sp,letterSpacing=1.sp,color=StakText,modifier=Modifier.padding(top=16.dp))}
+                    item(key="month:$ym"){Text(monthLabel,fontFamily=DisplayFont,fontWeight=FontWeight.Bold,fontSize=14.sp,letterSpacing=1.sp,color=StakText,modifier=Modifier.padding(top=16.dp))}
                     historyDays(monthRows).forEach{day->
                         val dayEntries=day.groups.flatMap{it.entries}
                         val dayMinutes=dayEntries.sumOf{entryMinutes(it).first}
                         val dayLabel=listOfNotNull(historyDateLabel(day.date,today),"${dayEntries.size} ${if(dayEntries.size==1)"entry"else "entries"}",formatMinutes(dayMinutes).takeIf{dayMinutes>0}).joinToString("  ·  ")
-                        item(key="day:${day.date}"){Text(dayLabel,fontFamily=SpaceMonoFont,fontSize=9.5.sp,letterSpacing=.6.sp,color=StakTextSoft,modifier=Modifier.padding(top=10.dp))}
-                        items(day.groups,key={it.id}){group->HistoryCard(group,onOpenTitle,{details=it},Modifier)}
+                        item(key="day:${day.date}"){Text(dayLabel,fontFamily=TextFont,fontSize=9.5.sp,letterSpacing=.6.sp,color=StakTextSoft,modifier=Modifier.padding(top=10.dp))}
+                        items(day.groups,key={it.id}){group->HistoryCard(group,onOpenTitle,{details=it},stakItemMotion())}
                     }
                 }
             }
         }
     }
     episodes?.let{media->progress.firstOrNull{sameSeries(it.plan.media,media)}?.let{p->ProgressEpisodesDialog(p,today,{episodes=null},{episodes=null;onOpenTitle(media)},{_,_->},{})}}
-    title?.let{media->GlassAlertDialog({title=null},title={Text(media.name,fontFamily=SpaceMonoFont)},text={Column{JellyfinQualityButton(media);StakButton("View title",{title=null;onOpenTitle(media)})}},confirmButton={StakButton("Close",{title=null})})}
-    details?.let{entry->GlassAlertDialog({details=null},title={Text(entry.media.name,fontFamily=SpaceMonoFont)},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)){Text("${entry.source} · ${historyDateLabel(journalDay(entry.watchedAt),today)}",fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextSoft);StakButton("View title",{details=null;onOpenTitle(entry.media)})}},confirmButton={StakButton("Close",{details=null})})}
-    if(info)GlassAlertDialog({info=false},title={Text("About tracking",fontFamily=DotoFont)},text={Column(verticalArrangement=Arrangement.spacedBy(12.dp)){
+    title?.let{media->GlassAlertDialog({title=null},title={Text(media.name,fontFamily=TextFont)},text={Column{JellyfinQualityButton(media);StakButton("View title",{title=null;onOpenTitle(media)})}},confirmButton={StakButton("Close",{title=null})})}
+    details?.let{entry->GlassAlertDialog({details=null},title={Text(entry.media.name,fontFamily=TextFont)},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)){Text("${entry.source} · ${historyDateLabel(journalDay(entry.watchedAt),today)}",fontFamily=TextFont,fontSize=10.5.sp,color=StakTextSoft);StakButton("View title",{details=null;onOpenTitle(entry.media)})}},confirmButton={StakButton("Close",{details=null})})}
+    if(info)GlassAlertDialog({info=false},title={Text("About tracking",fontFamily=DisplayFont)},text={Column(verticalArrangement=Arrangement.spacedBy(12.dp)){
         TrackingNote("Jellyfin","Playback position and watched state come from your Jellyfin user. STAK never changes them. Refreshes and reconnection update the local view.")
         TrackingNote("History","Jellyfin may not provide every viewing or rewatch. Earlier manually recorded entries are preserved separately under Earlier records and do not affect current progress or statistics.")
         TrackingNote("Runtime","Estimated runtime sums known media lengths, not time spent watching. + means partial data; — means unavailable. Charts use dated entries in your device’s time zone.")

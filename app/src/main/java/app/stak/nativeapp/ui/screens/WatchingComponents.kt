@@ -54,9 +54,9 @@ import app.stak.nativeapp.data.tracking.viewingInsights
         Row(Modifier.testTag("watching-title-${row.key}").fillMaxWidth().heightIn(min=84.dp).clickable(onClick=onOpen).padding(vertical=9.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){
             LibraryArtwork(row.media.poster,row.media.name,Modifier.width(42.dp).height(63.dp))
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){
-                Text(row.media.name,fontFamily=SpaceMonoFont,fontWeight=FontWeight.SemiBold,fontSize=13.5.sp,lineHeight=20.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
+                Text(row.media.name,fontFamily=TextFont,fontWeight=FontWeight.SemiBold,fontSize=13.5.sp,lineHeight=20.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
                 val subtitle=if(row.media.isSeries)row.episode?.let{"${if(row.resume!=null)"Resume"else "Next"}: S${it.season.toString().padStart(2,'0')} E${it.episode.toString().padStart(2,'0')}"}?:if(row.series?.released?.isEmpty()==true&&row.series.plan.episodes.isNotEmpty())"No released episodes"else "Choose an episode" else movieResumeLabel(row.resume)
-                Text(subtitle,fontFamily=SpaceMonoFont,fontSize=11.sp,lineHeight=16.sp,color=StakTextSoft)
+                Text(subtitle,fontFamily=TextFont,fontSize=11.sp,lineHeight=16.sp,color=StakTextSoft)
                 val resume=row.resume
                 if(!row.media.isSeries&&resume!=null&&resume.positionMs>0&&resume.durationMs>0)Box(Modifier.fillMaxWidth().height(2.dp).background(Color(0x22FFFFFF))){Box(Modifier.fillMaxWidth((resume.positionMs.toFloat()/resume.durationMs).coerceIn(0f,1f)).fillMaxHeight().background(StakText))}
             }
@@ -84,10 +84,10 @@ import app.stak.nativeapp.data.tracking.viewingInsights
         Box(Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(12.dp)).border(1.dp,Color(0x25FFFFFF),RoundedCornerShape(12.dp))){
             TrackingArtwork(media,Modifier.fillMaxSize())
             Icon(Lucide.Check,null,tint=StakText,modifier=Modifier.align(Alignment.TopEnd).padding(8.dp).size(18.dp))
-            Text(group.subtitle,fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakText,modifier=Modifier.align(Alignment.BottomStart).padding(10.dp),maxLines=1,overflow=TextOverflow.Ellipsis)
+            Text(group.subtitle,fontFamily=TextFont,fontSize=11.sp,color=StakText,modifier=Modifier.align(Alignment.BottomStart).padding(10.dp),maxLines=1,overflow=TextOverflow.Ellipsis)
         }
-        Text(media.name,fontFamily=SpaceMonoFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,lineHeight=18.sp,color=StakText,modifier=Modifier.padding(top=8.dp),maxLines=1,overflow=TextOverflow.Ellipsis)
-        Text(historyDateLabel(journalDay(group.first.watchedAt)),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted,modifier=Modifier.padding(top=3.dp,bottom=4.dp))
+        Text(media.name,fontFamily=TextFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,lineHeight=18.sp,color=StakText,modifier=Modifier.padding(top=8.dp),maxLines=1,overflow=TextOverflow.Ellipsis)
+        Text(historyDateLabel(journalDay(group.first.watchedAt)),fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted,modifier=Modifier.padding(top=3.dp,bottom=4.dp))
     }
 }
 private fun insightRuntime(insights:ViewingInsights):String=if(insights.knownRuntimeTitles==0&&insights.movies+insights.episodes>0)"—"else {
@@ -99,11 +99,11 @@ private fun insightRuntime(insights:ViewingInsights):String=if(insights.knownRun
         TrackingArtwork(artwork,Modifier.matchParentSize())
         Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                Text("MONTH IN REVIEW",fontFamily=DotoFont,fontWeight=FontWeight.Bold,fontSize=16.sp,color=StakText,modifier=Modifier.weight(1f))
+                Text("MONTH IN REVIEW",fontFamily=DisplayFont,fontWeight=FontWeight.Bold,fontSize=16.sp,color=StakText,modifier=Modifier.weight(1f))
                 Icon(Lucide.ChevronRight,null,tint=StakTextSoft,modifier=Modifier.size(16.dp))
             }
-            Text(today.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)),fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextSoft)
-            Text("${insights.movies} ${if(insights.movies==1)"movie"else "movies"} · ${insights.episodes} ${if(insights.episodes==1)"episode"else "episodes"} · ${insightRuntime(insights)} est.",fontFamily=SpaceMonoFont,fontSize=11.5.sp,lineHeight=18.sp,color=StakText,maxLines=2)
+            Text(today.format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)),fontFamily=TextFont,fontSize=11.sp,color=StakTextSoft)
+            Text("${insights.movies} ${if(insights.movies==1)"movie"else "movies"} · ${insights.episodes} ${if(insights.episodes==1)"episode"else "episodes"} · ${insightRuntime(insights)} est.",fontFamily=TextFont,fontSize=11.5.sp,lineHeight=18.sp,color=StakText,maxLines=2)
         }
     }
 }
@@ -124,8 +124,8 @@ private fun insightRuntime(insights:ViewingInsights):String=if(insights.knownRun
             Icon(if(streak)Lucide.Zap else Icons.Default.Schedule,null,tint=StakAccent,modifier=Modifier.size(18.dp))
         }
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)){
-            NothingNumber(value,style=androidx.compose.ui.text.TextStyle(fontFamily=DotoFont,fontWeight=FontWeight.Black,fontSize=25.sp,lineHeight=29.sp,color=StakText))
-            Text(label,fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextMuted)
+            NothingNumber(value,style=androidx.compose.ui.text.TextStyle(fontFamily=DisplayFont,fontWeight=FontWeight.Black,fontSize=25.sp,lineHeight=29.sp,color=StakText))
+            Text(label,fontFamily=TextFont,fontSize=10.5.sp,color=StakTextMuted)
         }
         val reveal=rememberNothingReveal("habit:$streak:$counts",duration=420)
         Canvas(Modifier.width(74.dp).height(26.dp)){

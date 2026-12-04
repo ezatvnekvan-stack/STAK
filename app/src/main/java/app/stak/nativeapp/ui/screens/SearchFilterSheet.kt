@@ -39,7 +39,7 @@ fun SearchFilterSheet(value: DiscoveryFilters, genres: List<DiscoveryOption>, on
     PopupCard(onDismiss = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Filters", Modifier.weight(1f), fontFamily = DotoFont, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = StakText)
+                Text("Filters", Modifier.weight(1f), fontFamily = DisplayFont, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = StakText)
                 StakIconButton(onDismiss) { Icon(Lucide.X, "Close filters", tint = StakText, modifier = Modifier.size(18.dp)) }
             }
             Column(Modifier.fillMaxWidth().heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
@@ -68,7 +68,7 @@ fun SearchFilterSheet(value: DiscoveryFilters, genres: List<DiscoveryOption>, on
                     listOf("" to "Any", "6" to "6+", "7" to "7+", "8" to "8+", "9" to "9+")
                 ) { draft = draft.copy(imdbRating = it) }
                 if (validation != null) Text(
-                    validation, fontFamily = SpaceMonoFont, fontSize = 10.5.sp, lineHeight = 16.sp,
+                    validation, fontFamily = TextFont, fontSize = 10.5.sp, lineHeight = 16.sp,
                     color = StakAccentInk, modifier = Modifier.padding(vertical = 10.dp)
                 )
             }

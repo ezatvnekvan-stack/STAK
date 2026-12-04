@@ -24,11 +24,11 @@ import app.stak.nativeapp.data.net.text
             TitleSeasonProgress(season,watchedCount,totalCount)
         }else if(!media.isSeries&&(watched||media.progress>0)){
             Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(if(watched)"Watched"else if(media.durationMs>media.positionMs&&media.positionMs>0)"${((media.durationMs-media.positionMs+59999)/60000)} min left"else "In progress",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakText);Text("${(if(watched)100 else (media.progress*100).toInt())}%",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextMuted)}
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(if(watched)"Watched"else if(media.durationMs>media.positionMs&&media.positionMs>0)"${((media.durationMs-media.positionMs+59999)/60000)} min left"else "In progress",fontFamily=TextFont,fontSize=11.sp,color=StakText);Text("${(if(watched)100 else (media.progress*100).toInt())}%",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)}
                 StakProgress(if(watched)1f else media.progress,height=4)
             }
         }
-        syncNotice?.let{Text(it,fontFamily=SpaceMonoFont,fontSize=10.5.sp,color=StakTextMuted)}
+        syncNotice?.let{Text(it,fontFamily=TextFont,fontSize=10.5.sp,color=StakTextMuted)}
     }
 }
 
@@ -36,8 +36,8 @@ import app.stak.nativeapp.data.net.text
     if(totalCount<=0)return
     Column(verticalArrangement=Arrangement.spacedBy(7.dp)){
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-            Text(if(showSeasonLabel)"Season ${season.toString().padStart(2,'0')}"else "$totalCount episodes",fontFamily=SpaceMonoFont,fontSize=11.sp,color=StakTextSoft)
-            Text("$watchedCount / $totalCount watched",fontFamily=SpaceMonoFont,fontSize=10.sp,color=StakTextMuted)
+            Text(if(showSeasonLabel)"Season ${season.toString().padStart(2,'0')}"else "$totalCount episodes",fontFamily=TextFont,fontSize=11.sp,color=StakTextSoft)
+            Text("$watchedCount / $totalCount watched",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)
         }
         StakProgress(watchedCount.toFloat()/totalCount,height=3)
     }

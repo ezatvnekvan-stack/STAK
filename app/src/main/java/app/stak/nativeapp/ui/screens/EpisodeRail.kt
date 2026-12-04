@@ -70,7 +70,7 @@ import app.stak.nativeapp.data.net.text
                     .clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = .55f))
                     .padding(horizontal = 6.dp, vertical = 3.dp)
             ) {
-                Text("E${episode.episode.toString().padStart(2, '0')}", fontFamily = SpaceMonoFont, fontSize = 9.sp, color = StakText)
+                Text("E${episode.episode.toString().padStart(2, '0')}", fontFamily = TextFont, fontSize = 9.sp, color = StakText)
             }
             if (episode.watched) {
                 Icon(
@@ -85,12 +85,12 @@ import app.stak.nativeapp.data.net.text
         Spacer(Modifier.height(6.dp))
         Text(
             episodeDate(episode),
-            fontFamily = SpaceMonoFont, fontSize = 9.sp, lineHeight = 11.sp, color = StakTextMuted
+            fontFamily = TextFont, fontSize = 9.sp, lineHeight = 11.sp, color = StakTextMuted
         )
         Spacer(Modifier.height(2.dp))
         Text(
             episode.name,
-            fontFamily = SpaceMonoFont, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 17.sp,
+            fontFamily = TextFont, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 17.sp,
             color = StakText, maxLines = 2, overflow = TextOverflow.Ellipsis
         )
         val meta = listOfNotNull(
@@ -99,7 +99,7 @@ import app.stak.nativeapp.data.net.text
         ).joinToString(" · ")
         if (meta.isNotEmpty()) {
             Spacer(Modifier.height(2.dp))
-            Text(meta, fontFamily = SpaceMonoFont, fontSize = 9.sp, lineHeight = 11.sp, color = StakTextMuted, maxLines = 1)
+            Text(meta, fontFamily = TextFont, fontSize = 9.sp, lineHeight = 11.sp, color = StakTextMuted, maxLines = 1)
         }
     }
 }

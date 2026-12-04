@@ -22,6 +22,7 @@ import app.stak.nativeapp.data.TitleDetails
 import app.stak.nativeapp.data.UpcomingRelease
 import app.stak.nativeapp.data.catalog.cinematicImage
 import app.stak.nativeapp.data.catalog.continueBackground
+import app.stak.nativeapp.data.catalog.continueImageFallback
 
 /** Uses the same public providers as Capacitor's offlineAdapter; no PC backend. */
 class DirectCatalog(
@@ -87,7 +88,7 @@ class DirectCatalog(
         val art=CinematicArtwork.choose(data.objectOrNull("images"),item.background?:item.poster)
         item.copy(rating=null,imdbId=data.objectOrNull("external_ids")?.text("imdb_id") ?: item.imdbId,
             cinematicArtwork=art.url, heroTextless=art.textless,
-            logo=CinematicArtwork.logo(data.objectOrNull("images"),item.logo) ?: CinematicArtwork.metahubLogo(data.objectOrNull("external_ids")?.text("imdb_id") ?: item.imdbId),genres=data.objects("genres").mapNotNull{it.text("name")}.ifEmpty{item.genres},runtime=runtime ?: item.runtime,certification=certification?.takeIf{it.isNotBlank()})
+            logo=CinematicArtwork.metahubLogo(data.objectOrNull("external_ids")?.text("imdb_id") ?: item.imdbId),genres=data.objects("genres").mapNotNull{it.text("name")}.ifEmpty{item.genres},runtime=runtime ?: item.runtime,certification=certification?.takeIf{it.isNotBlank()})
     }
     suspend fun anticipated(today: java.time.LocalDate = java.time.LocalDate.now(), perType: Int = 10): List<UpcomingRelease> = withContext(Dispatchers.IO) {
         val key = tmdbKey()
@@ -122,7 +123,8 @@ class DirectCatalog(
 
     /** Public artwork only. Episode playback/progress/identity stays with the original row. */
     internal suspend fun continueArtwork(row:MediaItem,resolveParent:suspend(String)->MediaItem?={null}):ContinueArtwork=withContext(Dispatchers.IO){
-        val fallback=ContinueArtwork(row.continueBackground,CinematicArtwork.original(row.logo))
+        val base=if(row.jellyfinSeriesId!=null)(row.continueImageFallback?:row.continueBackground)else row.continueBackground
+        val fallback=ContinueArtwork(base,CinematicArtwork.metahubLogo(row.imdbId))
         val key=tmdbKey();if(key.isBlank())return@withContext fallback
         val parentId=row.jellyfinSeriesId?.takeIf{row.isSeries&&it.matches(Regex("[A-Za-z0-9-]+"))}
         val needsParent=parentId!=null&&row.imdbId==null&&!row.id.matches(Regex("(?:tmdb:)?\\d+|tt\\d+"))&&
@@ -141,9 +143,11 @@ class DirectCatalog(
         val imdb=data.objectOrNull("external_ids")?.text("imdb_id")
         if(expectedImdb!=null&&imdb!=null&&expectedImdb!=imdb)return@withContext fallback
         val images=data.objectOrNull("images")
-        // Parent metadata supplies only a logo: never replace the episode's own still.
-        ContinueArtwork(if(row.isSeries)row.continueBackground else CinematicArtwork.neutralBackdrop(images,row.continueBackground),
-            CinematicArtwork.continueLogo(images,row.logo))
+        // A backdrop with a clean title wordmark; never the episode still or a service lockup.
+        ContinueArtwork(
+            CinematicArtwork.neutralBackdrop(images,base),
+            CinematicArtwork.metahubLogo(imdb?:item.imdbId)
+        )
     }
     suspend fun search(query: String, page: Int = 1, type: String = "all"): DiscoverResult = withContext(Dispatchers.IO) {
         if (query.isBlank()) return@withContext DiscoverResult(source = "cinemeta")

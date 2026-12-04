@@ -31,7 +31,7 @@ private val JellyfinMark=ImageVector.Builder("Jellyfin",24.dp,24.dp,64f,64f).app
     val foreground=if(available)Color.White else if(connected)Color(0xFFFF8585) else StakTextMuted
     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         JellyfinLogo(Modifier.size(if(compact)15.dp else 17.dp),foreground,if(compact)"Available on Jellyfin" else null)
-        if(!compact)Text(if(available)"In library" else if(connected)"Not in library" else "Jellyfin disconnected",fontFamily=SpaceMonoFont,fontWeight=FontWeight.Medium,fontSize=10.5.sp,lineHeight=16.sp,color=foreground)
+        if(!compact)Text(if(available)"In library" else if(connected)"Not in library" else "Jellyfin disconnected",fontFamily=TextFont,fontWeight=FontWeight.Medium,fontSize=10.5.sp,lineHeight=16.sp,color=foreground)
     }
 }
 
@@ -49,7 +49,7 @@ val LocalPosterActions=androidx.compose.runtime.staticCompositionLocalOf<PosterA
     GlassDialog(onDismiss) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically){
-                Text(item.name,Modifier.weight(1f),fontFamily=SpaceMonoFont,fontSize=12.5.sp,color=StakTextMuted,maxLines=2)
+                Text(item.name,Modifier.weight(1f),fontFamily=TextFont,fontSize=12.5.sp,color=StakTextMuted,maxLines=2)
                 androidx.compose.material3.IconButton(onClick=onDismiss){Icon(Lucide.X,"Close poster menu",tint=Color.White)}
             }
             Spacer(Modifier.height(8.dp))
@@ -65,7 +65,7 @@ val LocalPosterActions=androidx.compose.runtime.staticCompositionLocalOf<PosterA
 @Composable private fun PosterMenuAction(label:String,icon:ImageVector,onClick:()->Unit){
     Row(Modifier.fillMaxWidth().clickable(onClick=onClick).padding(vertical=14.dp,horizontal=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
         Icon(icon,null,tint=Color.White,modifier=Modifier.size(19.dp))
-        Text(label,fontFamily=SpaceMonoFont,fontSize=12.sp,lineHeight=18.sp,color=StakText)
+        Text(label,fontFamily=TextFont,fontSize=12.sp,lineHeight=18.sp,color=StakText)
     }
 }
 

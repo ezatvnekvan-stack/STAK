@@ -15,12 +15,12 @@ class CinematicArtworkTest {
     @Test fun neutralPortraitIsIndependentOfGridPosterAndUsesOriginalResolution()=runBlocking {
         val catalog=DirectCatalog({"fixture"}) { _,params,_ ->
             assertEquals("en,null",params["include_image_language"])
-            json("""{"id":42,"title":"Film","poster_path":"/grid.jpg","backdrop_path":"/wide.jpg","images":{"posters":[{"file_path":"/neutral.jpg","iso_639_1":null,"width":2000,"height":3000},{"file_path":"/english.jpg","iso_639_1":"en","width":4000,"height":6000}],"logos":[{"file_path":"/logo.png","iso_639_1":"en"}]}}""")
+            json("""{"id":42,"title":"Film","poster_path":"/grid.jpg","backdrop_path":"/wide.jpg","external_ids":{"imdb_id":"tt1234567"},"images":{"posters":[{"file_path":"/neutral.jpg","iso_639_1":null,"width":2000,"height":3000},{"file_path":"/english.jpg","iso_639_1":"en","width":4000,"height":6000}],"logos":[{"file_path":"/logo.png","iso_639_1":"en"}]}}""")
         }
         val details=catalog.details("movie","tmdb:42")
         assertTrue(details.item.poster!!.endsWith("/w780/grid.jpg"))
         assertEquals("https://image.tmdb.org/t/p/original/neutral.jpg",details.item.cinematicImage)
-        assertEquals("https://image.tmdb.org/t/p/original/logo.png",details.logo)
+        assertEquals("https://images.metahub.space/logo/medium/tt1234567/img",details.logo)
     }
     @Test fun highestPixelCountWinsAmongNeutralAlternatives() {
         val images=json("""{"posters":[{"file_path":"/small.jpg","width":500,"height":750,"vote_average":10},{"file_path":"/large.jpg","width":2000,"height":3000,"vote_average":4}]}""")

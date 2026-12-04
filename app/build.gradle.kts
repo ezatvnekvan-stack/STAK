@@ -6,6 +6,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
     id("androidx.baselineprofile")
+    id("io.github.takahirom.roborazzi")
 }
 baselineProfile { saveInSrc = true }
 val stakCloudUrl = providers.environmentVariable("STAK_CLOUD_URL").orElse("").get()
@@ -88,6 +89,9 @@ android {
 
     }
     buildFeatures { compose = true; buildConfig = true }
+    // Roborazzi renders the design gallery on the JVM; it needs the Android
+    // resources and the Compose test manifest.
+    testOptions { unitTests { isIncludeAndroidResources = true } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
 }
@@ -124,6 +128,13 @@ dependencies {
     baselineProfile(project(":baselineprofile"))
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.15.1")
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation(platform("androidx.compose:compose-bom:2025.09.01"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.43.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.43.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-accessibility-check:1.43.1")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation(platform("androidx.compose:compose-bom:2025.09.01"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")

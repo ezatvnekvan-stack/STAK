@@ -51,7 +51,7 @@ import app.stak.nativeapp.data.StakLog
     LaunchedEffect(value,reduced){
         val changed=previous!=value;previous=value
         if(reduced)pulse.snapTo(0f)
-        else if(changed){pulse.snapTo(1f);pulse.animateTo(0f,tween(300,easing=StakMotion.Ease))}
+        else if(changed){pulse.snapTo(1f);pulse.animateTo(0f,tween(StakMotion.Slow,easing=StakMotion.Ease))}
     }
     return graphicsLayer{scaleX=1f+.035f*pulse.value;scaleY=scaleX}
 }
@@ -111,6 +111,6 @@ import app.stak.nativeapp.data.StakLog
 @Composable fun NothingExpand(visible:Boolean,content:@Composable ()->Unit){
     val reduced=LocalReducedMotion.current
     AnimatedVisibility(visible,
-        enter=fadeIn(tween(120))+expandVertically(tween(if(reduced)0 else StakMotion.Standard,easing=StakMotion.Ease)),
-        exit=fadeOut(tween(100))+shrinkVertically(tween(if(reduced)0 else StakMotion.Quick,easing=StakMotion.Ease))){content()}
+        enter=fadeIn(tween(StakMotion.Quick))+expandVertically(tween(if(reduced)0 else StakMotion.Standard,easing=StakMotion.Ease)),
+        exit=fadeOut(tween(StakMotion.Quick))+shrinkVertically(tween(if(reduced)0 else StakMotion.Quick,easing=StakMotion.Ease))){content()}
 }

@@ -43,6 +43,8 @@ class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisitio
     val detail: StateFlow<TitleDetails?> = _detail
     private val _loading = MutableStateFlow(false)
     val loading: StateFlow<Boolean> = _loading
+    private val _ratingsLoaded = MutableStateFlow(false)
+    val ratingsLoaded: StateFlow<Boolean> = _ratingsLoaded
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
     private val _remoteWatched=MutableStateFlow<Map<String,Boolean>>(emptyMap())
@@ -92,6 +94,7 @@ class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisitio
         detailJob = viewModelScope.launch {
             _loading.value = true
             _error.value = null
+            _ratingsLoaded.value = false
             _detail.value = source?.let { TitleDetails(it, it.genres, logo=it.logo) }
             // If the identity is already an IMDb id, warm the critic scores while the
             // metadata loads, so the ratings row fills in without a second wait.
@@ -111,12 +114,18 @@ class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisitio
                                 if(token==detailToken)_detail.value=_detail.value?.copy(imdbRating=partial.imdbRating)
                             }
                             if(token==detailToken)_detail.value=_detail.value?.copy(imdbRating=enriched.imdbRating,tomatoes=enriched.tomatoes,tomatoesReviews=enriched.tomatoesReviews,metacritic=enriched.metacritic,metacriticReviews=enriched.metacriticReviews)
-                        }catch(c:kotlinx.coroutines.CancellationException){throw c}catch(_:Exception){}
+                        }catch(c:kotlinx.coroutines.CancellationException){throw c}catch(_:Exception){}finally{
+                            if(token==detailToken)_ratingsLoaded.value=true
+                        }
                     }
                     if(runCatching{library.jellyfinConnected()}.getOrDefault(false)) {
                         val sourceId=if(source?.isSeries==true&&source.episode!=null)source.jellyfinSeriesId else source?.jellyfinId
                         val media=it.item.copy(jellyfinId=sourceId ?: it.item.jellyfinId,jellyfinSeriesId=source?.jellyfinSeriesId ?: it.item.jellyfinSeriesId)
                         remoteJob=viewModelScope.launch {try {val states=app.stak.nativeapp.data.library.JellyfinPlayback.watchedStates(media);if(token==detailToken)_remoteWatched.value=states}catch(cancelled:kotlinx.coroutines.CancellationException){throw cancelled}catch(_:Exception){}}
+                        // Resolve the streams while the user is still reading, so the first play
+                        // in any Jellyfin client does not pay the remote probe.
+                        val warmId=if(media.isSeries)app.stak.nativeapp.data.library.JellyfinPlayback.resolve(media,_episode.value) else media.jellyfinId
+                        if(warmId!=null)viewModelScope.launch{runCatching{app.stak.nativeapp.data.library.JellyfinIntelligence.warmPlayback(warmId)}}
                     }
                 }
                 .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; if (token == detailToken) _error.value = "Could not load this title. Check the metadata settings and retry." }

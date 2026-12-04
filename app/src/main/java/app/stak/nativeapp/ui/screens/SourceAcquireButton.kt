@@ -21,7 +21,7 @@ import app.stak.nativeapp.ui.theme.*
 @Composable internal fun SourceAcquireButton(added:Boolean,adding:Boolean,canAdd:Boolean,onAdd:()->Unit,onFiles:()->Unit){
     val enabled=added||(!adding&&canAdd)
     val reduced=LocalReducedMotion.current
-    val progress=animateFloatAsState(if(added)1f else 0f,if(reduced)snap()else tween(380,easing=StakMotion.Ease),label="source-add-check")
+    val progress=animateFloatAsState(if(added)1f else 0f,if(reduced)snap()else tween(StakMotion.Slow,easing=StakMotion.Ease),label="source-add-check")
     val press=rememberPressMotion(enabled)
     Box(Modifier.size(42.dp).pressMotion(press).alpha(if(enabled||adding)1f else .35f)
         .clip(androidx.compose.foundation.shape.CircleShape).border(1.dp,Color.White.copy(alpha=.22f),androidx.compose.foundation.shape.CircleShape)
