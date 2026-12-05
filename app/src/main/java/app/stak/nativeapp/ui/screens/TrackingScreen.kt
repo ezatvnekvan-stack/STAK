@@ -217,7 +217,11 @@ import app.stak.nativeapp.data.tracking.seriesProgress
     }
     episodes?.let{media->progress.firstOrNull{sameSeries(it.plan.media,media)}?.let{p->ProgressEpisodesDialog(p,today,{episodes=null},{episodes=null;onOpenTitle(media)},{_,_->},{})}}
     title?.let{media->GlassAlertDialog({title=null},title={Text(media.name,fontFamily=TextFont)},text={Column{JellyfinQualityButton(media);StakButton("View title",{title=null;onOpenTitle(media)})}},confirmButton={StakButton("Close",{title=null})})}
-    details?.let{entry->GlassAlertDialog({details=null},title={Text(entry.media.name,fontFamily=TextFont)},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)){Text("${entry.source} · ${historyDateLabel(journalDay(entry.watchedAt),today)}",fontFamily=TextFont,fontSize=10.5.sp,color=StakTextSoft);StakButton("View title",{details=null;onOpenTitle(entry.media)})}},confirmButton={StakButton("Close",{details=null})})}
+    details?.let{entry->
+        var confirmRemove by remember{mutableStateOf(false)}
+        GlassAlertDialog({details=null},title={Text(entry.media.name,fontFamily=TextFont)},text={Column(verticalArrangement=Arrangement.spacedBy(10.dp)){Text("${entry.source} · ${historyDateLabel(journalDay(entry.watchedAt),today)}",fontFamily=TextFont,fontSize=10.5.sp,color=StakTextSoft);StakButton("View title",{details=null;onOpenTitle(entry.media)});StakButton("Remove from history",{confirmRemove=true},variant=StakButtonVariant.Destructive)}},confirmButton={StakButton("Close",{details=null})})
+        if(confirmRemove)GlassAlertDialog({confirmRemove=false},title={Text("Remove from history",fontFamily=TextFont)},text={Text("Remove ${entry.media.name} from your history? Jellyfin stays unchanged.",fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextSoft)},confirmButton={StakButton("Remove",{confirmRemove=false;details=null;viewModel.removeEntry(entry)},variant=StakButtonVariant.Destructive)})
+    }
     if(info)GlassAlertDialog({info=false},title={Text("About tracking",fontFamily=DisplayFont)},text={Column(verticalArrangement=Arrangement.spacedBy(12.dp)){
         TrackingNote("Jellyfin","Playback position and watched state come from your Jellyfin user. STAK never changes them. Refreshes and reconnection update the local view.")
         TrackingNote("History","Jellyfin may not provide every viewing or rewatch. Earlier manually recorded entries are preserved separately under Earlier records and do not affect current progress or statistics.")

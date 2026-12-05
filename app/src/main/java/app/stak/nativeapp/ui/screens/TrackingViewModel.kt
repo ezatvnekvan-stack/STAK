@@ -28,6 +28,7 @@ import app.stak.nativeapp.data.tracking.sameSeries
 import app.stak.nativeapp.data.tracking.SeriesPlan
 import app.stak.nativeapp.data.tracking.TrackerState
 import app.stak.nativeapp.data.tracking.TrackerStore
+import app.stak.nativeapp.data.tracking.WatchEvent
 import app.stak.nativeapp.data.WatchingRow
 import app.stak.nativeapp.data.tracking.trackingEntity
 
@@ -52,6 +53,17 @@ class TrackingViewModel(private val historyLoader:suspend()->List<JournalEntry> 
         storageJob=viewModelScope.launch{try{storage.observe(active).collect{_personal.value=it;_personalReady.value=true;rebuildPlans()}}catch(c:CancellationException){throw c}catch(_:Exception){_operation.value="Saved tracking could not be read. Existing data was not overwritten."}}
     }
     fun importLegacy(rows:List<TrackingEntity>){val storage=store?:return;viewModelScope.launch{try{storage.importLegacy(rows)}catch(c:CancellationException){throw c}catch(_:Exception){_operation.value="Could not import saved history. Your records are kept."}}}
+    /** Removes one history entry and suppresses the Jellyfin record, so a sync does not bring it back. */
+    fun removeEntry(entry:JournalEntry){
+        val storage=store?:return
+        viewModelScope.launch{
+            try{
+                storage.remove(WatchEvent(id=entry.eventId ?: "remote:${entry.scope}:${entry.watchedAt}",media=entry.media,watchedAt=entry.watchedAt,source=entry.source,scope=entry.scope))
+                _operation.value="Removed from history."
+            }catch(cancelled:CancellationException){throw cancelled}
+            catch(_:Exception){_operation.value="Could not remove this entry. Your records are kept."}
+        }
+    }
     fun progressCandidates(followed:List<MediaItem>,entries:List<JournalEntry>,library:List<MediaItem>){
         candidates=(followed.filter{it.isSeries}+entries.filter{it.media.isSeries&&it.played}.map{journalSeriesTitle(it.media)}+library.filter{it.isSeries&&(it.watched||it.nextUp||it.positionMs>0)}).fold(emptyList()){all,item->if(all.any{sameSeries(it,item)})all else all+item}
         rebuildPlans()
