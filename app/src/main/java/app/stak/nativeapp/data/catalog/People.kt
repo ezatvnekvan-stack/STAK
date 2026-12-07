@@ -34,6 +34,10 @@ data class PersonProfile(
     val deathday: String?,
     val placeOfBirth: String?,
     val profile: String?,
+    val biography: String? = null,
+    val alsoKnownAs: List<String> = emptyList(),
+    val imdbId: String? = null,
+    val homepage: String? = null,
 )
 
 /**
@@ -48,6 +52,20 @@ data class PersonCredit(
     val year: String,
     val order: Int,
     val score: Double,
+    val episodes: Int? = null,
+)
+
+/** A career overview computed from the visible credits, so no extra request is needed. */
+data class PersonStats(
+    val credits: Int,
+    val films: Int,
+    val series: Int,
+    val leadRoles: Int,
+    val firstYear: Int?,
+    val lastYear: Int?,
+    val busiestYear: Int?,
+    val busiestCount: Int,
+    val decades: List<Pair<String, Int>>,
 )
 
 data class PersonRole(val id: String, val label: String, val count: Int)
@@ -58,6 +76,7 @@ data class PersonPage(
     val knownFor: List<PersonCredit>,
     val creditsByRole: Map<String, List<PersonCredit>>,
     val appearances: List<PersonCredit>,
+    val stats: PersonStats,
 )
 
 internal const val Acting = "acting"
@@ -127,6 +146,14 @@ internal fun mapPersonProfile(id: String, json: JsonObject): PersonProfile = Per
     deathday = json.text("deathday"),
     placeOfBirth = json.text("place_of_birth"),
     profile = personPortrait(json.text("profile_path")),
+    biography = json.text("biography")?.trim()?.takeIf { it.isNotBlank() }?.take(4000),
+    alsoKnownAs = json.getAsJsonArray("also_known_as")
+        ?.mapNotNull { value -> value.takeIf { it.isJsonPrimitive }?.asString?.trim()?.takeIf { it.isNotBlank() } }
+        ?.distinct()
+        ?.take(3)
+        .orEmpty(),
+    imdbId = json.text("imdb_id")?.takeIf { it.matches(Regex("nm\\d+")) },
+    homepage = json.text("homepage")?.trim()?.takeIf { it.startsWith("http://") || it.startsWith("https://") },
 )
 
 /**
@@ -178,6 +205,7 @@ private data class Draft(
     var character: String? = null,
     var order: Int = Int.MAX_VALUE,
     var score: Double = 0.0,
+    var episodes: Int? = null,
 )
 
 /**
@@ -208,6 +236,8 @@ internal fun mapPersonPage(id: String, profileJson: JsonObject, creditsJson: Jso
         val order = json.number("order")?.toInt() ?: Int.MAX_VALUE
         draft.order = minOf(draft.order, order)
         draft.score = maxOf(draft.score, scoreOf(json))
+        val episodes = json.number("episode_count")?.toInt()?.takeIf { it > 0 }
+        if (episodes != null && (draft.episodes == null || episodes > draft.episodes!!)) draft.episodes = episodes
         if (isSelfCharacter(character)) {
             draft.departments += Appearance
         } else {
@@ -237,6 +267,7 @@ internal fun mapPersonPage(id: String, profileJson: JsonObject, creditsJson: Jso
             year = draft.item.year.orEmpty().take(4),
             order = draft.order,
             score = draft.score,
+            episodes = draft.episodes,
         )
     }
 
@@ -256,8 +287,59 @@ internal fun mapPersonPage(id: String, profileJson: JsonObject, creditsJson: Jso
     val knownFor = (visible[primary] ?: visible.values.firstOrNull().orEmpty())
         .take(6)
 
-    return PersonPage(profile, roles, knownFor, visible, appearances)
+    val stats = personStats(visible.values.flatten())
+
+    return PersonPage(profile, roles, knownFor, visible, appearances, stats)
 }
+
+/** Career overview built from the visible credits; appearances are not counted. */
+internal fun personStats(credits: List<PersonCredit>): PersonStats {
+    if (credits.isEmpty()) return PersonStats(0, 0, 0, 0, null, null, null, 0, emptyList())
+    val years = credits.mapNotNull { it.year.toIntOrNull() }
+    val first = years.minOrNull()
+    val last = years.maxOrNull()
+    val byYear = years.groupingBy { it }.eachCount()
+    val busiest = byYear.entries.maxWithOrNull(compareBy({ it.value }, { it.key }))
+    val decades = buildList {
+        val start = first?.let { it / 10 * 10 } ?: 0
+        val end = last ?: return@buildList
+        var decade = start
+        while (decade <= end) {
+            val count = years.count { it in decade..(decade + 9) }
+            if (count > 0) add("${decade}s" to count)
+            decade += 10
+        }
+    }.takeLast(6)
+    return PersonStats(
+        credits = credits.size,
+        films = credits.count { it.item.type != "series" },
+        series = credits.count { it.item.type == "series" },
+        leadRoles = credits.count { it.department == Acting && it.order in 0..3 },
+        firstYear = first,
+        lastYear = last,
+        busiestYear = busiest?.key,
+        busiestCount = busiest?.value ?: 0,
+        decades = decades,
+    )
+}
+
+/** POPULAR keeps the score order; NEWEST orders by year and then by score. */
+internal fun sortedPersonCredits(credits: List<PersonCredit>, newestFirst: Boolean): List<PersonCredit> =
+    if (!newestFirst) credits
+    else credits.sortedWith(
+        compareByDescending<PersonCredit> { it.year.toIntOrNull() ?: -1 }.thenByDescending { it.score }
+    )
+
+/** Year sections for the NEWEST view; credits without a year land in a closing TBA group. */
+internal fun personYearGroups(credits: List<PersonCredit>): List<Pair<String, List<PersonCredit>>> =
+    credits.groupBy { it.year.takeIf { year -> year.toIntOrNull() != null } ?: "TBA" }
+        .entries
+        .sortedWith { a, b -> (b.key.toIntOrNull() ?: -1).compareTo(a.key.toIntOrNull() ?: -1) }
+        .map { it.key to it.value }
+
+/** ALL keeps every title, otherwise the credit has to be of the selected media type. */
+internal fun filterPersonCredits(credits: List<PersonCredit>, type: String): List<PersonCredit> =
+    if (type == "movie" || type == "series") credits.filter { it.item.type == type } else credits
 
 private fun mediaType(json: JsonObject): String? = when (json.text("media_type")) {
     "movie" -> "movie"

@@ -3,6 +3,8 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import app.stak.nativeapp.data.catalog.Directing
@@ -57,14 +59,18 @@ object DirectServices {
     }
 
     /**
-     * The whole person page in one call pair: profile plus credits, already grouped by role and
-     * stripped of self appearances and thanks credits.
+     * The whole person page: profile and credits are required, the two optional requests only
+     * decorate it. All four run in parallel, so the page arrives in one round trip.
      */
     suspend fun personPage(id: String): PersonPage? = withContext(Dispatchers.IO) {
         if (!id.matches(Regex("\\d+"))) return@withContext null
-        runCatching {
-            mapPersonPage(id, tmdb("/person/$id"), tmdb("/person/$id/combined_credits"))
-        }.getOrNull()
+        coroutineScope {
+            val profile = async { runCatching { tmdb("/person/$id") }.getOrNull() }
+            val credits = async { runCatching { tmdb("/person/$id/combined_credits") }.getOrNull() }
+            val p = profile.await() ?: return@coroutineScope null
+            val c = credits.await() ?: return@coroutineScope null
+            runCatching { mapPersonPage(id, p, c) }.getOrNull()
+        }
     }
 
     private fun requireKey(key: String) {
