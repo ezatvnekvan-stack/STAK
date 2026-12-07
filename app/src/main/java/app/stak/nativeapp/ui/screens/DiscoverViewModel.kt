@@ -29,6 +29,8 @@ class DiscoverViewModel(private val repository: MediaRepository = MediaRepositor
     private val _items = MutableStateFlow<List<MediaItem>>(emptyList())
     val items: StateFlow<List<MediaItem>> = _items
     private var allItems = emptyList<MediaItem>()
+    private var localOnly = emptyList<MediaItem>()
+    private var localJob: Job? = null
     private var cursor: Map<String,Int>? = null
     private var explicitBrowse = false
     private val _browsing = MutableStateFlow(true)
@@ -132,6 +134,44 @@ class DiscoverViewModel(private val repository: MediaRepository = MediaRepositor
     fun clearSearch() { _query.value = ""; _filters.value = DiscoveryFilters(); explicitBrowse = false; year = null; load() }
     fun setQuery(value: String) { _query.value = value; schedule(280); loadPeople(value) }
 
+    // Recent searches and the zero-state rail, kept separate from the result list.
+    private val _recent = MutableStateFlow(readRecent())
+    val recent: StateFlow<List<String>> = _recent
+    private fun readRecent(): List<String> = try {
+        Gson().fromJson(NativeRuntime.settings.searchHistoryJson, Array<String>::class.java)?.toList().orEmpty()
+    } catch (_: Exception) { emptyList() }
+    private fun writeRecent(list: List<String>) {
+        _recent.value = list
+        NativeRuntime.settings.searchHistoryJson = Gson().toJson(list)
+    }
+    fun rememberSearch(value: String) {
+        val q = value.trim()
+        if (q.length < 2) return
+        writeRecent((listOf(q) + _recent.value.filterNot { it.equals(q, true) }).take(8))
+    }
+    fun removeRecent(value: String) = writeRecent(_recent.value.filterNot { it.equals(value, true) })
+    fun clearRecent() = writeRecent(emptyList())
+
+    private val _popular = MutableStateFlow<List<MediaItem>>(emptyList())
+    val popular: StateFlow<List<MediaItem>> = _popular
+    private var popularJob: Job? = null
+    fun loadPopular() {
+        if (_popular.value.isNotEmpty() || popularJob?.isActive == true) return
+        popularJob = viewModelScope.launch {
+            try {
+                supervisorScope {
+                    val movies = async { runCatching { repository.discover("movie", "popular", "", 1, null, false, DiscoveryFilters(), _region.value) }.getOrNull()?.items.orEmpty() }
+                    val series = async { runCatching { repository.discover("series", "popular", "", 1, null, false, DiscoveryFilters(), _region.value) }.getOrNull()?.items.orEmpty() }
+                    val a = movies.await(); val b = series.await()
+                    _popular.value = (0 until maxOf(a.size, b.size))
+                        .flatMap { i -> listOfNotNull(a.getOrNull(i), b.getOrNull(i)) }
+                        .distinctBy { "${it.type}:${it.mediaKey}" }
+                        .take(8)
+                }
+            } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { }
+        }
+    }
+
     // PEOPLE block: TMDb person search, debounced and bounded; cleared for short queries.
     private val _people = MutableStateFlow<List<PersonSummary>>(emptyList())
     val people: StateFlow<List<PersonSummary>> = _people
@@ -150,14 +190,51 @@ class DiscoverViewModel(private val repository: MediaRepository = MediaRepositor
     }
     private fun updateVisible() {
         val f = _filters.value
-        val visible = allItems.filter { (!f.hideWatched || it.mediaKey !in watched && it.id !in watched) && (!f.hideLibrary || it.mediaKey !in library && it.id !in library) }
-        _items.value = if (_query.value.isBlank()) visible else rankedSearch(visible,_query.value,true)
+        fun facet(item: MediaItem): Boolean {
+            val year = item.year?.take(4)?.toIntOrNull()
+            if (f.yearFrom.isNotBlank() && (year == null || year < f.yearFrom.toInt())) return false
+            if (f.yearTo.isNotBlank() && (year == null || year > f.yearTo.toInt())) return false
+            // A named genre matches the item's names; a numeric TMDb id cannot be checked locally.
+            if (f.genre.isNotBlank() && !f.genre.matches(Regex("\\d+(?:[|,]\\d+)*"))) {
+                val names = f.genre.split('|', ',')
+                if (item.genres.none { name -> names.any { it.equals(name, true) } }) return false
+            }
+            return true
+        }
+        fun allowed(item: MediaItem) = facet(item) && (!f.hideWatched || item.mediaKey !in watched && item.id !in watched) && (!f.hideLibrary || item.mediaKey !in library && item.id !in library)
+        val visible = allItems.filter(::allowed)
+        val q = _query.value
+        if (q.isBlank()) { _items.value = visible; return }
+        // Library and watchlist matches appear instantly, before the provider answers. The scan
+        // runs off the main thread in schedule(); this only merges the two lists.
+        val merged = mutableListOf<MediaItem>()
+        for (item in localOnly + visible) {
+            if (merged.none { it.sameIdentity(item) || it.mediaKey == item.mediaKey }) merged += item
+        }
+        _items.value = rankedSearch(merged, q, true)
     }
     fun load() { schedule(0) }
     private fun schedule(debounce: Long) {
         val token = ++generation
         job?.cancel()
-        allItems = if(debounce>0)rankedSearch(allItems,_query.value)else emptyList(); updateVisible(); _page.value = 1; _totalPages.value = 1
+        localJob?.cancel()
+        val term = _query.value
+        if (term.isBlank()) {
+            localOnly = emptyList()
+            if (debounce > 0) allItems = emptyList()
+        } else {
+            // Never rank the local index on the main thread: typing must stay instant. The
+            // provider list is dropped so stale rows cannot sit under a new query.
+            if (debounce > 0) {
+                allItems = emptyList(); localOnly = emptyList()
+                localJob = viewModelScope.launch {
+                    val local = withContext(Dispatchers.Default) { rankedSearch(SearchIndex.all(), term) }
+                    if (token == generation) { localOnly = local; updateVisible() }
+                }
+            }
+        }
+        updateVisible()
+        _page.value = 1; _totalPages.value = 1
         _error.value = null; _notice.value = null; _ratingErrors.value = 0; _verifiedImdb.value = false; _partialErrors.value = emptyList(); cursor = null
         _browsing.value = requireTmdb || explicitBrowse || _query.value.isNotBlank() || _filters.value != DiscoveryFilters()
         if (!_browsing.value) { _loading.value = false; _loadingMore.value = false; return }

@@ -74,10 +74,17 @@ class DirectDiscovery(
             return@withContext DiscoverResult(successful.flatMap { it.items }.distinctBy { "${it.type}:${it.mediaKey}" },page,if (next.isEmpty()) page else page+1,"tmdb",notice = successful.mapNotNull { it.notice }.firstOrNull(),ratingErrors = successful.sumOf { it.ratingErrors },verifiedImdb = filters.imdbRating.isNotBlank(),nextTypePages = next,partialErrors = if (results.any { it.second.isFailure }) listOf("Some TMDb search results could not load.") else emptyList())
         }
         val selected = if (type == "series") "tv" else if (type == "movie") "movie" else "multi"
-        val f = if (type == "all" && filters.genre.isNotBlank() && !filters.genre.matches(Regex("\\d+(?:[|,]\\d+)*"))) {
-            val ids = (genres("movie") + genres("series")).filter { it.name.equals(filters.genre,true) }.map { it.id }.distinct()
-            if (ids.isEmpty()) throw IOException("This genre is unavailable for the selected media type.")
-            filters.copy(genre = ids.joinToString("|"))
+        val f = if (type == "all" && filters.genre.isNotBlank()) {
+            // "All" searches movies and series separately, and TMDb uses different genre ids for
+            // the two, so a picked genre must be resolved to both kinds before the local filter.
+            val movieGenres = genres("movie")
+            val seriesGenres = genres("series")
+            val names = filters.genre.split('|', ',').mapNotNull { key ->
+                movieGenres.find { it.id == key || it.name.equals(key, true) }?.name
+                    ?: seriesGenres.find { it.id == key || it.name.equals(key, true) }?.name
+            }.distinct()
+            if (names.isEmpty()) throw IOException("This genre is unavailable for the selected media type.")
+            filters.copy(genre = (movieGenres + seriesGenres).filter { it.name in names }.map { it.id }.distinct().joinToString("|"))
         } else if (type == "all") filters else normalizeGenre(type, filters)
         checkRatings(f)
         val q = query.trim().take(160)

@@ -141,6 +141,10 @@ class SettingsStore(context: Context, namespace:String = "") {
     var libraryWarmDone:Boolean
         get()=prefs.getBoolean("library_warm_done",false)
         set(value)=prefs.edit().putBoolean("library_warm_done",value).apply()
+    /** The last submitted searches, newest first, as a JSON string array. */
+    var searchHistoryJson:String?
+        get()=prefs.getString("search_history_v1",null)
+        set(value){if(value==null)prefs.edit().remove("search_history_v1").apply() else prefs.edit().putString("search_history_v1",value).apply()}
     /** IMDb ids the next daily download should keep. */
     var imdbRatingsWantedJson:String?
         get()=prefs.getString("imdb_ratings_wanted_v1",null)

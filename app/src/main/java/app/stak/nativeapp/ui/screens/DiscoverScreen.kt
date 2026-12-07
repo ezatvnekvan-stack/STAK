@@ -30,6 +30,9 @@ import app.stak.nativeapp.data.catalog.PublicTraktList
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.net.text
 import app.stak.nativeapp.data.catalog.ImdbRating
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 @Composable fun DiscoverScreen(
     onOpenTitle:(MediaItem,String)->Unit,sharedScope:SharedTransitionScope?,animatedScope:AnimatedVisibilityScope?,initialQuery:String,
@@ -41,17 +44,31 @@ import app.stak.nativeapp.data.catalog.ImdbRating
     val type by viewModel.type.collectAsState();val region by viewModel.region.collectAsState()
     val query by viewModel.query.collectAsState();val filters by viewModel.filters.collectAsState()
     val genres by viewModel.genres.collectAsState();val providers by viewModel.providers.collectAsState()
+    val recent by viewModel.recent.collectAsState()
     val deck by deckModel.state.collectAsState();val lists by listsModel.state.collectAsState();val previews by listsModel.previews.collectAsState()
     var requestedResults by rememberSaveable{mutableStateOf(false)}
     var collections by rememberSaveable{mutableStateOf(false)}
     var filterOpen by remember{mutableStateOf(false)}
+    // The field owns the typed text, so a keystroke paints immediately; the view model only
+    // hears about it after a short pause.
+    var typed by rememberSaveable{mutableStateOf(query)}
+    LaunchedEffect(query){if(typed!=query)typed=query}
+    LaunchedEffect(typed){
+        if(typed==query)return@LaunchedEffect
+        delay(120)
+        viewModel.setQuery(typed)
+    }
+    val completion by produceState<String?>(null,typed){
+        value=if(typed.length>=2)withContext(Dispatchers.Default){completionFor(typed)}else null
+    }
+    val ghost=completion?.takeIf{it.length>typed.length&&it.startsWith(typed,ignoreCase=true)}?.substring(typed.length)
     val states=rememberSaveableStateHolder()
-    val results=query.isNotBlank()||filters!=DiscoveryFilters()||requestedResults
+    val results=typed.isNotBlank()||filters!=DiscoveryFilters()||requestedResults
     val chips=filters.chips(genres,providers+streamingShortcuts(providers))
     val reduced=LocalReducedMotion.current
-    fun explore(){requestedResults=false;viewModel.clearSearch()}
+    fun explore(){typed="";requestedResults=false;viewModel.clearSearch()}
     fun browse(category:String){requestedResults=true;viewModel.setCategory(category)}
-    LaunchedEffect(initialQuery){if(initialQuery.isNotBlank())viewModel.setQuery(initialQuery)}
+    LaunchedEffect(initialQuery){if(initialQuery.isNotBlank()){typed=initialQuery;viewModel.setQuery(initialQuery)}}
     LaunchedEffect(type,region,results,collections){if(!results&&!collections)deckModel.load(type,region)}
     BackHandler(results||collections){if(collections){if(lists.selected!=null)listsModel.back()else collections=false}else explore()}
     Column(Modifier.fillMaxSize().testTag("discover-remake")){
@@ -64,17 +81,27 @@ import app.stak.nativeapp.data.catalog.ImdbRating
         }
         if(!collections){
             Box(Modifier.padding(horizontal=16.dp).padding(bottom=8.dp)){
-                val completion=remember(query){if(query.length>=2)completionFor(query)else null}
-                val ghost=completion?.takeIf{it.length>query.length&&it.startsWith(query,ignoreCase=true)}?.substring(query.length)
                 StakToolRow(
-                    query=query,
-                    onQuery=viewModel::setQuery,
+                    query=typed,
+                    onQuery={typed=it},
                     placeholder="Movie, series or IMDb ID",
                     ghost=ghost,
-                    onSubmit={ viewModel.setQuery(completion ?: query) }
+                    onSubmit={
+                        val final=completion?.takeIf{it.startsWith(typed,ignoreCase=true)} ?: typed
+                        viewModel.rememberSearch(final); typed=final; viewModel.setQuery(final)
+                    }
                 )
             }
-            if(query.isBlank()){
+            androidx.compose.animation.AnimatedVisibility(
+                visible=typed.isBlank()&&recent.isNotEmpty(),
+                enter=if(reduced)EnterTransition.None else fadeIn(tween(StakMotion.Quick))+expandVertically(tween(StakMotion.Quick)),
+                exit=if(reduced)ExitTransition.None else fadeOut(tween(StakMotion.Quick))+shrinkVertically(tween(StakMotion.Quick))
+            ){
+                Box(Modifier.padding(horizontal=16.dp).padding(bottom=4.dp)){
+                    SearchRecentRow(recent,{typed=it;viewModel.rememberSearch(it);viewModel.setQuery(it)},{viewModel.removeRecent(it)})
+                }
+            }
+            if(typed.isBlank()){
                 MediaTypeSelector(listOf("movie" to "Movies","series" to "Series"),type,viewModel::setType,Modifier.padding(horizontal=16.dp))
                 Box(Modifier.padding(horizontal=16.dp,vertical=12.dp)){DiscoveryServices(viewModel)}
             }
@@ -82,7 +109,7 @@ import app.stak.nativeapp.data.catalog.ImdbRating
         AnimatedContent(if(collections)"lists"else if(results)"results"else "explore",modifier=Modifier.weight(1f),transitionSpec={fadeIn(tween(if(reduced)StakMotion.Quick else StakMotion.Standard)) togetherWith fadeOut(tween(if(reduced)StakMotion.Quick else StakMotion.Quick))},label="discover-mode"){mode->
             states.SaveableStateProvider(mode){when(mode){
                 "lists"->ListsScreen(onOpenTitle,sharedScope,animatedScope,watchIds,listsModel)
-                "results"->DiscoverResults(viewModel,onOpenTitle,sharedScope,animatedScope,watchIds,{requestedResults=false;viewModel.clearSearch()},onOpenPerson)
+                "results"->DiscoverResults(viewModel,onOpenTitle,sharedScope,animatedScope,watchIds,{requestedResults=false;typed="";viewModel.clearSearch()},onOpenPerson,typed)
                 else->DiscoverExplore(deck,lists,previews,genres,onOpenTitle,{browse(it)},{option->viewModel.applyFilters(filters.copy(genre=option.id))},{collections=true},{list->listsModel.open(list);collections=true},listsModel::toggleSaved,{list->listsModel.preview(list)},{deckModel.load(type,region,true)},{listsModel.reload()},sharedScope,animatedScope,watchIds)
             }}
         }
@@ -90,43 +117,72 @@ import app.stak.nativeapp.data.catalog.ImdbRating
     if(filterOpen)DiscoveryFilterSheet(type,filters,genres,{filterOpen=false}){if(viewModel.applyFilters(it))filterOpen=false}
 }
 
-@Composable private fun DiscoverResults(vm:DiscoverViewModel,onOpen:(MediaItem,String)->Unit,shared:SharedTransitionScope?,animated:AnimatedVisibilityScope?,watchIds:Set<String>,onReset:()->Unit,onOpenPerson:(String)->Unit={}){
+@Composable private fun DiscoverResults(vm:DiscoverViewModel,onOpen:(MediaItem,String)->Unit,shared:SharedTransitionScope?,animated:AnimatedVisibilityScope?,watchIds:Set<String>,onReset:()->Unit,onOpenPerson:(String)->Unit={},queryText:String=""){
     val titles by vm.items.collectAsState();val loading by vm.loading.collectAsState();val more by vm.loadingMore.collectAsState()
     val people by vm.people.collectAsState()
-    val query by vm.query.collectAsState()
-    var tab by rememberSaveable { mutableStateOf("titles") }
-    LaunchedEffect(query) { if (tab != "titles") tab = "titles" }
+    val type by vm.type.collectAsState()
     val error by vm.error.collectAsState();val partial by vm.partialErrors.collectAsState();val page by vm.page.collectAsState();val pages by vm.totalPages.collectAsState()
     val filters by vm.filters.collectAsState();val genres by vm.genres.collectAsState();val providers by vm.providers.collectAsState();val category by vm.category.collectAsState()
     val chips=filters.chips(genres,providers+streamingShortcuts(providers))
-    LazyVerticalGrid(GridCells.Fixed(3),state=rememberLazyGridState(),contentPadding=PaddingValues(16.dp,4.dp,16.dp,120.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalArrangement=Arrangement.spacedBy(18.dp),modifier=Modifier.fillMaxSize().testTag("discover-results")){
-        item(span={GridItemSpan(maxLineSpan)}){Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Row(verticalAlignment=Alignment.CenterVertically){DiscoverCategoryPicker(category,vm::setCategory);Spacer(Modifier.weight(1f));DiscoverSortMenu(filters.sort){vm.applyFilters(filters.copy(sort=it))}}
-            if(chips.isNotEmpty())LazyRow(horizontalArrangement=Arrangement.spacedBy(6.dp)){items(chips,key={it.first}){(id,label)->if(id=="certification")CertificationFilterChip(label){vm.clearFilter(id)}else Text("$label ×",fontFamily=TextFont,fontSize=9.5.sp,letterSpacing=.4.sp,color=StakAccentInk,modifier=Modifier.heightIn(min=40.dp).border(1.dp,StakAccent.copy(alpha=.35f),RoundedCornerShape(7.dp)).clickable{vm.clearFilter(id)}.padding(horizontal=9.dp,vertical=6.dp))};item{StakButton("Reset",onReset,compact=true,variant=StakButtonVariant.Ghost)}}
-            StakCountLine("${titles.size} ${if(titles.size==1)"title" else "titles"}")
-            if(people.isNotEmpty()){Spacer(Modifier.height(2.dp));StakSegments(listOf("titles" to "TITLES ${titles.size}","people" to "PEOPLE ${people.size}"),tab,{tab=it})}
-            if(filters.imdbRating.isNotBlank())Text("Verified IMDb ratings · unrated titles excluded",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)
+    val first=titles.firstOrNull()
+    val searching=queryText.isNotBlank()
+    var tab by rememberSaveable{mutableStateOf("titles")}
+    LaunchedEffect(queryText){if(tab!="titles")tab="titles"}
+    val reduced=LocalReducedMotion.current
+    fun open(media:MediaItem){ if(searching) vm.rememberSearch(queryText); onOpen(media, if(searching)"search-${media.type}-${media.mediaKey}" else "discover-${media.type}-${media.mediaKey}") }
+    LazyColumn(Modifier.fillMaxSize().testTag("discover-results"),contentPadding=PaddingValues(16.dp,4.dp,16.dp,120.dp),verticalArrangement=Arrangement.spacedBy(0.dp)){
+        item(key="results-head"){Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+            if(searching){
+                val thisYear=remember{java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)}
+                val yearOptions=remember(thisYear){listOf("" to "Any year")+(0..9).map{(thisYear-it).toString() to (thisYear-it).toString()}}
+                val genreOptions=remember(genres){listOf("" to "All genres")+genres.map{it.name to it.name}}
+                val genreLabel=genres.find{it.id==filters.genre}?.name ?: filters.genre
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(2.dp)){
+                    StakSortAction(type,listOf("all" to "All","movie" to "Movies","series" to "Series"),"Type"){vm.setType(it)}
+                    StakSortAction(filters.yearFrom,yearOptions,"Year"){vm.applyFilters(filters.copy(yearFrom=it,yearTo=it))}
+                    StakSortAction(genreLabel,genreOptions,"Genre"){vm.applyFilters(filters.copy(genre=it))}
+                    Spacer(Modifier.weight(1f))
+                }
+            }else{
+                Row(verticalAlignment=Alignment.CenterVertically){DiscoverCategoryPicker(category,vm::setCategory);Spacer(Modifier.weight(1f));DiscoverSortMenu(filters.sort){vm.applyFilters(filters.copy(sort=it))}}
+            }
+            androidx.compose.animation.AnimatedVisibility(
+                chips.isNotEmpty(),
+                enter=if(reduced)EnterTransition.None else fadeIn(tween(StakMotion.Quick))+expandVertically(tween(StakMotion.Quick)),
+                exit=if(reduced)ExitTransition.None else fadeOut(tween(StakMotion.Quick))+shrinkVertically(tween(StakMotion.Quick))
+            ){
+                LazyRow(horizontalArrangement=Arrangement.spacedBy(6.dp)){items(chips,key={it.first}){(id,label)->if(id=="certification")CertificationFilterChip(label){vm.clearFilter(id)}else Text("$label ×",fontFamily=TextFont,fontSize=9.5.sp,letterSpacing=.4.sp,color=StakAccentInk,modifier=Modifier.heightIn(min=40.dp).border(1.dp,StakAccent.copy(alpha=.35f),RoundedCornerShape(7.dp)).clickable{vm.clearFilter(id)}.padding(horizontal=9.dp,vertical=6.dp))};item{StakButton("Reset",onReset,compact=true,variant=StakButtonVariant.Ghost)}}
+            }
+            if(searching){
+                StakSegments(listOf("titles" to "TITLES ${titles.size}","people" to "PEOPLE ${people.size}"),tab,{tab=it})
+            }else{
+                Text("${titles.size} TITLES",fontFamily=TextFont,fontSize=8.5.sp,letterSpacing=1.2.sp,color=StakTextMuted)
+            }
         }}
-        if(tab=="people")item(key="discover-people",span={GridItemSpan(maxLineSpan)}){SearchPeopleRows(people){onOpenPerson(it.id)}}
-        if(tab=="titles")error?.let{item(span={GridItemSpan(maxLineSpan)}){InlineRetry(it){if(titles.isEmpty())vm.load()else vm.loadMore()}}}
-        if(tab=="titles"&&partial.isNotEmpty())item(span={GridItemSpan(maxLineSpan)}){InlineRetry("Some titles could not load."){vm.load()}}
-        if(tab=="titles"&&loading&&titles.isEmpty())items(9){ShimmerBox(Modifier.fillMaxWidth().aspectRatio(2f/3f),corner=3)}
-        items(if(tab=="titles")titles else emptyList(),key={"${it.type}:${it.mediaKey}"},contentType={"poster"}){media->
-            val key="discover-${media.type}-${media.mediaKey}"
-            app.stak.nativeapp.ui.components.PrefetchOnReach(media)
-            StakPosterTile(
-                poster=media.poster,
-                title=media.name,
-                meta=listOfNotNull(media.year,if(media.isSeries)"Series" else "Movie").joinToString(" · "),
-                watched=media.mediaKey in watchIds,
-                progress=0f,
-                onClick={onOpen(media,key)},
-                modifier=stakItemMotion(),
-                artworkModifier=Modifier.stakSharedElement(shared,animated,key)
-            )
+        if(searching&&tab=="people"){
+            if(people.isEmpty()){
+                if(loading)items(4){SearchSkeleton()}
+                else item(key="people-empty"){StakState("No people found","Try a full name or a different spelling.","Clear search",onAction=onReset)}
+            }else{
+                item(key="people"){SearchPeopleRows(people.take(12)){onOpenPerson(it.id)}}
+            }
+        }else{
+            if(error!=null)item(key="err"){InlineRetry(error.orEmpty()){if(titles.isEmpty())vm.load()else vm.loadMore()}}
+            if(partial.isNotEmpty())item(key="partial"){InlineRetry("Some titles could not load."){vm.load()}}
+            if(first!=null){
+                item(key="top"){SearchTopResult(first){open(first)}}
+                if(titles.size>1){
+                    item(key="titles-head"){SearchLabel("TITLES ${titles.size}")}
+                    items(titles.drop(1),key={"${it.type}:${it.mediaKey}"}){media->SearchResultRow(media,stakItemMotion()){open(media)}}
+                }
+            }else if(loading)items(6){SearchSkeleton()}
+            if(!searching&&people.isNotEmpty()){
+                item(key="people-head"){SearchLabel("PEOPLE ${people.size}")}
+                item(key="people"){SearchPeopleRows(people.take(8)){onOpenPerson(it.id)}}
+            }
+            if(!loading&&titles.isEmpty()&&error==null)item(key="empty"){StakState("No matching titles","Try another search or fewer filters.","Clear filters",onAction={vm.resetFilters()})}
+            if(page<pages&&titles.isNotEmpty())item(key="more"){StakButton(if(more)"Loading…"else "Load more",vm::loadMore,Modifier.fillMaxWidth().padding(top=12.dp),enabled=!loading&&!more)}
         }
-        if(tab=="titles"&&!loading&&titles.isEmpty()&&error==null)item(span={GridItemSpan(maxLineSpan)}){StakState("No matching titles","Try another search or fewer filters.","Clear filters",onAction={vm.resetFilters()})}
-        if(tab=="titles"&&page<pages&&titles.isNotEmpty())item(span={GridItemSpan(maxLineSpan)}){StakButton(if(more)"Loading…"else "Load more",vm::loadMore,Modifier.fillMaxWidth(),enabled=!loading&&!more)}
     }
 }
 

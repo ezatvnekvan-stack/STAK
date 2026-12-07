@@ -63,10 +63,6 @@ fun SearchFilterSheet(value: DiscoveryFilters, genres: List<DiscoveryOption>, on
                     StakTextField(draft.yearFrom, { draft = draft.copy(yearFrom = it) }, "From", modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number)
                     StakTextField(draft.yearTo, { draft = draft.copy(yearTo = it) }, "To", modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number)
                 }
-                StakChoiceRow(
-                    "Min IMDb rating", draft.imdbRating,
-                    listOf("" to "Any", "6" to "6+", "7" to "7+", "8" to "8+", "9" to "9+")
-                ) { draft = draft.copy(imdbRating = it) }
                 if (validation != null) Text(
                     validation, fontFamily = TextFont, fontSize = 10.5.sp, lineHeight = 16.sp,
                     color = StakAccentInk, modifier = Modifier.padding(vertical = 10.dp)

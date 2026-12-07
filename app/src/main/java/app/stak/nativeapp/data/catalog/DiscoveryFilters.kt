@@ -25,7 +25,7 @@ data class DiscoveryFilters(
     fun chips(genres: List<DiscoveryOption> = emptyList(), providers: List<DiscoveryOption> = emptyList()): List<Pair<String, String>> = buildList {
         if (provider.isNotBlank()) add("provider" to (providers.find { it.id == provider }?.name ?: "Selected service"))
         if (genre.isNotBlank()) add("genre" to (genres.find { it.id == genre }?.name ?: genre))
-        if (yearFrom.isNotBlank() || yearTo.isNotBlank()) add("year" to "${yearFrom.ifBlank { "…" }}–${yearTo.ifBlank { "…" }}")
+        if (yearFrom.isNotBlank() || yearTo.isNotBlank()) add("year" to (if (yearFrom.isNotBlank() && yearFrom == yearTo) yearFrom else "${yearFrom.ifBlank { "…" }}–${yearTo.ifBlank { "…" }}"))
         if (imdbRating.isNotBlank()) add("imdbRating" to "IMDb $imdbRating+")
         if (language.isNotBlank()) add("language" to language.uppercase())
         if (certification.isNotBlank()) add("certification" to certification)
