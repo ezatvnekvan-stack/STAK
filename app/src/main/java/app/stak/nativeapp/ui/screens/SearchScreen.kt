@@ -56,7 +56,7 @@ fun SearchScreen(viewModel: DiscoverViewModel, onOpenTitle: (MediaItem, String) 
     var typed by rememberSaveable { mutableStateOf(query) }
     LaunchedEffect(query) { if (typed != query) typed = query }
     LaunchedEffect(typed) {
-        if (typed != query) { delay(120); viewModel.setQuery(typed) }
+        if (typed != query) { delay(300); viewModel.setQuery(typed) }
     }
     val completion by produceState<String?>(null, typed) {
         value = if (typed.length >= 2) withContext(Dispatchers.Default) { completionFor(typed) } else null
@@ -274,7 +274,7 @@ internal fun searchMeta(item: MediaItem): String = listOfNotNull(
                 }
                 if (!item.overview.isNullOrBlank()) {
                     Spacer(Modifier.height(5.dp))
-                    Text(item.overview.orEmpty(), fontFamily = TextFont, fontSize = 8.5.sp, lineHeight = 13.sp, color = StakTextMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(item.overview.orEmpty(), fontFamily = TextFont, fontSize = 8.5.sp, lineHeight = 13.sp, color = StakTextMuted, maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

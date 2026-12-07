@@ -30,6 +30,9 @@ class DiscoverViewModel(private val repository: MediaRepository = MediaRepositor
     val items: StateFlow<List<MediaItem>> = _items
     private var allItems = emptyList<MediaItem>()
     private var localOnly = emptyList<MediaItem>()
+    private var carryItems = emptyList<MediaItem>()
+    /** The query the current [allItems] belongs to, so a newer term can hide them. */
+    private var providerTerm = ""
     private var localJob: Job? = null
     private var cursor: Map<String,Int>? = null
     private var explicitBrowse = false
@@ -131,8 +134,8 @@ class DiscoverViewModel(private val repository: MediaRepository = MediaRepositor
     }
     fun clearFilter(field: String) { applyFilters(_filters.value.without(field)) }
     fun resetFilters() { applyFilters(DiscoveryFilters()) }
-    fun clearSearch() { _query.value = ""; _filters.value = DiscoveryFilters(); explicitBrowse = false; year = null; load() }
-    fun setQuery(value: String) { _query.value = value; schedule(280); loadPeople(value) }
+    fun clearSearch() { _query.value = ""; _filters.value = DiscoveryFilters(); explicitBrowse = false; year = null; allItems = emptyList(); localOnly = emptyList(); carryItems = emptyList(); providerTerm = ""; load() }
+    fun setQuery(value: String) { _query.value = value; schedule(120); loadPeople(value) }
 
     // Recent searches and the zero-state rail, kept separate from the result list.
     private val _recent = MutableStateFlow(readRecent())
@@ -202,13 +205,16 @@ class DiscoverViewModel(private val repository: MediaRepository = MediaRepositor
             return true
         }
         fun allowed(item: MediaItem) = facet(item) && (!f.hideWatched || item.mediaKey !in watched && item.id !in watched) && (!f.hideLibrary || item.mediaKey !in library && item.id !in library)
-        val visible = allItems.filter(::allowed)
         val q = _query.value
+        // Rows for a different term must never sit under the new query; until the provider
+        // answers, only the local matches and the carried-over matches of the old list show.
+        val fresh = if (q.isBlank() || providerTerm == q) allItems else emptyList()
+        val visible = fresh.filter(::allowed)
         if (q.isBlank()) { _items.value = visible; return }
         // Library and watchlist matches appear instantly, before the provider answers. The scan
-        // runs off the main thread in schedule(); this only merges the two lists.
+        // runs off the main thread in schedule(); this only merges the lists.
         val merged = mutableListOf<MediaItem>()
-        for (item in localOnly + visible) {
+        for (item in localOnly + carryItems + visible) {
             if (merged.none { it.sameIdentity(item) || it.mediaKey == item.mediaKey }) merged += item
         }
         _items.value = rankedSearch(merged, q, true)
@@ -220,16 +226,18 @@ class DiscoverViewModel(private val repository: MediaRepository = MediaRepositor
         localJob?.cancel()
         val term = _query.value
         if (term.isBlank()) {
-            localOnly = emptyList()
-            if (debounce > 0) allItems = emptyList()
+            localOnly = emptyList(); carryItems = emptyList()
+            if (debounce > 0) { allItems = emptyList(); providerTerm = "" }
         } else {
-            // Never rank the local index on the main thread: typing must stay instant. The
-            // provider list is dropped so stale rows cannot sit under a new query.
+            // Never rank the local index on the main thread: typing must stay instant. The old
+            // list is not cleared, so the rows stay put instead of flashing to a skeleton.
             if (debounce > 0) {
-                allItems = emptyList(); localOnly = emptyList()
                 localJob = viewModelScope.launch {
+                    val current = allItems
                     val local = withContext(Dispatchers.Default) { rankedSearch(SearchIndex.all(), term) }
-                    if (token == generation) { localOnly = local; updateVisible() }
+                    val carry = if (current.isEmpty() || providerTerm == term) emptyList()
+                        else withContext(Dispatchers.Default) { rankedSearch(current, term) }
+                    if (token == generation) { localOnly = local; carryItems = carry; updateVisible() }
                 }
             }
         }
@@ -244,7 +252,7 @@ class DiscoverViewModel(private val repository: MediaRepository = MediaRepositor
         job = viewModelScope.launch {
             try {
                 if (debounce > 0) delay(debounce)
-                val result = repository.discover(type, category, query, 1, browseYear, strict, filters, region,onPartial={rows->if(token==generation){allItems=rows;updateVisible()}})
+                val result = repository.discover(type, category, query, 1, browseYear, strict, filters, region,onPartial={rows->if(token==generation){allItems=rows;providerTerm=query;carryItems=emptyList();updateVisible()}})
                 if (token != generation) return@launch
                 var resolved = result
                 val topScore = result.items.maxOfOrNull { searchScore(it, query) } ?: 0
@@ -264,7 +272,7 @@ class DiscoverViewModel(private val repository: MediaRepository = MediaRepositor
                     }
                 }
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default){SearchIndex.update(resolved.items)}
-                allItems = resolved.items; updateVisible(); _totalPages.value = resolved.totalPages
+                allItems = resolved.items; providerTerm = query; carryItems = emptyList(); updateVisible(); _totalPages.value = resolved.totalPages
                 _notice.value = result.notice; _ratingErrors.value = result.ratingErrors; _verifiedImdb.value = result.verifiedImdb
                 cursor = result.nextTypePages; _partialErrors.value = result.partialErrors
                 _offline.value = result.source == "cinemeta" && NativeRuntime.settings.tmdbKey.isNullOrBlank()

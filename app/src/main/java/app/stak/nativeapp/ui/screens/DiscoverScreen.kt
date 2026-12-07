@@ -53,9 +53,9 @@ import kotlinx.coroutines.withContext
     // hears about it after a short pause.
     var typed by rememberSaveable{mutableStateOf(query)}
     LaunchedEffect(query){if(typed!=query)typed=query}
-    LaunchedEffect(typed){
+    LaunchedEffect(typed) {
         if(typed==query)return@LaunchedEffect
-        delay(120)
+        delay(300)
         viewModel.setQuery(typed)
     }
     val completion by produceState<String?>(null,typed){
