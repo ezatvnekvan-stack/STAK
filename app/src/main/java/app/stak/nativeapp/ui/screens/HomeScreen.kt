@@ -203,7 +203,7 @@ fun HomeScreen(
     ) {
         if (heroItems.isNotEmpty()) {
             item(key="home-hero") {
-                HeroCardStage(
+                HeroEditorialStage(
                     heroItems, { onOpenTitle(it, "hero-${it.mediaKey}") }, reducedMotion,
                     autoPlay = heroVisible && !homeScroll.isScrollInProgress,
                     modifier = Modifier.edgeToEdge(),

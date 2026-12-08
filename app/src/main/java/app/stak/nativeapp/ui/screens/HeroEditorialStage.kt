@@ -1,0 +1,362 @@
+package app.stak.nativeapp.ui.screens
+
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import coil.compose.AsyncImage
+import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.catalog.CinematicArtwork
+import app.stak.nativeapp.data.catalog.cinematicImage
+import app.stak.nativeapp.ui.components.*
+import app.stak.nativeapp.ui.theme.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * The editorial hero: the wordmark, facts and synopsis live in the left column, the poster card
+ * sits on the right, and the title's landscape backdrop moves behind both. It suits the whole
+ * library: the pager is endless, branding arrives per window, and the living backdrop only runs for
+ * the settled title.
+ */
+@Composable
+internal fun HeroEditorialStage(
+    items: List<MediaItem>,
+    onOpenTitle: (MediaItem) -> Unit,
+    reducedMotion: Boolean,
+    autoPlay: Boolean = true,
+    modifier: Modifier = Modifier,
+    onHeroPage: (Int) -> Unit = {},
+    onSearch: () -> Unit = {},
+    onAccount: () -> Unit = {},
+) {
+    if (items.isEmpty()) return
+    val count = items.size
+    val reduced = reducedMotion || LocalReducedMotion.current
+    val startPage = remember(count) { Int.MAX_VALUE / 2 - (Int.MAX_VALUE / 2 % count) }
+    val pager = rememberPagerState(initialPage = startPage, pageCount = { Int.MAX_VALUE })
+    val latestAuto = rememberUpdatedState(autoPlay)
+    LaunchedEffect(pager.settledPage, items) {
+        onHeroPage(Math.floorMod(pager.settledPage, count))
+    }
+    val itemKeys = remember(items) { items.map { it.mediaKey } }
+    LaunchedEffect(itemKeys) {
+        val aligned = Int.MAX_VALUE / 2 - (Int.MAX_VALUE / 2 % count)
+        if (Math.floorMod(pager.currentPage, count) != 0) pager.scrollToPage(aligned)
+    }
+
+    val config = LocalConfiguration.current
+    val screenW = config.screenWidthDp.dp
+    val screenH = config.screenHeightDp.dp
+    val topInset = safeTopInset(8.dp)
+    val posterW = (screenW * .42f).coerceIn(132.dp, 172.dp)
+    val posterH = posterW * 1.5f
+    val mastheadH = 30.dp
+    val headerH = 16.dp
+    val railH = 14.dp
+    val pagerH = posterH + 16.dp
+    val heroHeight = topInset + 10.dp + mastheadH + 6.dp + headerH + 8.dp + pagerH + 8.dp + railH + 4.dp
+
+    val index = Math.floorMod(pager.currentPage, count)
+    val current = items[index]
+    val ambientSource = rememberArtworkTint(current.background ?: current.poster)
+    val ambient by animateColorAsState(
+        ambientSource.value,
+        tween(if (reduced) 0 else StakMotion.Quick, easing = StakMotion.Ease),
+        label = "hero-ambient",
+    )
+    val glow = heroFieldTint(ambient)
+    LaunchedEffect(glow) { BackdropTint.tint = glow }
+
+    LaunchedEffect(count, reduced) {
+        if (reduced || count <= 1) return@LaunchedEffect
+        while (true) {
+            delay(StakMotion.Autoplay.toLong())
+            if (latestAuto.value && !pager.isScrollInProgress) {
+                pager.animateScrollToPage(
+                    pager.settledPage + 1,
+                    animationSpec = tween(StakMotion.Hero, easing = StakMotion.Ease),
+                )
+            }
+        }
+    }
+
+    Box(modifier.fillMaxWidth().height(heroHeight).testTag("home-hero")) {
+        // The living backdrop: the landscape artwork of the settled title, animated, under a scrim
+        // that keeps the left text column readable.
+        Crossfade(current, animationSpec = tween(if (reduced) 0 else StakMotion.Ambient), label = "hero-bg") { item ->
+            HeroArtworkMotion(
+                model = item.background ?: item.cinematicImage,
+                fallback = item.poster,
+                active = true,
+                reduced = reduced,
+                tint = glow,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+            )
+        }
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = .52f),
+                    .28f to Color.Black.copy(alpha = .22f),
+                    .74f to Color.Black.copy(alpha = .46f),
+                    1f to StakBackground,
+                )
+            )
+        )
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.horizontalGradient(
+                    0f to Color.Black.copy(alpha = .88f),
+                    .40f to Color.Black.copy(alpha = .62f),
+                    .68f to Color.Black.copy(alpha = .20f),
+                    1f to Color.Black.copy(alpha = .30f),
+                )
+            )
+        )
+        Column(Modifier.fillMaxSize()) {
+            Spacer(Modifier.height(topInset + 10.dp))
+            Row(
+                Modifier.fillMaxWidth().height(mastheadH).padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("STAK", fontFamily = DisplayFont, fontSize = 17.sp, letterSpacing = 3.sp, color = StakText)
+                Spacer(Modifier.weight(1f))
+                HeroIcon(Lucide.Search, "Search", onSearch)
+                Spacer(Modifier.width(4.dp))
+                HeroIcon(Lucide.Settings, "Settings", onAccount)
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(
+                Modifier.fillMaxWidth().height(headerH).padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("FEATURED", fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.6.sp, color = StakTextMuted)
+                Spacer(Modifier.weight(1f))
+                Text(
+                    "${(index + 1).toString().padStart(2, '0')} / ${titleCount(count)}",
+                    fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.6.sp, color = StakTextMuted,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            HorizontalPager(
+                state = pager,
+                modifier = Modifier.fillMaxWidth().height(pagerH),
+                beyondViewportPageCount = 1,
+                key = { page -> "$page:${items[Math.floorMod(page, count)].mediaKey}" },
+            ) { page ->
+                val title = items[Math.floorMod(page, count)]
+                val active = pager.settledPage == page
+                Row(
+                    Modifier.fillMaxSize().clickable { onOpenTitle(title) }
+                        .padding(start = 20.dp, end = 20.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Column(Modifier.weight(1f).fillMaxHeight()) {
+                        if (title.heroTextless) {
+                            val logoUrl = title.logo ?: CinematicArtwork.metahubLogo(title.imdbId)
+                            if (logoUrl != null) {
+                                EditorialLogo(
+                                    url = logoUrl,
+                                    name = title.name,
+                                    active = active,
+                                    reduced = reduced,
+                                    modifier = Modifier.fillMaxWidth(.82f),
+                                )
+                            } else {
+                                EditorialTitle(title.name)
+                            }
+                        } else {
+                            EditorialTitle(title.name)
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                heroFactsLine(title),
+                                fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.4.sp,
+                                color = StakTextSoft, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            title.certification?.takeIf { it.isNotBlank() }?.uppercase()?.let { RatingStamp(it) }
+                        }
+                        title.overview?.takeIf { it.isNotBlank() }?.let { overview ->
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                overview,
+                                fontFamily = TextFont, fontSize = 8.5.sp, lineHeight = 13.sp,
+                                color = StakTextMuted, maxLines = 4, overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        Box(Modifier.width(26.dp).height(1.dp).background(StakGold.copy(alpha = .55f)))
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    EditorialPoster(title, posterW)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth().height(railH), contentAlignment = Alignment.Center) {
+                Box(Modifier.width(220.dp).height(1.dp).background(Color.White.copy(alpha = .14f))) {
+                    val frac = ((index + 1).toFloat() / count).coerceIn(0f, 1f)
+                    Box(
+                        Modifier.offset(x = 212.dp * frac, y = (-1).dp)
+                            .width(8.dp).height(3.dp).background(Color.White)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EditorialLogo(url: String, name: String, active: Boolean, reduced: Boolean, modifier: Modifier) {
+    val reveal = remember(url) { Animatable(if (reduced) 1f else 0f) }
+    LaunchedEffect(active, reduced) {
+        if (reduced) reveal.snapTo(1f)
+        else if (active) {
+            reveal.snapTo(0f)
+            reveal.animateTo(1f, tween(StakMotion.Loop, easing = StakMotion.Ease))
+        }
+    }
+    val blur = (1f - reveal.value) * 12f
+    HeroLogoShine(
+        active = active,
+        reduced = reduced,
+        modifier = modifier
+            .then(if (blur > .3f) Modifier.blur(blur.dp) else Modifier)
+            .graphicsLayer {
+                alpha = reveal.value
+                translationY = (1f - reveal.value) * 14.dp.toPx()
+                val scale = 1f + (1f - reveal.value) * .04f
+                scaleX = scale
+                scaleY = scale
+            },
+    ) {
+        AsyncImage(
+            model = CinematicArtwork.original(url),
+            contentDescription = name,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun EditorialTitle(name: String) {
+    Text(
+        name.uppercase(),
+        fontFamily = DisplayFont,
+        fontSize = 24.sp,
+        lineHeight = 28.sp,
+        color = StakText,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+private fun EditorialPoster(title: MediaItem, width: Dp) {
+    val shape = RoundedCornerShape(3.dp)
+    Box(
+        Modifier.width(width).aspectRatio(2f / 3f)
+            .shadow(16.dp, shape)
+            .clip(shape)
+            .background(StakSurface)
+            .border(1.dp, Color.White.copy(alpha = .16f), shape),
+    ) {
+        StakArtwork(
+            model = title.cinematicArtwork ?: title.poster,
+            contentDescription = null,
+            modifier = Modifier.matchParentSize().blur(18.dp).graphicsLayer { alpha = .5f },
+            contentScale = ContentScale.Crop,
+            fallbackModel = title.poster,
+        )
+        StakArtwork(
+            model = title.cinematicArtwork ?: title.poster,
+            contentDescription = title.name,
+            modifier = Modifier.matchParentSize(),
+            contentScale = ContentScale.Fit,
+            fallbackModel = title.poster,
+        )
+    }
+}
+
+@Composable
+private fun RatingStamp(label: String) {
+    Text(
+        label,
+        fontFamily = TextFont, fontSize = 8.sp, letterSpacing = .8.sp, color = StakTextMuted,
+        modifier = Modifier
+            .border(1.dp, Color.White.copy(alpha = .38f), RoundedCornerShape(3.dp))
+            .padding(horizontal = 4.dp, vertical = 1.dp),
+    )
+}
+
+@Composable
+private fun HeroIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(36.dp).clip(CircleShape).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, label, tint = StakText, modifier = Modifier.size(18.dp))
+    }
+}
+
+private fun titleCount(count: Int): String =
+    String.format(java.util.Locale.ENGLISH, "%,d", count).replace(',', ' ')
+
+private fun heroFactsLine(title: MediaItem): String = listOfNotNull(
+    title.year?.takeIf { it.isNotBlank() },
+    title.genres.firstOrNull()?.uppercase()?.takeIf { it.isNotBlank() },
+    runtimeLabel(title.runtime),
+).joinToString(" · ")
+
+private fun runtimeLabel(raw: String?): String? {
+    val value = raw?.trim()?.takeIf { it.isNotBlank() } ?: return null
+    val minutes = Regex("(\\d+)").find(value)?.groupValues?.get(1)?.toIntOrNull()
+        ?: return value.uppercase()
+    if (minutes <= 0 || minutes > 600) return value.uppercase()
+    val hours = minutes / 60
+    val rest = minutes % 60
+    return when {
+        hours > 0 && rest > 0 -> "${hours}H ${rest}M"
+        hours > 0 -> "${hours}H"
+        else -> "${rest}M"
+    }
+}
