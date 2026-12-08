@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -269,6 +270,27 @@ import app.stak.nativeapp.data.catalog.cinematicImageFallback
                         0f to Color.White,.72f to Color.White,.86f to Color.White.copy(alpha=.55f),1f to Color.Transparent
                     ),blendMode=BlendMode.DstIn)
                 }){
+                HeroArtworkMotion(
+                    model = title.cinematicImage,
+                    fallback = title.cinematicImageFallback,
+                    active = pager.currentPage == page,
+                    reduced = reduced,
+                    tint = glow,
+                    modifier = Modifier.matchParentSize(),
+                )
+                // The editorial text sits on the artwork; a left-to-right scrim keeps it readable
+                // without dimming the framed poster on the right.
+                Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
+                    0f to Color.Black.copy(alpha=.72f),
+                    .46f to Color.Black.copy(alpha=.40f),
+                    .76f to Color.Black.copy(alpha=.10f),
+                    1f to Color.Transparent
+                )))
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha=.34f),
+                    .30f to Color.Transparent,
+                    .80f to Color.Transparent
+                )))
                 Row(Modifier.fillMaxSize()){
                     // The editorial page: an index rule on top, the title block at the bottom, and
                     // the framed poster on the right. The entrance is three beats, drawn not composed.
@@ -309,8 +331,16 @@ import app.stak.nativeapp.data.catalog.cinematicImageFallback
                                     val logoUrl=title.logo ?: CinematicArtwork.metahubLogo(title.imdbId)
                                     var failed by remember(logoUrl){mutableStateOf(false)}
                                     Box(Modifier.height(68.dp).widthIn(max=250.dp).fillMaxWidth().testTag("home-hero-brand"),contentAlignment=Alignment.CenterStart){
-                                        if(logoUrl!=null&&!failed)AsyncImage(CinematicArtwork.original(logoUrl),title.name,contentScale=ContentScale.Fit,alignment=Alignment.CenterStart,onError={failed=true},modifier=Modifier.fillMaxHeight().fillMaxWidth())
-                                        else Text(title.name.uppercase(),fontFamily=DisplayFont,fontWeight=FontWeight.ExtraBold,fontSize=26.sp,lineHeight=30.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
+                                        if(logoUrl!=null&&!failed){
+                                            val blur=(1f-entrance.value)*8f
+                                            HeroLogoShine(
+                                                active=pager.currentPage==page,
+                                                reduced=reduced,
+                                                modifier=Modifier.fillMaxSize().then(if(blur>.3f)Modifier.blur(blur.dp)else Modifier)
+                                            ){
+                                                AsyncImage(CinematicArtwork.original(logoUrl),title.name,contentScale=ContentScale.Fit,alignment=Alignment.CenterStart,onError={failed=true},modifier=Modifier.fillMaxSize())
+                                            }
+                                        }else Text(title.name.uppercase(),fontFamily=DisplayFont,fontWeight=FontWeight.ExtraBold,fontSize=26.sp,lineHeight=30.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
                                     }
                                 }else{
                                     Text(title.name.uppercase(),fontFamily=DisplayFont,fontWeight=FontWeight.ExtraBold,fontSize=26.sp,lineHeight=30.sp,color=StakText,maxLines=2,overflow=TextOverflow.Ellipsis)
