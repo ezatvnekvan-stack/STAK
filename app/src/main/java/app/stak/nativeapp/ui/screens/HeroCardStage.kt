@@ -1,5 +1,6 @@
 package app.stak.nativeapp.ui.screens
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
@@ -14,6 +15,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -85,18 +87,21 @@ internal fun HeroCardStage(
     val screenW = config.screenWidthDp.dp
     val screenH = config.screenHeightDp.dp
     val topInset = safeTopInset(8.dp)
-    val maxCardW = (screenW * .86f).coerceAtMost(420.dp).coerceIn(240.dp, 420.dp)
-    val maxCardH = (screenH * .52f).coerceIn(360.dp, 560.dp)
-    var cardW = maxCardH / 1.5f
+    val maxCardW = (screenW * .84f).coerceIn(220.dp, 420.dp)
+    val maxCardH = (screenH * .52f).coerceIn(340.dp, 540.dp)
     var cardH = maxCardH
+    var cardW = cardH / 1.5f
     if (cardW > maxCardW) {
         cardW = maxCardW
         cardH = cardW * 1.5f
     }
+    val gap = 14.dp
+    val pageW = cardW + gap
+    val sidePad = ((screenW - pageW) / 2f).coerceAtLeast(0.dp)
     val headerH = 18.dp
-    val dotsH = 38.dp
-    val pagerH = cardH + 24.dp
-    val heroHeight = topInset + 8.dp + headerH + 10.dp + pagerH + 8.dp + dotsH + 8.dp
+    val dotsH = 30.dp
+    val pagerH = cardH + 20.dp
+    val heroHeight = topInset + 8.dp + headerH + 8.dp + pagerH + 6.dp + dotsH + 6.dp
 
     val index = pager.currentPage.coerceIn(0, count - 1)
     val current = items[index]
@@ -148,6 +153,23 @@ internal fun HeroCardStage(
                 )
             }
     ) {
+        Crossfade(current, animationSpec = tween(StakMotion.Ambient), label = "hero-bed") { item ->
+            StakArtwork(
+                model = item.cinematicArtwork ?: item.poster,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize().blur(26.dp).graphicsLayer { alpha = .30f },
+                contentScale = ContentScale.Crop,
+            )
+        }
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = .52f),
+                    .42f to Color.Black.copy(alpha = .26f),
+                    1f to Color.Black.copy(alpha = .72f),
+                )
+            )
+        )
         Column(Modifier.fillMaxSize()) {
             Spacer(Modifier.height(topInset + 8.dp))
             Row(
@@ -165,6 +187,8 @@ internal fun HeroCardStage(
             HorizontalPager(
                 state = pager,
                 modifier = Modifier.fillMaxWidth().height(pagerH),
+                contentPadding = PaddingValues(horizontal = sidePad),
+                pageSize = PageSize.Fixed(pageW),
                 beyondViewportPageCount = 1,
                 key = { items[it].mediaKey },
             ) { page ->
@@ -248,9 +272,7 @@ private fun HeroCard(
             reveal.animateTo(1f, tween(StakMotion.Loop, easing = StakMotion.Ease))
         }
     }
-    val barH = 46.dp
-    val barMargin = 10.dp
-    val logoBottom = barH + barMargin + 14.dp
+    val logoBottom = 44.dp
     Box(
         Modifier.width(cardW).height(cardH)
             .shadow(22.dp, shape)
@@ -271,10 +293,11 @@ private fun HeroCard(
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(
-                    .50f to Color.Transparent,
-                    .74f to Color.Black.copy(alpha = .26f),
-                    .88f to Color.Black.copy(alpha = .38f),
-                    1f to Color.Black.copy(alpha = .52f),
+                    .34f to Color.Transparent,
+                    .58f to Color.Black.copy(alpha = .16f),
+                    .76f to Color.Black.copy(alpha = .52f),
+                    .90f to Color.Black.copy(alpha = .82f),
+                    1f to Color.Black.copy(alpha = .92f),
                 )
             )
         )
@@ -309,12 +332,10 @@ private fun HeroCard(
                     },
             )
         }
-        HeroFactsBar(
+        HeroCardFacts(
             title = title,
-            cardW = cardW,
-            cardH = cardH,
             reveal = reveal,
-            modifier = Modifier.align(Alignment.BottomCenter),
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
         )
     }
 }
@@ -373,62 +394,53 @@ private fun HeroCardTitle(name: String, modifier: Modifier = Modifier) {
  * same artwork, aligned to the card, so the glass really frosts what is behind it.
  */
 @Composable
-private fun HeroFactsBar(
+private fun HeroCardFacts(
     title: MediaItem,
-    cardW: Dp,
-    cardH: Dp,
     reveal: Animatable<Float, *>,
     modifier: Modifier = Modifier,
 ) {
-    val barH = 46.dp
-    val margin = 10.dp
-    val shape = RoundedCornerShape(12.dp)
     val facts = listOfNotNull(
         title.year?.takeIf { it.isNotBlank() },
         title.genres.firstOrNull()?.uppercase()?.takeIf { it.isNotBlank() },
+        runtimeLabel(title.runtime),
         title.certification?.takeIf { it.isNotBlank() }?.uppercase(),
     ).joinToString(" · ")
-    Box(
+    Row(
         modifier
-            .padding(start = margin, end = margin, bottom = margin)
-            .fillMaxWidth()
-            .height(barH)
             .graphicsLayer {
                 val p = ((reveal.value - .30f) / .70f).coerceIn(0f, 1f)
                 alpha = p
                 translationY = (1f - p) * 12.dp.toPx()
             }
-            .clip(shape)
-            .border(1.dp, Color.White.copy(alpha = .18f), shape)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.matchParentSize().clipToBounds()) {
-            StakArtwork(
-                model = title.cinematicArtwork ?: title.poster,
-                contentDescription = null,
-                modifier = Modifier
-                    .requiredSize(cardW, cardH)
-                    .offset(x = -margin, y = -(cardH - barH - margin))
-                    .blur(16.dp),
-                contentScale = ContentScale.Crop,
-            )
-        }
-        Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = .32f)))
-        Row(
-            Modifier.matchParentSize().padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                facts,
-                Modifier.weight(1f),
-                fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.2.sp,
-                color = StakTextSoft, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                "OPEN ›",
-                fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.2.sp,
-                color = Color.White,
-            )
-        }
+        Text(
+            facts,
+            Modifier.weight(1f),
+            fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.2.sp,
+            color = Color.White.copy(alpha = .92f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            "OPEN ›",
+            fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.2.sp,
+            color = Color.White,
+        )
+    }
+}
+
+/** "112 min" → "1H 52M"; a bare minute count stays readable. */
+private fun runtimeLabel(raw: String?): String? {
+    val value = raw?.trim()?.takeIf { it.isNotBlank() } ?: return null
+    val minutes = Regex("(\\d+)").find(value)?.groupValues?.get(1)?.toIntOrNull()
+        ?: return value.uppercase()
+    if (minutes <= 0 || minutes > 600) return value.uppercase()
+    val hours = minutes / 60
+    val rest = minutes % 60
+    return when {
+        hours > 0 && rest > 0 -> "${hours}H ${rest}M"
+        hours > 0 -> "${hours}H"
+        else -> "${rest}M"
     }
 }
