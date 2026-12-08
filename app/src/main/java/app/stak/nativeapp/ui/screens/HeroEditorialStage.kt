@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -84,7 +85,7 @@ internal fun HeroEditorialStage(
     val screenW = config.screenWidthDp.dp
     val screenH = config.screenHeightDp.dp
     val topInset = safeTopInset(8.dp)
-    val posterW = (screenW * .42f).coerceIn(132.dp, 172.dp)
+    val posterW = (screenW * .40f).coerceIn(130.dp, 168.dp)
     val posterH = posterW * 1.5f
     val mastheadH = 30.dp
     val headerH = 16.dp
@@ -116,7 +117,7 @@ internal fun HeroEditorialStage(
         }
     }
 
-    Box(modifier.fillMaxWidth().height(heroHeight).testTag("home-hero")) {
+    Box(modifier.fillMaxWidth().height(heroHeight).testTag("home-hero").clipToBounds()) {
         // The living backdrop: the landscape artwork of the settled title, animated, under a scrim
         // that keeps the left text column readable.
         Crossfade(current, animationSpec = tween(if (reduced) 0 else StakMotion.Ambient), label = "hero-bg") { item ->
@@ -126,14 +127,14 @@ internal fun HeroEditorialStage(
                 active = true,
                 reduced = reduced,
                 tint = glow,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().blur(6.dp),
                 contentScale = ContentScale.Crop,
             )
         }
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(
-                    0f to Color.Black.copy(alpha = .52f),
+                    0f to Color.Black.copy(alpha = .56f),
                     .28f to Color.Black.copy(alpha = .22f),
                     .74f to Color.Black.copy(alpha = .46f),
                     1f to StakBackground,
@@ -145,8 +146,8 @@ internal fun HeroEditorialStage(
                 Brush.horizontalGradient(
                     0f to Color.Black.copy(alpha = .88f),
                     .40f to Color.Black.copy(alpha = .62f),
-                    .68f to Color.Black.copy(alpha = .20f),
-                    1f to Color.Black.copy(alpha = .30f),
+                    .68f to Color.Black.copy(alpha = .30f),
+                    1f to Color.Black.copy(alpha = .38f),
                 )
             )
         )
@@ -197,7 +198,7 @@ internal fun HeroEditorialStage(
                                     name = title.name,
                                     active = active,
                                     reduced = reduced,
-                                    modifier = Modifier.fillMaxWidth(.82f),
+                                    modifier = Modifier.fillMaxWidth(.75f),
                                 )
                             } else {
                                 EditorialTitle(title.name)
@@ -206,14 +207,21 @@ internal fun HeroEditorialStage(
                             EditorialTitle(title.name)
                         }
                         Spacer(Modifier.height(12.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(
-                                heroFactsLine(title),
+                                listOfNotNull(
+                                    title.year?.takeIf { it.isNotBlank() },
+                                    title.genres.firstOrNull()?.uppercase()?.takeIf { it.isNotBlank() },
+                                ).joinToString(" · "),
                                 fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.4.sp,
                                 color = StakTextSoft, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false),
                             )
-                            title.certification?.takeIf { it.isNotBlank() }?.uppercase()?.let { RatingStamp(it) }
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                runtimeLabel(title.runtime)?.let {
+                                    Text(it, fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.2.sp, color = StakTextMuted)
+                                }
+                                title.certification?.takeIf { it.isNotBlank() }?.uppercase()?.let { RatingStamp(it) }
+                            }
                         }
                         title.overview?.takeIf { it.isNotBlank() }?.let { overview ->
                             Spacer(Modifier.height(12.dp))
@@ -340,12 +348,6 @@ private fun HeroIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
 
 private fun titleCount(count: Int): String =
     String.format(java.util.Locale.ENGLISH, "%,d", count).replace(',', ' ')
-
-private fun heroFactsLine(title: MediaItem): String = listOfNotNull(
-    title.year?.takeIf { it.isNotBlank() },
-    title.genres.firstOrNull()?.uppercase()?.takeIf { it.isNotBlank() },
-    runtimeLabel(title.runtime),
-).joinToString(" · ")
 
 private fun runtimeLabel(raw: String?): String? {
     val value = raw?.trim()?.takeIf { it.isNotBlank() } ?: return null
