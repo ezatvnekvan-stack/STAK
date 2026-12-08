@@ -112,7 +112,7 @@ internal fun HeroCardStage(
     val pageW = cardW + gap
     val sidePad = ((screenW - pageW) / 2f).coerceAtLeast(0.dp)
     val mastheadH = 30.dp
-    val factsH = 58.dp
+    val factsH = 56.dp
     val progressH = 30.dp
     val pagerH = cardH + 20.dp
     val heroHeight = topInset + 10.dp + mastheadH + 8.dp + pagerH + 10.dp + factsH + 6.dp + progressH + 4.dp
@@ -252,7 +252,7 @@ internal fun HeroCardStage(
             Spacer(Modifier.height(10.dp))
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Crossfade(current, animationSpec = tween(if (reduced) 0 else StakMotion.Quick), label = "hero-facts") { item ->
-                    HeroFactsLabel(item, cardW)
+                    HeroCaptionLabel(item, cardW)
                 }
             }
             Spacer(Modifier.height(6.dp))
@@ -420,42 +420,30 @@ private fun HeroCardTitle(name: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * The label under the print: a hairline, the year as the display numeral, the genre beside it, then
- * the length and the parental rating as a small outlined stamp. It sits outside the artwork, so the
- * whole poster stays visible and the facts never cover it.
+ * The caption under the print: a short warm rule (the artwork's own tone, not the accent red),
+ * then one line with the year, genre and length, and the parental rating as an outlined stamp.
+ * The artwork stays completely uncovered; a long genre may wrap to a second line.
  */
 @Composable
-private fun HeroFactsLabel(title: MediaItem, cardW: Dp) {
+private fun HeroCaptionLabel(title: MediaItem, cardW: Dp) {
     val year = title.year?.take(4)?.takeIf { it.isNotBlank() }
     val genre = title.genres.firstOrNull()?.uppercase()?.takeIf { it.isNotBlank() }
     val runtime = runtimeLabel(title.runtime)
     val rating = title.certification?.takeIf { it.isNotBlank() }?.uppercase()
+    val line = listOfNotNull(year, genre, runtime).joinToString(" · ")
     Column(Modifier.width(cardW)) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .14f)))
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (year != null) {
-                Text(
-                    year, fontFamily = DisplayFont, fontSize = 26.sp, lineHeight = 26.sp,
-                    letterSpacing = .2.sp, color = StakText,
-                )
-            }
-            if (genre != null) {
-                Text(
-                    genre, Modifier.padding(bottom = 2.dp),
-                    fontFamily = TextFont, fontSize = 7.5.sp, letterSpacing = 1.6.sp,
-                    color = StakTextMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        Spacer(Modifier.height(7.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (runtime != null) {
-                Text(
-                    runtime, fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.2.sp,
-                    color = StakTextMuted,
-                )
-            }
+        Box(Modifier.width(26.dp).height(1.dp).background(StakGold.copy(alpha = .55f)))
+        Spacer(Modifier.height(9.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                line,
+                Modifier.weight(1f),
+                fontFamily = TextFont, fontSize = 8.5.sp, lineHeight = 13.sp, letterSpacing = 1.3.sp,
+                color = StakText, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
             if (rating != null) RatingStamp(rating)
         }
     }
