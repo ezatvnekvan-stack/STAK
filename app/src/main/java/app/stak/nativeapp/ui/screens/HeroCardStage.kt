@@ -13,6 +13,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
@@ -28,6 +29,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -35,6 +37,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -190,16 +193,16 @@ internal fun HeroCardStage(
                 StakArtwork(
                     model = item.cinematicArtwork ?: item.poster,
                     contentDescription = null,
-                    modifier = Modifier.fillMaxSize().blur(26.dp).graphicsLayer { alpha = .42f },
+                    modifier = Modifier.fillMaxSize().blur(26.dp).graphicsLayer { alpha = .58f },
                     contentScale = ContentScale.Crop,
                 )
             }
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = .38f),
-                        .42f to Color.Black.copy(alpha = .16f),
-                        1f to Color.Black.copy(alpha = .58f),
+                        0f to Color.Black.copy(alpha = .34f),
+                        .42f to Color.Black.copy(alpha = .12f),
+                        1f to Color.Black.copy(alpha = .54f),
                     )
                 )
             )
@@ -326,8 +329,8 @@ private fun HeroCard(
     tint: Color,
     onOpen: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(3.dp)
     val reveal = remember(title.mediaKey) { Animatable(if (reduced) 1f else 0f) }
+    val interaction = remember { MutableInteractionSource() }
     LaunchedEffect(active, reduced) {
         if (reduced) reveal.snapTo(1f)
         else if (active) {
@@ -335,34 +338,58 @@ private fun HeroCard(
             reveal.animateTo(1f, tween(StakMotion.Loop, easing = StakMotion.Ease))
         }
     }
-    val logoBottom = 18.dp
+    val logoBottom = cardH * .22f
     Box(
         Modifier.width(cardW).height(cardH)
-            .shadow(14.dp, shape)
-            .clip(shape)
-            .background(StakSurface)
-            .border(1.dp, Color.White.copy(alpha = .16f), shape)
-            .clickable(onClick = onOpen)
+            .clickable(interactionSource = interaction, indication = null, onClick = onOpen)
             .semantics { stateDescription = title.name },
     ) {
-        // The whole poster must stay visible: the blurred copy fills the card when the artwork's
-        // aspect differs, and the actual artwork is drawn with Fit on top instead of being cropped.
-        StakArtwork(
-            model = title.cinematicArtwork ?: title.poster,
-            contentDescription = null,
-            modifier = Modifier.matchParentSize().blur(24.dp).graphicsLayer { alpha = .55f },
-            contentScale = ContentScale.Crop,
-            fallbackModel = title.poster,
-        )
-        HeroArtworkMotion(
-            model = title.cinematicArtwork ?: title.poster,
-            fallback = title.poster,
-            active = active,
-            reduced = reduced,
-            tint = tint,
-            modifier = Modifier.matchParentSize(),
-            contentScale = ContentScale.Fit,
-        )
+        // No frame, no shadow, no panel: the artwork itself feathers out on every edge into the
+        // blurred copy of the same image behind it, so the poster and the background become one.
+        Box(
+            Modifier.matchParentSize()
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithCache {
+                    val shader = android.graphics.RadialGradient(
+                        size.width / 2f, size.height / 2f, size.width * .5f,
+                        intArrayOf(
+                            0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt(),
+                            0xD1FFFFFF.toInt(), 0x59FFFFFF.toInt(), 0x00FFFFFF.toInt(),
+                        ),
+                        floatArrayOf(0f, .56f, .72f, .86f, 1f),
+                        android.graphics.Shader.TileMode.CLAMP,
+                    )
+                    shader.setLocalMatrix(
+                        android.graphics.Matrix().apply {
+                            setScale(1f, size.height / size.width, size.width / 2f, size.height / 2f)
+                        }
+                    )
+                    val mask = ShaderBrush(shader)
+                    onDrawWithContent {
+                        drawContent()
+                        drawRect(mask, blendMode = BlendMode.DstIn)
+                    }
+                }
+        ) {
+            // The whole poster stays visible: a blurred copy fills the card when the aspect differs,
+            // the real artwork is drawn with Fit on top.
+            StakArtwork(
+                model = title.cinematicArtwork ?: title.poster,
+                contentDescription = null,
+                modifier = Modifier.matchParentSize().blur(24.dp).graphicsLayer { alpha = .55f },
+                contentScale = ContentScale.Crop,
+                fallbackModel = title.poster,
+            )
+            HeroArtworkMotion(
+                model = title.cinematicArtwork ?: title.poster,
+                fallback = title.poster,
+                active = active,
+                reduced = reduced,
+                tint = tint,
+                modifier = Modifier.matchParentSize(),
+                contentScale = ContentScale.Fit,
+            )
+        }
         if (title.heroTextless) {
             val logoUrl = title.logo ?: CinematicArtwork.metahubLogo(title.imdbId)
             if (logoUrl != null) {
