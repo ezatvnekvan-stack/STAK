@@ -175,34 +175,36 @@ internal fun HeroCardStage(
                     )
                 }
         ) {
+            // No second picture behind the poster: its own lifted colour is the field it melts into.
             Box(
                 Modifier.fillMaxSize().drawBehind {
                     val pulse = breath?.value ?: 0f
                     drawRect(
                         Brush.radialGradient(
-                            colors = listOf(glow.copy(alpha = .24f + .05f * pulse), glow.copy(alpha = .09f), Color.Transparent),
-                            center = Offset(size.width * .50f, size.height * .42f),
-                            radius = size.height * 1.05f,
+                            colors = listOf(
+                                shelf.copy(alpha = .30f + .06f * pulse),
+                                shelf.copy(alpha = .12f),
+                                Color.Transparent,
+                            ),
+                            center = Offset(size.width * .50f, size.height * .36f),
+                            radius = size.height * 1.15f,
+                        )
+                    )
+                    drawRect(
+                        Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            .55f to shelf.copy(alpha = .06f),
+                            1f to shelf.copy(alpha = .16f),
+                        )
+                    )
+                    // Keep the masthead legible over the field.
+                    drawRect(
+                        Brush.verticalGradient(
+                            0f to Color.Black.copy(alpha = .30f),
+                            .24f to Color.Transparent,
                         )
                     )
                 }
-            )
-            Crossfade(current, animationSpec = tween(StakMotion.Ambient), label = "hero-bed") { item ->
-                StakArtwork(
-                    model = item.cinematicArtwork ?: item.poster,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize().blur(26.dp).graphicsLayer { alpha = .58f },
-                    contentScale = ContentScale.Crop,
-                )
-            }
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = .34f),
-                        .42f to Color.Black.copy(alpha = .12f),
-                        1f to Color.Black.copy(alpha = .54f),
-                    )
-                )
             )
         }
         // The palette shelf: the artwork's own colour pools under the card and fades out before the
