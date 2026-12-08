@@ -46,6 +46,7 @@ fun HeroArtworkMotion(
     reduced: Boolean,
     tint: Color,
     modifier: Modifier = Modifier,
+    contentScale: ContentScale = ContentScale.Crop,
 ) {
     val animate = active && !reduced
     val camera: State<Float> = if (animate) {
@@ -72,7 +73,7 @@ fun HeroArtworkMotion(
         ) {
             StakArtwork(
                 model = model, contentDescription = null,
-                modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(), contentScale = contentScale,
                 fallbackModel = fallback,
             )
         }

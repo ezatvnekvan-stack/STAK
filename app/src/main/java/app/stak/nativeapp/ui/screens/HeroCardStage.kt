@@ -112,12 +112,10 @@ internal fun HeroCardStage(
     val pageW = cardW + gap
     val sidePad = ((screenW - pageW) / 2f).coerceAtLeast(0.dp)
     val mastheadH = 30.dp
-    val scopeH = 16.dp
-    val chipH = 24.dp
+    val factsH = 58.dp
     val progressH = 30.dp
     val pagerH = cardH + 20.dp
-    val heroHeight = topInset + 10.dp + mastheadH + 6.dp + scopeH + 6.dp + chipH + 8.dp +
-        pagerH + 8.dp + progressH + 4.dp
+    val heroHeight = topInset + 10.dp + mastheadH + 8.dp + pagerH + 10.dp + factsH + 6.dp + progressH + 4.dp
 
     val index = Math.floorMod(pager.currentPage, count)
     val current = items[index]
@@ -220,42 +218,6 @@ internal fun HeroCardStage(
                 Spacer(Modifier.width(4.dp))
                 HeroIconButton(Lucide.Settings, "Settings", onAccount)
             }
-            Spacer(Modifier.height(6.dp))
-            Row(
-                Modifier.fillMaxWidth().height(scopeH).padding(horizontal = 20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "FROM YOUR LIBRARY", fontFamily = TextFont, fontSize = 7.sp,
-                    letterSpacing = 1.8.sp, color = StakTextMuted,
-                )
-                Spacer(Modifier.weight(1f))
-                Text(
-                    "${titleCount(count)} TITLES", fontFamily = TextFont, fontSize = 7.sp,
-                    letterSpacing = 1.6.sp, color = StakTextFaint,
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-            Row(Modifier.fillMaxWidth().height(chipH).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (count > 1) {
-                    Row(
-                        Modifier.height(24.dp).clip(RoundedCornerShape(12.dp))
-                            .border(1.dp, Color.White.copy(alpha = .18f), RoundedCornerShape(12.dp))
-                            .clickable {
-                                val target = pager.currentPage + Math.floorMod(kotlin.random.Random.nextInt(count) - index, count)
-                                scope.launch { pager.scrollToPage(target) }
-                            }
-                            .padding(horizontal = 10.dp)
-                            .semantics { contentDescription = "Surprise me" },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            "SURPRISE ME", fontFamily = TextFont, fontSize = 7.sp,
-                            letterSpacing = 1.4.sp, color = StakTextMuted,
-                        )
-                    }
-                }
-            }
             Spacer(Modifier.height(8.dp))
             HorizontalPager(
                 state = pager,
@@ -287,7 +249,13 @@ internal fun HeroCardStage(
                     )
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Crossfade(current, animationSpec = tween(if (reduced) 0 else StakMotion.Quick), label = "hero-facts") { item ->
+                    HeroFactsLabel(item, cardW)
+                }
+            }
+            Spacer(Modifier.height(6.dp))
             Column(Modifier.fillMaxWidth().height(progressH), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     "${(index + 1).toString().padStart(2, '0')} / ${titleCount(count)}",
@@ -331,7 +299,7 @@ private fun HeroCard(
     tint: Color,
     onOpen: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(3.dp)
     val reveal = remember(title.mediaKey) { Animatable(if (reduced) 1f else 0f) }
     LaunchedEffect(active, reduced) {
         if (reduced) reveal.snapTo(1f)
@@ -340,16 +308,25 @@ private fun HeroCard(
             reveal.animateTo(1f, tween(StakMotion.Loop, easing = StakMotion.Ease))
         }
     }
-    val logoBottom = 48.dp
+    val logoBottom = 18.dp
     Box(
         Modifier.width(cardW).height(cardH)
-            .shadow(22.dp, shape)
+            .shadow(14.dp, shape)
             .clip(shape)
             .background(StakSurface)
-            .border(1.dp, Color.White.copy(alpha = .14f), shape)
+            .border(1.dp, Color.White.copy(alpha = .16f), shape)
             .clickable(onClick = onOpen)
             .semantics { stateDescription = title.name },
     ) {
+        // The whole poster must stay visible: the blurred copy fills the card when the artwork's
+        // aspect differs, and the actual artwork is drawn with Fit on top instead of being cropped.
+        StakArtwork(
+            model = title.cinematicArtwork ?: title.poster,
+            contentDescription = null,
+            modifier = Modifier.matchParentSize().blur(24.dp).graphicsLayer { alpha = .55f },
+            contentScale = ContentScale.Crop,
+            fallbackModel = title.poster,
+        )
         HeroArtworkMotion(
             model = title.cinematicArtwork ?: title.poster,
             fallback = title.poster,
@@ -357,17 +334,7 @@ private fun HeroCard(
             reduced = reduced,
             tint = tint,
             modifier = Modifier.matchParentSize(),
-        )
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    .42f to Color.Transparent,
-                    .62f to Color.Black.copy(alpha = .20f),
-                    .78f to Color.Black.copy(alpha = .58f),
-                    .91f to Color.Black.copy(alpha = .86f),
-                    1f to Color.Black.copy(alpha = .95f),
-                )
-            )
+            contentScale = ContentScale.Fit,
         )
         if (title.heroTextless) {
             val logoUrl = title.logo ?: CinematicArtwork.metahubLogo(title.imdbId)
@@ -400,11 +367,6 @@ private fun HeroCard(
                     },
             )
         }
-        HeroCardFacts(
-            title = title,
-            reveal = reveal,
-            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
-        )
     }
 }
 
@@ -458,44 +420,56 @@ private fun HeroCardTitle(name: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * Facts inside the card. The bar does not use a flat strip: it clips a second, blurred copy of the
- * same artwork, aligned to the card, so the glass really frosts what is behind it.
+ * The label under the print: a hairline, the year as the display numeral, the genre beside it, then
+ * the length and the parental rating as a small outlined stamp. It sits outside the artwork, so the
+ * whole poster stays visible and the facts never cover it.
  */
 @Composable
-private fun HeroCardFacts(
-    title: MediaItem,
-    reveal: Animatable<Float, *>,
-    modifier: Modifier = Modifier,
-) {
-    val facts = listOfNotNull(
-        title.year?.takeIf { it.isNotBlank() },
-        title.genres.firstOrNull()?.uppercase()?.takeIf { it.isNotBlank() },
-        runtimeLabel(title.runtime),
-        title.certification?.takeIf { it.isNotBlank() }?.uppercase(),
-    ).joinToString(" · ")
-    Row(
-        modifier
-            .graphicsLayer {
-                val p = ((reveal.value - .30f) / .70f).coerceIn(0f, 1f)
-                alpha = p
-                translationY = (1f - p) * 12.dp.toPx()
+private fun HeroFactsLabel(title: MediaItem, cardW: Dp) {
+    val year = title.year?.take(4)?.takeIf { it.isNotBlank() }
+    val genre = title.genres.firstOrNull()?.uppercase()?.takeIf { it.isNotBlank() }
+    val runtime = runtimeLabel(title.runtime)
+    val rating = title.certification?.takeIf { it.isNotBlank() }?.uppercase()
+    Column(Modifier.width(cardW)) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .14f)))
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (year != null) {
+                Text(
+                    year, fontFamily = DisplayFont, fontSize = 26.sp, lineHeight = 26.sp,
+                    letterSpacing = .2.sp, color = StakText,
+                )
             }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            facts,
-            Modifier.weight(1f),
-            fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = 1.3.sp,
-            color = Color.White.copy(alpha = .95f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            "OPEN ›",
-            fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = 1.3.sp,
-            color = Color.White,
-        )
+            if (genre != null) {
+                Text(
+                    genre, Modifier.padding(bottom = 2.dp),
+                    fontFamily = TextFont, fontSize = 7.5.sp, letterSpacing = 1.6.sp,
+                    color = StakTextMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Spacer(Modifier.height(7.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (runtime != null) {
+                Text(
+                    runtime, fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.2.sp,
+                    color = StakTextMuted,
+                )
+            }
+            if (rating != null) RatingStamp(rating)
+        }
     }
+}
+
+@Composable
+private fun RatingStamp(label: String) {
+    Text(
+        label,
+        fontFamily = TextFont, fontSize = 8.sp, letterSpacing = .8.sp, color = StakTextMuted,
+        modifier = Modifier
+            .border(1.dp, Color.White.copy(alpha = .38f), RoundedCornerShape(3.dp))
+            .padding(horizontal = 4.dp, vertical = 1.dp),
+    )
 }
 
 /** "112 min" → "1H 52M"; a bare minute count stays readable. */
