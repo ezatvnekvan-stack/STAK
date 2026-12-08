@@ -100,8 +100,8 @@ internal fun HeroCardStage(
     val screenW = config.screenWidthDp.dp
     val screenH = config.screenHeightDp.dp
     val topInset = safeTopInset(8.dp)
-    val maxCardW = (screenW * .84f).coerceIn(220.dp, 420.dp)
-    val maxCardH = (screenH * .52f).coerceIn(340.dp, 540.dp)
+    val maxCardW = (screenW * .88f).coerceIn(220.dp, 440.dp)
+    val maxCardH = (screenH * .55f).coerceIn(340.dp, 560.dp)
     var cardH = maxCardH
     var cardW = cardH / 1.5f
     if (cardW > maxCardW) {
@@ -112,10 +112,11 @@ internal fun HeroCardStage(
     val pageW = cardW + gap
     val sidePad = ((screenW - pageW) / 2f).coerceAtLeast(0.dp)
     val mastheadH = 30.dp
+    val headerH = 16.dp
     val factsH = 44.dp
-    val progressH = 24.dp
+    val progressH = 14.dp
     val pagerH = cardH + 20.dp
-    val heroHeight = topInset + 10.dp + mastheadH + 8.dp + pagerH + 10.dp + factsH + 6.dp + progressH
+    val heroHeight = topInset + 10.dp + mastheadH + 6.dp + headerH + 6.dp + pagerH + 10.dp + factsH + 6.dp + progressH
 
     val index = Math.floorMod(pager.currentPage, count)
     val current = items[index]
@@ -190,16 +191,16 @@ internal fun HeroCardStage(
                 StakArtwork(
                     model = item.cinematicArtwork ?: item.poster,
                     contentDescription = null,
-                    modifier = Modifier.fillMaxSize().blur(26.dp).graphicsLayer { alpha = .42f },
+                    modifier = Modifier.fillMaxSize().blur(26.dp).graphicsLayer { alpha = .72f },
                     contentScale = ContentScale.Crop,
                 )
             }
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = .38f),
-                        .42f to Color.Black.copy(alpha = .16f),
-                        1f to Color.Black.copy(alpha = .58f),
+                        0f to Color.Black.copy(alpha = .24f),
+                        .42f to Color.Black.copy(alpha = .06f),
+                        1f to Color.Black.copy(alpha = .44f),
                     )
                 )
             )
@@ -232,7 +233,19 @@ internal fun HeroCardStage(
                 Spacer(Modifier.width(4.dp))
                 HeroIconButton(Lucide.Settings, "Settings", onAccount)
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(6.dp))
+            Row(
+                Modifier.fillMaxWidth().height(headerH).padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("FEATURED", fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.6.sp, color = StakTextMuted)
+                Spacer(Modifier.weight(1f))
+                Text(
+                    "${(index + 1).toString().padStart(2, '0')} / ${titleCount(count)}",
+                    fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.6.sp, color = StakTextMuted,
+                )
+            }
+            Spacer(Modifier.height(6.dp))
             HorizontalPager(
                 state = pager,
                 modifier = Modifier.fillMaxWidth().height(pagerH),
@@ -245,10 +258,10 @@ internal fun HeroCardStage(
                 val offset = (pager.currentPage - page) + pager.currentPageOffsetFraction
                 Box(
                     Modifier.fillMaxSize().graphicsLayer {
-                        val scale = 1f - abs(offset) * .06f
+                        val scale = 1f - abs(offset) * .04f
                         scaleX = scale
                         scaleY = scale
-                        alpha = (1f - abs(offset) * .55f).coerceIn(0f, 1f)
+                        alpha = (1f - abs(offset) * .25f).coerceIn(0f, 1f)
                     },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -270,12 +283,7 @@ internal fun HeroCardStage(
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Column(Modifier.fillMaxWidth().height(progressH), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    "${(index + 1).toString().padStart(2, '0')} / ${titleCount(count)}",
-                    fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 2.sp, color = StakTextMuted,
-                )
-                Spacer(Modifier.height(5.dp))
+            Box(Modifier.fillMaxWidth().height(progressH), contentAlignment = Alignment.Center) {
                 Box(Modifier.width(220.dp).height(1.dp).background(Color.White.copy(alpha = .14f))) {
                     val frac = ((index + 1).toFloat() / count).coerceIn(0f, 1f)
                     Box(
