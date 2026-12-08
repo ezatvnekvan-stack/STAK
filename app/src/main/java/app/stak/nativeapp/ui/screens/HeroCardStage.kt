@@ -29,7 +29,6 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -37,7 +36,6 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -344,51 +342,60 @@ private fun HeroCard(
             .clickable(interactionSource = interaction, indication = null, onClick = onOpen)
             .semantics { stateDescription = title.name },
     ) {
-        // No frame, no shadow, no panel: the artwork itself feathers out on every edge into the
-        // blurred copy of the same image behind it, so the poster and the background become one.
+        // No frame, no shadow, no panel: the artwork feathers out on its edges into the blurred copy
+        // of the same image behind it. Two linear DstIn masks (vertical × horizontal) keep the
+        // poster's rectangle; a radial mask made it look circular.
         Box(
             Modifier.matchParentSize()
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                .drawWithCache {
-                    val shader = android.graphics.RadialGradient(
-                        size.width / 2f, size.height / 2f, size.width * .5f,
-                        intArrayOf(
-                            0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt(),
-                            0xD1FFFFFF.toInt(), 0x59FFFFFF.toInt(), 0x00FFFFFF.toInt(),
+                .drawWithContent {
+                    drawContent()
+                    drawRect(
+                        Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            .07f to Color.White,
+                            .80f to Color.White,
+                            1f to Color.Transparent,
                         ),
-                        floatArrayOf(0f, .56f, .72f, .86f, 1f),
-                        android.graphics.Shader.TileMode.CLAMP,
+                        blendMode = BlendMode.DstIn,
                     )
-                    shader.setLocalMatrix(
-                        android.graphics.Matrix().apply {
-                            setScale(1f, size.height / size.width, size.width / 2f, size.height / 2f)
-                        }
-                    )
-                    val mask = ShaderBrush(shader)
-                    onDrawWithContent {
-                        drawContent()
-                        drawRect(mask, blendMode = BlendMode.DstIn)
-                    }
                 }
         ) {
-            // The whole poster stays visible: a blurred copy fills the card when the aspect differs,
-            // the real artwork is drawn with Fit on top.
-            StakArtwork(
-                model = title.cinematicArtwork ?: title.poster,
-                contentDescription = null,
-                modifier = Modifier.matchParentSize().blur(24.dp).graphicsLayer { alpha = .55f },
-                contentScale = ContentScale.Crop,
-                fallbackModel = title.poster,
-            )
-            HeroArtworkMotion(
-                model = title.cinematicArtwork ?: title.poster,
-                fallback = title.poster,
-                active = active,
-                reduced = reduced,
-                tint = tint,
-                modifier = Modifier.matchParentSize(),
-                contentScale = ContentScale.Fit,
-            )
+            Box(
+                Modifier.matchParentSize()
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            Brush.horizontalGradient(
+                                0f to Color.Transparent,
+                                .06f to Color.White,
+                                .94f to Color.White,
+                                1f to Color.Transparent,
+                            ),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    }
+            ) {
+                // The whole poster stays visible: a blurred copy fills the card when the aspect
+                // differs, the real artwork is drawn with Fit on top.
+                StakArtwork(
+                    model = title.cinematicArtwork ?: title.poster,
+                    contentDescription = null,
+                    modifier = Modifier.matchParentSize().blur(24.dp).graphicsLayer { alpha = .55f },
+                    contentScale = ContentScale.Crop,
+                    fallbackModel = title.poster,
+                )
+                HeroArtworkMotion(
+                    model = title.cinematicArtwork ?: title.poster,
+                    fallback = title.poster,
+                    active = active,
+                    reduced = reduced,
+                    tint = tint,
+                    modifier = Modifier.matchParentSize(),
+                    contentScale = ContentScale.Fit,
+                )
+            }
         }
         if (title.heroTextless) {
             val logoUrl = title.logo ?: CinematicArtwork.metahubLogo(title.imdbId)
