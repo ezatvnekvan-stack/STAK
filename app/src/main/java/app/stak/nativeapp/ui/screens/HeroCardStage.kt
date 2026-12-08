@@ -27,10 +27,13 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -74,14 +77,20 @@ internal fun HeroCardStage(
     if (items.isEmpty()) return
     val count = items.size
     val reduced = reducedMotion || LocalReducedMotion.current
-    val pager = rememberPagerState(initialPage = 0, pageCount = { count })
+    // A practically endless pager: the content repeats by modulo. The middle start keeps both
+    // swipe directions available, so the hero never stops at the fifth title.
+    val startPage = remember(count) { Int.MAX_VALUE / 2 - (Int.MAX_VALUE / 2 % count) }
+    val pager = rememberPagerState(initialPage = startPage, pageCount = { Int.MAX_VALUE })
     val scope = rememberCoroutineScope()
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val latestAuto = rememberUpdatedState(autoPlay)
     LaunchedEffect(pager.settledPage, items) {
-        items.getOrNull(pager.settledPage.coerceIn(0, count - 1))?.let(onHeroPage)
+        items[Math.floorMod(pager.settledPage, count)].let(onHeroPage)
     }
-    LaunchedEffect(items.map { it.mediaKey }) { if (pager.currentPage != 0) pager.scrollToPage(0) }
+    LaunchedEffect(items.map { it.mediaKey }) {
+        val aligned = Int.MAX_VALUE / 2 - (Int.MAX_VALUE / 2 % count)
+        if (Math.floorMod(pager.currentPage, count) != 0) pager.scrollToPage(aligned)
+    }
 
     val config = LocalConfiguration.current
     val screenW = config.screenWidthDp.dp
@@ -103,7 +112,7 @@ internal fun HeroCardStage(
     val pagerH = cardH + 20.dp
     val heroHeight = topInset + 8.dp + headerH + 8.dp + pagerH + 6.dp + dotsH + 6.dp
 
-    val index = pager.currentPage.coerceIn(0, count - 1)
+    val index = Math.floorMod(pager.currentPage, count)
     val current = items[index]
     val ambientSource = rememberArtworkTint(current.poster)
     val ambient by animateColorAsState(
@@ -133,7 +142,7 @@ internal fun HeroCardStage(
             delay(StakMotion.Autoplay.toLong())
             if (latestAuto.value && !pager.isScrollInProgress) {
                 pager.animateScrollToPage(
-                    (pager.settledPage + 1) % count,
+                    pager.settledPage + 1,
                     animationSpec = tween(StakMotion.Hero, easing = StakMotion.Ease),
                 )
             }
@@ -153,23 +162,40 @@ internal fun HeroCardStage(
                 )
             }
     ) {
-        Crossfade(current, animationSpec = tween(StakMotion.Ambient), label = "hero-bed") { item ->
-            StakArtwork(
-                model = item.cinematicArtwork ?: item.poster,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize().blur(26.dp).graphicsLayer { alpha = .30f },
-                contentScale = ContentScale.Crop,
-            )
-        }
         Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    0f to Color.Black.copy(alpha = .52f),
-                    .42f to Color.Black.copy(alpha = .26f),
-                    1f to Color.Black.copy(alpha = .72f),
+            Modifier.fillMaxSize()
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    drawRect(
+                        Brush.verticalGradient(
+                            0f to Color.White,
+                            .55f to Color.White,
+                            .90f to Color.White.copy(alpha = .30f),
+                            1f to Color.Transparent,
+                        ),
+                        blendMode = BlendMode.DstIn,
+                    )
+                }
+        ) {
+            Crossfade(current, animationSpec = tween(StakMotion.Ambient), label = "hero-bed") { item ->
+                StakArtwork(
+                    model = item.cinematicArtwork ?: item.poster,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize().blur(26.dp).graphicsLayer { alpha = .30f },
+                    contentScale = ContentScale.Crop,
+                )
+            }
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        0f to Color.Black.copy(alpha = .52f),
+                        .42f to Color.Black.copy(alpha = .26f),
+                        1f to Color.Black.copy(alpha = .72f),
+                    )
                 )
             )
-        )
+        }
         Column(Modifier.fillMaxSize()) {
             Spacer(Modifier.height(topInset + 8.dp))
             Row(
@@ -190,9 +216,9 @@ internal fun HeroCardStage(
                 contentPadding = PaddingValues(horizontal = sidePad),
                 pageSize = PageSize.Fixed(pageW),
                 beyondViewportPageCount = 1,
-                key = { items[it].mediaKey },
+                key = { page -> "$page:${items[Math.floorMod(page, count)].mediaKey}" },
             ) { page ->
-                val title = items[page]
+                val title = items[Math.floorMod(page, count)]
                 val offset = (pager.currentPage - page) + pager.currentPageOffsetFraction
                 Box(
                     Modifier.fillMaxSize().graphicsLayer {
@@ -231,8 +257,9 @@ internal fun HeroCardStage(
                                     }
                                     .clickable {
                                         scope.launch {
+                                            val delta = Math.floorMod(position - index, count)
                                             pager.animateScrollToPage(
-                                                position,
+                                                pager.currentPage + delta,
                                                 animationSpec = tween(if (reduced) 0 else StakMotion.Slow, easing = StakMotion.Ease),
                                             )
                                         }
@@ -272,7 +299,7 @@ private fun HeroCard(
             reveal.animateTo(1f, tween(StakMotion.Loop, easing = StakMotion.Ease))
         }
     }
-    val logoBottom = 44.dp
+    val logoBottom = 48.dp
     Box(
         Modifier.width(cardW).height(cardH)
             .shadow(22.dp, shape)
@@ -293,11 +320,11 @@ private fun HeroCard(
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(
-                    .34f to Color.Transparent,
-                    .58f to Color.Black.copy(alpha = .16f),
-                    .76f to Color.Black.copy(alpha = .52f),
-                    .90f to Color.Black.copy(alpha = .82f),
-                    1f to Color.Black.copy(alpha = .92f),
+                    .42f to Color.Transparent,
+                    .62f to Color.Black.copy(alpha = .20f),
+                    .78f to Color.Black.copy(alpha = .58f),
+                    .91f to Color.Black.copy(alpha = .86f),
+                    1f to Color.Black.copy(alpha = .95f),
                 )
             )
         )
@@ -418,13 +445,13 @@ private fun HeroCardFacts(
         Text(
             facts,
             Modifier.weight(1f),
-            fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.2.sp,
-            color = Color.White.copy(alpha = .92f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = 1.3.sp,
+            color = Color.White.copy(alpha = .95f), maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.width(8.dp))
         Text(
             "OPEN ›",
-            fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.2.sp,
+            fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = 1.3.sp,
             color = Color.White,
         )
     }

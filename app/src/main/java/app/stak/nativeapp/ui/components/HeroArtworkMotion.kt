@@ -111,15 +111,13 @@ fun HeroArtworkMotion(
                     Offset(x, y),
                 )
             }
-            val shift = sin(phase) * 40f
+            val shift = sin(phase) * 24f
             drawRect(
-                Brush.horizontalGradient(
-                    colors = listOf(Color.Transparent, Color.White.copy(alpha = .045f), tint.copy(alpha = .055f), Color.Transparent),
-                    startX = -size.width * .3f + shift,
-                    endX = size.width * 1.3f + shift,
+                Brush.radialGradient(
+                    colors = listOf(tint.copy(alpha = .075f), Color.Transparent),
+                    center = Offset(size.width * .5f + shift, size.height),
+                    radius = size.height * .58f,
                 ),
-                topLeft = Offset(0f, size.height * .64f),
-                size = Size(size.width, size.height * .36f),
                 blendMode = BlendMode.Plus,
             )
         }
