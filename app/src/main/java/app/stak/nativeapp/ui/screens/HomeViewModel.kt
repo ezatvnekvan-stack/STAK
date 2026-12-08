@@ -26,39 +26,63 @@ class HomeViewModel(private val repository: MediaRepository = MediaRepository(),
 
     private val _heroItems = MutableStateFlow<List<MediaItem>>(emptyList())
     val heroItems: StateFlow<List<MediaItem>> = _heroItems
+    private var heroAll: List<MediaItem> = emptyList()
+    private val heroCache = mutableMapOf<String, MediaItem>()
+    private val heroLoading = mutableSetOf<String>()
     private var heroJob: Job? = null
-    private var heroGeneration = 0
 
     /**
-     * The classic hero is a random slice of the library, enriched with the same textless artwork,
-     * logo and certification the old global hero used. The raw Jellyfin items show first; the
-     * enriched list replaces them when the (cached) metadata arrives. Order is preserved.
+     * The hero covers the whole library. The raw Jellyfin list is published at once; TMDb branding
+     * (textless artwork, logo, certification) is fetched lazily for a small window around the page
+     * the reader is on, because branding every library title would be one request per title.
      */
     fun loadHero(items: List<MediaItem>) {
-        val token = ++heroGeneration
+        heroAll = items
+        publishHero()
+        enrichHeroWindow(0)
+    }
+
+    /** Brand the settled page and its neighbours, so a swipe always arrives with artwork ready. */
+    fun enrichHeroWindow(center: Int, radius: Int = 2) {
+        val items = heroAll
+        if (items.isEmpty()) return
+        val wanted = ((center - radius)..(center + radius))
+            .map { items[Math.floorMod(it, items.size)] }
+            .filter { it.mediaKey !in heroCache && it.mediaKey !in heroLoading }
+            .distinctBy { it.mediaKey }
+        if (wanted.isEmpty()) return
         heroJob?.cancel()
-        if (items.isEmpty()) {
-            _heroItems.value = emptyList()
-            return
-        }
-        _heroItems.value = items
+        val keys = wanted.map { it.mediaKey }
+        heroLoading += keys
         heroJob = viewModelScope.launch {
-            val permits = kotlinx.coroutines.sync.Semaphore(2)
-            val enriched = items.map { item ->
-                async {
-                    val branded = try {
-                        permits.withPermit { brandLoader(item) }
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (_: Exception) {
-                        item
-                    }
-                    // TMDb may have no certification; keep the server's OfficialRating then.
-                    branded.copy(certification = branded.certification ?: item.certification)
+            try {
+                delay(120)
+                val enriched = coroutineScope {
+                    val permits = kotlinx.coroutines.sync.Semaphore(2)
+                    wanted.map { item -> async { brandHero(item, permits) } }.awaitAll()
                 }
-            }.awaitAll()
-            if (token == heroGeneration) _heroItems.value = enriched
+                enriched.forEach { heroCache[it.mediaKey] = it }
+                publishHero()
+            } finally {
+                heroLoading -= keys
+            }
         }
+    }
+
+    private suspend fun brandHero(item: MediaItem, permits: kotlinx.coroutines.sync.Semaphore): MediaItem {
+        val branded = try {
+            permits.withPermit { brandLoader(item) }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            item
+        }
+        // TMDb may have no certification; keep the server's OfficialRating then.
+        return branded.copy(certification = branded.certification ?: item.certification)
+    }
+
+    private fun publishHero() {
+        _heroItems.value = heroAll.map { heroCache[it.mediaKey] ?: it }
     }
 
     private val _comingUp=MutableStateFlow<ReleaseFeed?>(null);val comingUp:StateFlow<ReleaseFeed?> = _comingUp

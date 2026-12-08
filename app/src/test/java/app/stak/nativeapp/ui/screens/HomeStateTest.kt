@@ -114,4 +114,9 @@ class HomeStateTest {
             homeHeroBase(items, emptyList(), seed = 42).map { it.id }
         )
     }
+
+    @Test fun theHeroPoolIsTheWholeLibraryNotJustFive() {
+        val items = (1..8).map { MediaItem(id = "title-$it", name = "Title $it") }
+        assertEquals(8, homeHeroBase(items, emptyList(), seed = 5).size)
+    }
 }

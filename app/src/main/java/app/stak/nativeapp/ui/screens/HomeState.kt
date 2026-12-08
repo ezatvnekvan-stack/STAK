@@ -47,15 +47,16 @@ fun homeShelfSlot(
 }
 
 /**
- * The hero pool: whole titles from the library, never episodes, and never a title the Continue
- * rail already shows. The seed keeps the order stable across rotation while a library change can
- * still reshuffle it. Pure so `HomeStateTest` can pin the rules.
+ * The hero pool: every whole title from the library, never episodes, and never a title the
+ * Continue rail already shows. The seed keeps the order stable across rotation while a library
+ * change can still reshuffle it. The whole pool is returned: the hero pages the entire library.
+ * Pure so `HomeStateTest` can pin the rules.
  */
 fun homeHeroBase(
     library: List<MediaItem>,
     continueWatching: List<MediaItem>,
     seed: Int,
-    limit: Int = 5
+    limit: Int = Int.MAX_VALUE
 ): List<MediaItem> {
     val continueKeys = continueWatching.mapTo(mutableSetOf()) { it.mediaKey }
     val continueSeries = continueWatching.mapNotNullTo(mutableSetOf()) { it.jellyfinSeriesId }

@@ -19,6 +19,7 @@ import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -72,7 +73,9 @@ internal fun HeroCardStage(
     reducedMotion: Boolean,
     autoPlay: Boolean = true,
     modifier: Modifier = Modifier,
-    onHeroPage: (MediaItem) -> Unit = {},
+    onHeroPage: (Int) -> Unit = {},
+    onSearch: () -> Unit = {},
+    onAccount: () -> Unit = {},
 ) {
     if (items.isEmpty()) return
     val count = items.size
@@ -85,9 +88,10 @@ internal fun HeroCardStage(
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val latestAuto = rememberUpdatedState(autoPlay)
     LaunchedEffect(pager.settledPage, items) {
-        items[Math.floorMod(pager.settledPage, count)].let(onHeroPage)
+        onHeroPage(Math.floorMod(pager.settledPage, count))
     }
-    LaunchedEffect(items.map { it.mediaKey }) {
+    val itemKeys = remember(items) { items.map { it.mediaKey } }
+    LaunchedEffect(itemKeys) {
         val aligned = Int.MAX_VALUE / 2 - (Int.MAX_VALUE / 2 % count)
         if (Math.floorMod(pager.currentPage, count) != 0) pager.scrollToPage(aligned)
     }
@@ -107,10 +111,13 @@ internal fun HeroCardStage(
     val gap = 14.dp
     val pageW = cardW + gap
     val sidePad = ((screenW - pageW) / 2f).coerceAtLeast(0.dp)
-    val headerH = 18.dp
-    val dotsH = 30.dp
+    val mastheadH = 30.dp
+    val scopeH = 16.dp
+    val chipH = 24.dp
+    val progressH = 30.dp
     val pagerH = cardH + 20.dp
-    val heroHeight = topInset + 8.dp + headerH + 8.dp + pagerH + 6.dp + dotsH + 6.dp
+    val heroHeight = topInset + 10.dp + mastheadH + 6.dp + scopeH + 6.dp + chipH + 8.dp +
+        pagerH + 8.dp + progressH + 4.dp
 
     val index = Math.floorMod(pager.currentPage, count)
     val current = items[index]
@@ -149,19 +156,9 @@ internal fun HeroCardStage(
         }
     }
 
-    Box(
-        modifier.fillMaxWidth().height(heroHeight).testTag("home-hero")
-            .drawBehind {
-                val pulse = breath?.value ?: 0f
-                drawRect(
-                    Brush.radialGradient(
-                        colors = listOf(glow.copy(alpha = .24f + .05f * pulse), glow.copy(alpha = .09f), Color.Transparent),
-                        center = Offset(size.width * .50f, size.height * .42f),
-                        radius = size.height * 1.05f,
-                    )
-                )
-            }
-    ) {
+    Box(modifier.fillMaxWidth().height(heroHeight).testTag("home-hero")) {
+        // One atmosphere layer: the tint glow, the artwork bed and its scrim are masked together.
+        // Nothing may sit outside this mask, or the hero would end in a visible line.
         Box(
             Modifier.fillMaxSize()
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
@@ -171,13 +168,25 @@ internal fun HeroCardStage(
                         Brush.verticalGradient(
                             0f to Color.White,
                             .55f to Color.White,
-                            .90f to Color.White.copy(alpha = .30f),
+                            .88f to Color.White.copy(alpha = .30f),
                             1f to Color.Transparent,
                         ),
                         blendMode = BlendMode.DstIn,
                     )
                 }
         ) {
+            Box(
+                Modifier.fillMaxSize().drawBehind {
+                    val pulse = breath?.value ?: 0f
+                    drawRect(
+                        Brush.radialGradient(
+                            colors = listOf(glow.copy(alpha = .24f + .05f * pulse), glow.copy(alpha = .09f), Color.Transparent),
+                            center = Offset(size.width * .50f, size.height * .42f),
+                            radius = size.height * 1.05f,
+                        )
+                    )
+                }
+            )
             Crossfade(current, animationSpec = tween(StakMotion.Ambient), label = "hero-bed") { item ->
                 StakArtwork(
                     model = item.cinematicArtwork ?: item.poster,
@@ -197,19 +206,57 @@ internal fun HeroCardStage(
             )
         }
         Column(Modifier.fillMaxSize()) {
-            Spacer(Modifier.height(topInset + 8.dp))
+            Spacer(Modifier.height(topInset + 10.dp))
             Row(
-                Modifier.fillMaxWidth().height(headerH).padding(horizontal = 20.dp),
+                Modifier.fillMaxWidth().height(mastheadH).padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("FEATURED", fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.6.sp, color = StakTextMuted)
+                Text(
+                    "STAK", fontFamily = DisplayFont, fontSize = 17.sp, letterSpacing = 3.sp,
+                    color = StakText,
+                )
+                Spacer(Modifier.weight(1f))
+                HeroIconButton(Lucide.Search, "Search", onSearch)
+                Spacer(Modifier.width(4.dp))
+                HeroIconButton(Lucide.Settings, "Settings", onAccount)
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(
+                Modifier.fillMaxWidth().height(scopeH).padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "FROM YOUR LIBRARY", fontFamily = TextFont, fontSize = 7.sp,
+                    letterSpacing = 1.8.sp, color = StakTextMuted,
+                )
                 Spacer(Modifier.weight(1f))
                 Text(
-                    "${index + 1} / $count",
-                    fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.6.sp, color = StakTextMuted,
+                    "${titleCount(count)} TITLES", fontFamily = TextFont, fontSize = 7.sp,
+                    letterSpacing = 1.6.sp, color = StakTextFaint,
                 )
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(6.dp))
+            Row(Modifier.fillMaxWidth().height(chipH).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (count > 1) {
+                    Row(
+                        Modifier.height(24.dp).clip(RoundedCornerShape(12.dp))
+                            .border(1.dp, Color.White.copy(alpha = .18f), RoundedCornerShape(12.dp))
+                            .clickable {
+                                val target = pager.currentPage + Math.floorMod(kotlin.random.Random.nextInt(count) - index, count)
+                                scope.launch { pager.scrollToPage(target) }
+                            }
+                            .padding(horizontal = 10.dp)
+                            .semantics { contentDescription = "Surprise me" },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "SURPRISE ME", fontFamily = TextFont, fontSize = 7.sp,
+                            letterSpacing = 1.4.sp, color = StakTextMuted,
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
             HorizontalPager(
                 state = pager,
                 modifier = Modifier.fillMaxWidth().height(pagerH),
@@ -241,44 +288,38 @@ internal fun HeroCardStage(
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Box(Modifier.fillMaxWidth().height(dotsH), contentAlignment = Alignment.Center) {
-                if (count > 1) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        repeat(count) { position ->
-                            val width = animateDpAsState(
-                                if (position == index) 18.dp else 4.dp,
-                                if (reduced) snap() else tween(StakMotion.Standard, easing = StakMotion.Ease),
-                                label = "hero-tick",
-                            )
-                            Box(
-                                Modifier.height(28.dp).widthIn(min = 12.dp)
-                                    .semantics {
-                                        contentDescription = "Show featured title ${position + 1}"
-                                    }
-                                    .clickable {
-                                        scope.launch {
-                                            val delta = Math.floorMod(position - index, count)
-                                            pager.animateScrollToPage(
-                                                pager.currentPage + delta,
-                                                animationSpec = tween(if (reduced) 0 else StakMotion.Slow, easing = StakMotion.Ease),
-                                            )
-                                        }
-                                    },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Box(
-                                    Modifier.width(width.value).height(3.dp).clip(CircleShape)
-                                        .background(if (position == index) Color.White else Color.White.copy(alpha = .28f))
-                                )
-                            }
-                        }
-                    }
+            Column(Modifier.fillMaxWidth().height(progressH), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    "${(index + 1).toString().padStart(2, '0')} / ${titleCount(count)}",
+                    fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 2.sp, color = StakTextMuted,
+                )
+                Spacer(Modifier.height(5.dp))
+                Box(Modifier.width(220.dp).height(1.dp).background(Color.White.copy(alpha = .14f))) {
+                    val frac = ((index + 1).toFloat() / count).coerceIn(0f, 1f)
+                    Box(
+                        Modifier
+                            .offset(x = 212.dp * frac, y = (-1).dp)
+                            .width(8.dp).height(3.dp)
+                            .background(Color.White)
+                    )
                 }
             }
-            Spacer(Modifier.height(8.dp))
         }
     }
 }
+
+@Composable
+private fun HeroIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(36.dp).clip(CircleShape).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, label, tint = StakText, modifier = Modifier.size(18.dp))
+    }
+}
+
+private fun titleCount(count: Int): String =
+    String.format(java.util.Locale.ENGLISH, "%,d", count).replace(',', ' ')
 
 @Composable
 private fun HeroCard(

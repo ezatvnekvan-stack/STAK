@@ -207,8 +207,9 @@ fun HomeScreen(
                     heroItems, { onOpenTitle(it, "hero-${it.mediaKey}") }, reducedMotion,
                     autoPlay = heroVisible && !homeScroll.isScrollInProgress,
                     modifier = Modifier.edgeToEdge(),
-                    onHeroPage = { page ->
-                    },
+                    onHeroPage = { index -> viewModel.enrichHeroWindow(index) },
+                    onSearch = { onSearch("") },
+                    onAccount = onOpenAccount,
                 )
                 Spacer(Modifier.height(6.dp))
             }
