@@ -152,8 +152,10 @@ fun HeroLogoShine(
             shine.snapTo(-.25f)
             return@LaunchedEffect
         }
+        var first = true
         while (true) {
-            delay(StakMotion.DriftShort.toLong())
+            delay(if (first) StakMotion.Loop.toLong() else StakMotion.DriftShort.toLong())
+            first = false
             shine.animateTo(1.25f, tween(StakMotion.Loop, easing = LinearOutSlowInEasing))
             shine.snapTo(-.25f)
         }
