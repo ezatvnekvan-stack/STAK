@@ -112,10 +112,10 @@ internal fun HeroCardStage(
     val pageW = cardW + gap
     val sidePad = ((screenW - pageW) / 2f).coerceAtLeast(0.dp)
     val mastheadH = 30.dp
-    val factsH = 56.dp
-    val progressH = 30.dp
+    val factsH = 44.dp
+    val progressH = 24.dp
     val pagerH = cardH + 20.dp
-    val heroHeight = topInset + 10.dp + mastheadH + 8.dp + pagerH + 10.dp + factsH + 6.dp + progressH + 4.dp
+    val heroHeight = topInset + 10.dp + mastheadH + 8.dp + pagerH + 10.dp + factsH + 6.dp + progressH
 
     val index = Math.floorMod(pager.currentPage, count)
     val current = items[index]
@@ -126,6 +126,7 @@ internal fun HeroCardStage(
         label = "hero-ambient",
     )
     val glow = heroFieldTint(ambient)
+    val shelf = heroShelfTint(glow)
     LaunchedEffect(glow) { BackdropTint.tint = glow }
 
     val breath: State<Float>? = if (autoPlay && !reduced) {
@@ -189,20 +190,33 @@ internal fun HeroCardStage(
                 StakArtwork(
                     model = item.cinematicArtwork ?: item.poster,
                     contentDescription = null,
-                    modifier = Modifier.fillMaxSize().blur(26.dp).graphicsLayer { alpha = .30f },
+                    modifier = Modifier.fillMaxSize().blur(26.dp).graphicsLayer { alpha = .42f },
                     contentScale = ContentScale.Crop,
                 )
             }
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = .52f),
-                        .42f to Color.Black.copy(alpha = .26f),
-                        1f to Color.Black.copy(alpha = .72f),
+                        0f to Color.Black.copy(alpha = .38f),
+                        .42f to Color.Black.copy(alpha = .16f),
+                        1f to Color.Black.copy(alpha = .58f),
                     )
                 )
             )
         }
+        // The palette shelf: the artwork's own colour pools under the card and fades out before the
+        // next section, so the caption and the gap are never a flat black band.
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .height(factsH + progressH + 40.dp)
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        .32f to shelf.copy(alpha = .22f),
+                        1f to Color.Transparent,
+                    )
+                )
+        )
         Column(Modifier.fillMaxSize()) {
             Spacer(Modifier.height(topInset + 10.dp))
             Row(
@@ -288,6 +302,19 @@ private fun HeroIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector
 
 private fun titleCount(count: Int): String =
     String.format(java.util.Locale.ENGLISH, "%,d", count).replace(',', ' ')
+
+/** The bed can be dark; lift the shelf colour to a visible luminance while keeping the hue. */
+private fun heroShelfTint(tint: Color): Color {
+    val luminance = .2126f * tint.red + .7152f * tint.green + .0722f * tint.blue
+    if (luminance >= .16f) return tint
+    if (luminance <= .002f) return StakSurface3
+    val k = (.16f / luminance).coerceAtMost(5f)
+    return Color(
+        (tint.red * k).coerceAtMost(1f),
+        (tint.green * k).coerceAtMost(1f),
+        (tint.blue * k).coerceAtMost(1f),
+    )
+}
 
 @Composable
 private fun HeroCard(

@@ -211,7 +211,6 @@ fun HomeScreen(
                     onSearch = { onSearch("") },
                     onAccount = onOpenAccount,
                 )
-                Spacer(Modifier.height(6.dp))
             }
         } else if (feed == null) {
             item(key="home-hero"){ShimmerBox(Modifier.fillMaxWidth().height(heroHeightDp));Spacer(Modifier.height(6.dp))}
