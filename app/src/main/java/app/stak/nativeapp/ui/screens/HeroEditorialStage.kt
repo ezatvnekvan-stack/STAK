@@ -1,6 +1,5 @@
 package app.stak.nativeapp.ui.screens
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloat
@@ -24,7 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -43,7 +44,6 @@ import androidx.lifecycle.compose.currentStateAsState
 import coil.compose.AsyncImage
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.catalog.CinematicArtwork
-import app.stak.nativeapp.data.catalog.cinematicImage
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.delay
@@ -85,7 +85,7 @@ internal fun HeroEditorialStage(
     val screenW = config.screenWidthDp.dp
     val screenH = config.screenHeightDp.dp
     val topInset = safeTopInset(8.dp)
-    val posterW = (screenW * .40f).coerceIn(130.dp, 168.dp)
+    val posterW = (screenW * .50f).coerceIn(150.dp, 220.dp)
     val posterH = posterW * 1.5f
     val mastheadH = 30.dp
     val headerH = 16.dp
@@ -102,7 +102,20 @@ internal fun HeroEditorialStage(
         label = "hero-ambient",
     )
     val glow = heroFieldTint(ambient)
+    val shelf = heroShelfTint(glow)
     LaunchedEffect(glow) { BackdropTint.tint = glow }
+    val breath: State<Float>? = if (autoPlay && !reduced) {
+        val transition = rememberInfiniteTransition(label = "hero-breath")
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                tween(StakMotion.Breath, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                androidx.compose.animation.core.RepeatMode.Reverse,
+            ),
+            label = "hero-breath-value",
+        )
+    } else null
 
     LaunchedEffect(count, reduced) {
         if (reduced || count <= 1) return@LaunchedEffect
@@ -118,38 +131,30 @@ internal fun HeroEditorialStage(
     }
 
     Box(modifier.fillMaxWidth().height(heroHeight).testTag("home-hero").clipToBounds()) {
-        // The living backdrop: the landscape artwork of the settled title, animated, under a scrim
-        // that keeps the left text column readable.
-        Crossfade(current, animationSpec = tween(if (reduced) 0 else StakMotion.Ambient), label = "hero-bg") { item ->
-            HeroArtworkMotion(
-                model = item.background ?: item.cinematicImage,
-                fallback = item.poster,
-                active = true,
-                reduced = reduced,
-                tint = glow,
-                modifier = Modifier.fillMaxSize().blur(6.dp),
-                contentScale = ContentScale.Crop,
-            )
-        }
+        // Colour, not a second picture: the title's lifted tint sits over the app's dot grid, so the
+        // dots stay visible, and a soft dark pool keeps the left column readable without an edge.
         Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    0f to Color.Black.copy(alpha = .56f),
-                    .28f to Color.Black.copy(alpha = .22f),
-                    .74f to Color.Black.copy(alpha = .46f),
-                    1f to StakBackground,
+            Modifier.fillMaxSize().drawBehind {
+                val pulse = breath?.value ?: 0f
+                drawRect(
+                    Brush.radialGradient(
+                        colors = listOf(
+                            shelf.copy(alpha = .16f + .05f * pulse),
+                            shelf.copy(alpha = .06f),
+                            Color.Transparent,
+                        ),
+                        center = Offset(size.width * .74f, size.height * .44f),
+                        radius = size.height * .95f,
+                    )
                 )
-            )
-        )
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.horizontalGradient(
-                    0f to Color.Black.copy(alpha = .88f),
-                    .40f to Color.Black.copy(alpha = .62f),
-                    .68f to Color.Black.copy(alpha = .30f),
-                    1f to Color.Black.copy(alpha = .38f),
+                drawRect(
+                    Brush.radialGradient(
+                        colors = listOf(Color.Black.copy(alpha = .42f), Color.Transparent),
+                        center = Offset(size.width * .16f, size.height * .40f),
+                        radius = size.height * .80f,
+                    )
                 )
-            )
+            }
         )
         Column(Modifier.fillMaxSize()) {
             Spacer(Modifier.height(topInset + 10.dp))
@@ -228,7 +233,7 @@ internal fun HeroEditorialStage(
                             Text(
                                 overview,
                                 fontFamily = TextFont, fontSize = 8.5.sp, lineHeight = 13.sp,
-                                color = StakTextMuted, maxLines = 4, overflow = TextOverflow.Ellipsis,
+                                color = StakTextMuted, maxLines = 5, overflow = TextOverflow.Ellipsis,
                             )
                         }
                         Spacer(Modifier.height(14.dp))
@@ -348,6 +353,19 @@ private fun HeroIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
 
 private fun titleCount(count: Int): String =
     String.format(java.util.Locale.ENGLISH, "%,d", count).replace(',', ' ')
+
+/** The bed can be dark; lift the tint to a visible luminance while keeping the hue. */
+private fun heroShelfTint(tint: Color): Color {
+    val luminance = .2126f * tint.red + .7152f * tint.green + .0722f * tint.blue
+    if (luminance >= .16f) return tint
+    if (luminance <= .002f) return StakSurface3
+    val k = (.16f / luminance).coerceAtMost(5f)
+    return Color(
+        (tint.red * k).coerceAtMost(1f),
+        (tint.green * k).coerceAtMost(1f),
+        (tint.blue * k).coerceAtMost(1f),
+    )
+}
 
 private fun runtimeLabel(raw: String?): String? {
     val value = raw?.trim()?.takeIf { it.isNotBlank() } ?: return null
