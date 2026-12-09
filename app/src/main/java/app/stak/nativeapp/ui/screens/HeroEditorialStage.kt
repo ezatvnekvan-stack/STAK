@@ -173,7 +173,6 @@ internal fun HeroEditorialStage(
                 Modifier.fillMaxWidth().height(headerH).padding(horizontal = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("FEATURED", fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.6.sp, color = StakTextMuted)
                 Spacer(Modifier.weight(1f))
                 Text(
                     "${(index + 1).toString().padStart(2, '0')} / ${titleCount(count)}",
@@ -195,41 +194,24 @@ internal fun HeroEditorialStage(
                     verticalAlignment = Alignment.Top,
                 ) {
                     Column(Modifier.weight(1f).fillMaxHeight()) {
-                        if (title.heroTextless) {
-                            val logoUrl = title.logo ?: CinematicArtwork.metahubLogo(title.imdbId)
-                            if (logoUrl != null) {
-                                EditorialLogo(
-                                    url = logoUrl,
-                                    name = title.name,
-                                    active = active,
-                                    reduced = reduced,
-                                    modifier = Modifier.fillMaxWidth(.75f),
-                                )
-                            } else {
-                                EditorialTitle(title.name)
-                            }
-                        } else {
-                            EditorialTitle(title.name)
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 listOfNotNull(
                                     title.year?.takeIf { it.isNotBlank() },
                                     title.genres.firstOrNull()?.uppercase()?.takeIf { it.isNotBlank() },
                                 ).joinToString(" · "),
-                                fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.4.sp,
-                                color = StakTextSoft, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                fontFamily = TextFont, fontSize = 9.sp, letterSpacing = 1.4.sp,
+                                color = StakText, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 runtimeLabel(title.runtime)?.let {
-                                    Text(it, fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.2.sp, color = StakTextMuted)
+                                    Text(it, fontFamily = TextFont, fontSize = 9.sp, letterSpacing = 1.2.sp, color = StakTextSoft)
                                 }
                                 title.certification?.takeIf { it.isNotBlank() }?.uppercase()?.let { RatingStamp(it) }
                             }
                         }
                         title.overview?.takeIf { it.isNotBlank() }?.let { overview ->
-                            Spacer(Modifier.height(12.dp))
+                            Spacer(Modifier.height(14.dp))
                             Text(
                                 overview,
                                 fontFamily = TextFont, fontSize = 8.5.sp, lineHeight = 13.sp,
@@ -240,7 +222,7 @@ internal fun HeroEditorialStage(
                         Box(Modifier.width(26.dp).height(1.dp).background(StakGold.copy(alpha = .55f)))
                     }
                     Spacer(Modifier.width(14.dp))
-                    EditorialPoster(title, posterW)
+                    EditorialPoster(title, posterW, active, reduced, shelf)
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -304,7 +286,7 @@ private fun EditorialTitle(name: String) {
 }
 
 @Composable
-private fun EditorialPoster(title: MediaItem, width: Dp) {
+private fun EditorialPoster(title: MediaItem, width: Dp, active: Boolean, reduced: Boolean, tint: Color) {
     val shape = RoundedCornerShape(3.dp)
     Box(
         Modifier.width(width).aspectRatio(2f / 3f)
@@ -320,14 +302,55 @@ private fun EditorialPoster(title: MediaItem, width: Dp) {
             contentScale = ContentScale.Crop,
             fallbackModel = title.poster,
         )
-        StakArtwork(
+        HeroArtworkMotion(
             model = title.cinematicArtwork ?: title.poster,
-            contentDescription = title.name,
+            fallback = title.poster,
+            active = active,
+            reduced = reduced,
+            tint = tint,
             modifier = Modifier.matchParentSize(),
             contentScale = ContentScale.Fit,
-            fallbackModel = title.poster,
         )
+        Box(
+            Modifier.matchParentSize().background(
+                Brush.verticalGradient(
+                    .64f to Color.Transparent,
+                    1f to Color.Black.copy(alpha = .55f),
+                )
+            )
+        )
+        if (title.heroTextless) {
+            val logoUrl = title.logo ?: CinematicArtwork.metahubLogo(title.imdbId)
+            if (logoUrl != null) {
+                EditorialLogo(
+                    url = logoUrl,
+                    name = title.name,
+                    active = active,
+                    reduced = reduced,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp).fillMaxWidth(.68f),
+                )
+            } else {
+                EditorialCardTitle(title.name, Modifier.align(Alignment.BottomCenter))
+            }
+        } else {
+            EditorialCardTitle(title.name, Modifier.align(Alignment.BottomCenter))
+        }
     }
+}
+
+@Composable
+private fun EditorialCardTitle(name: String, modifier: Modifier) {
+    Text(
+        name.uppercase(),
+        modifier = modifier.padding(horizontal = 16.dp, vertical = 18.dp),
+        fontFamily = DisplayFont,
+        fontSize = 16.sp,
+        lineHeight = 19.sp,
+        color = StakText,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
