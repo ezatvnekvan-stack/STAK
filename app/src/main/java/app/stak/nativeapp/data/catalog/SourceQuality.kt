@@ -88,7 +88,7 @@ private fun sizePlausible(source:SourceRelease,resolution:Int):Int {
     return if(gb>=minimum)1 else 0
 }
 
-/** Zilean reports a placeholder 999 for every row; only 1..998 is treated as a real count. */
+/** Some indexers report a placeholder 999 for every row; only 1..998 counts as a real seed count. */
 private fun realSeeders(seeders:Int):Int = if(seeders in 1..998) seeders else 0
 
 private data class QualityKey(

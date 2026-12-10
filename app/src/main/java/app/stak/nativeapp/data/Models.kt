@@ -100,9 +100,9 @@ data class SourceRelease(
     val magnetUrl:String?=null,
     val sourceToken:String?=null,
     val addonName:String?=null,
-    /** Provider-reported upscale flag (Zilean), used to demote a fake 2160p release. */
+    /** Provider-reported upscale flag, used to demote a fake 2160p release. */
     val upscaled:Boolean=false,
-    /** Provider-reported trash flag (Zilean), a demotion only. */
+    /** Provider-reported trash flag, a demotion only. */
     val trash:Boolean=false,
     /** Every provider that returned this infohash; more than one is a confidence signal. */
     val providers:Set<String> = emptySet(),

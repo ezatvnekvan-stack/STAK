@@ -23,7 +23,6 @@ import kotlinx.coroutines.*
 import app.stak.nativeapp.data.acquisition.SourceSettings
 import app.stak.nativeapp.data.acquisition.StoredSourceSettings
 import app.stak.nativeapp.data.acquisition.CometSource
-import app.stak.nativeapp.data.acquisition.ZileanSource
 import app.stak.nativeapp.data.net.DEFAULT_TORRENTIO_MANIFEST
 import app.stak.nativeapp.data.net.text
 
@@ -44,7 +43,7 @@ import app.stak.nativeapp.data.net.text
             StakIconButton(onBack){Icon(Icons.AutoMirrored.Filled.ArrowBack,"Back",tint=StakText,modifier=Modifier.size(20.dp))}
             StakPageHeader("Search sources")
         }
-        Text("Torrentio, Comet and Zilean are built in and can be switched off. Add Torznab indexers to search private trackers or extra sources.",fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)
+        Text("Torrentio and Comet are built in and can be switched off. Add Torznab indexers to search private trackers or extra sources.",fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted)
         Row(Modifier.fillMaxWidth().background(StakCardTint,RoundedCornerShape(16.dp)).border(1.dp,StakHairline,RoundedCornerShape(16.dp)).padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
                 Text("Torrentio",fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=15.sp,color=StakText)
@@ -53,18 +52,17 @@ import app.stak.nativeapp.data.net.text
             }
             Switch(state.torrentioEnabled,{setTorrentioEnabled(it)},enabled=state.switchEnabled)
         }
-        ZileanSourceCard(sources)
         CometSourceCard(sources)
         if(state.saveFailed)Text("Could not save the source state. Please try again.",fontFamily=TextFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted)
         if(!state.torrentioEnabled)Text("Only the enabled Torznab indexers are searched. Turn Torrentio back on at any time.",fontFamily=TextFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted)
-        Text("Other Stremio addons and the legacy native tracker connections were removed. Only Torrentio and the Torznab indexers below are searched.",fontFamily=TextFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted)
+        Text("Other Stremio addons and the legacy native tracker connections were removed. Only Torrentio, Comet and the Torznab indexers below are searched.",fontFamily=TextFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted)
         TorznabSourcesSettings(sources)
     }
 }
 
 /**
- * A built-in local source (Comet, Zilean): off by default, address editable, so the same APK works
- * when the instance moves to another host. Both cards share this one shape on purpose.
+ * A built-in local source (Comet): off by default, address editable, so the same APK works when the
+ * instance moves to another host.
  */
 @Composable private fun LocalSourceCard(title:String,subtitle:String,initialEnabled:Boolean,initialUrl:String,hint:String,onSave:suspend(Boolean,String)->Unit){
     val scope=rememberCoroutineScope()
@@ -77,7 +75,7 @@ import app.stak.nativeapp.data.net.text
     fun persist(nextEnabled:Boolean,nextUrl:String){
         if(busy)return
         val trimmed=nextUrl.trim()
-        if(!trimmed.startsWith("http://")&&!trimmed.startsWith("https://")){notice="Use a full address, e.g. http://192.168.0.5:8181";return}
+        if(!trimmed.startsWith("http://")&&!trimmed.startsWith("https://")){notice="Use a full address, e.g. http://192.168.0.5:8000";return}
         busy=true;notice=null
         scope.launch{
             val result=withContext(Dispatchers.IO){runCatching{onSave(nextEnabled,trimmed)}}
@@ -98,17 +96,6 @@ import app.stak.nativeapp.data.net.text
     StakButton(if(busy)"Saving." else "Save $title",{persist(enabled,url)},Modifier.fillMaxWidth(),enabled=!busy)
     Text(hint,fontFamily=TextFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted)
     notice?.let{Text(it,fontFamily=TextFont,fontSize=10.5.sp,lineHeight=17.sp,color=StakTextMuted)}
-}
-
-@Composable private fun ZileanSourceCard(sources:SourceSettings){
-    val saved=sources.zilean()?:ZileanSource()
-    LocalSourceCard(
-        title="Zilean",
-        subtitle="Self-hosted DMM indexer",
-        initialEnabled=saved.enabled,
-        initialUrl=saved.url,
-        hint="DMM hashlist indexer: the best source for remux season packs. Point it at your own instance (default http://192.168.0.5:8181)."
-    ){enabled,url->sources.saveZilean(ZileanSource(enabled,url))}
 }
 
 @Composable private fun CometSourceCard(sources:SourceSettings){

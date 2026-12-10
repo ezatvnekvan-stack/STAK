@@ -9,8 +9,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import app.stak.nativeapp.data.SourceRelease
-import app.stak.nativeapp.data.net.parseNabPage
 import java.io.IOException
 
 /**
@@ -46,16 +44,13 @@ data class ProviderRelease(
     val imdb: String? = null,
     val season: Int? = null,
     val episode: Int? = null,
-    /** Parsed title a provider reports (Zilean), used for matching when the raw name has junk prefixes. */
+    /** Parsed title a provider reports, used for matching when the raw name has junk prefixes. */
     val parsedTitle: String? = null,
     val year: String? = null,
     val resolution: String? = null,
     val quality: String? = null,
     val hdrType: String? = null,
-    val group: String? = null,
-    val upscaled: Boolean = false,
-    val trash: Boolean = false,
-    val complete: Boolean = false
+    val group: String? = null
 )
 
 interface SourceProvider {
@@ -85,32 +80,6 @@ private fun JsonObject.optLong(vararg keys: String): Long? {
 private fun JsonObject.optInt(vararg keys: String): Int? = optLong(*keys)?.toInt()
 
 private fun hashOf(raw: String?): String? = raw?.trim()?.lowercase()?.takeIf { it.matches(Regex("[a-f0-9]{40}")) }
-
-private fun JsonObject.optBoolean(vararg keys: String): Boolean {
-    for (key in keys) {
-        val value = get(key) ?: continue
-        if (value.isJsonPrimitive && value.asJsonPrimitive.isBoolean) return value.asBoolean
-        if (value.isJsonPrimitive && value.asJsonPrimitive.isString) return value.asString.equals("true", true)
-    }
-    return false
-}
-
-private fun JsonObject.intList(key: String): List<Int> {
-    val value = get(key) ?: return emptyList()
-    if (!value.isJsonArray) return emptyList()
-    return value.asJsonArray.mapNotNull { element ->
-        if (!element.isJsonPrimitive) null else runCatching { element.asInt }.getOrNull()
-    }
-}
-
-private fun JsonObject.textList(key: String): List<String> {
-    val value = get(key) ?: return emptyList()
-    if (value.isJsonPrimitive) return listOf(runCatching { value.asString }.getOrDefault(""))
-    if (!value.isJsonArray) return emptyList()
-    return value.asJsonArray.mapNotNull { element ->
-        if (element.isJsonPrimitive) runCatching { element.asString }.getOrNull() else null
-    }
-}
 
 private fun get(client: OkHttpClient, url: String): String = client.newCall(Request.Builder().url(url).header("Accept", "application/json").header("User-Agent", "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36").build()).execute().use { response ->
     if (!response.isSuccessful) throw IOException("${response.code}")
@@ -225,7 +194,7 @@ val SOURCE_PROVIDERS: List<SourceProvider> = listOf(KnabenProvider, ApibayProvid
  * episode when one was asked.
  */
 fun providerMatches(query: ProviderQuery, release: ProviderRelease): Boolean {
-    // Zilean reports a clean parsed title; the raw name can carry tracker junk before the title.
+    // A provider may report a clean parsed title; the raw name can carry tracker junk before it.
     val name = normalizeTitle(release.parsedTitle ?: release.name)
     val title = normalizeTitle(query.title)
     if (name.isBlank() || title.isBlank()) return false
@@ -253,127 +222,3 @@ fun providerMatches(query: ProviderQuery, release: ProviderRelease): Boolean {
     return name.contains(year) || normalizeTitle(release.name).contains(year)
 }
 
-/**
- * Zilean's structured DMM endpoint: `GET /dmm/filtered?ImdbId=…&Season=…&Episode=…`.
- *
- * This is the provider that fixes series search: the response carries `seasons`/`episodes`
- * arrays, so a pack is never mistaken for an episode, and it reports `upscaled`/`trash` flags the
- * Torznab feed does not expose. Falls back to `t=search&q=` when the IMDb id yields nothing (the
- * metadata id can point at a parent show).
- */
-class ZileanProvider(private val baseUrl: String) : SourceProvider {
-    override val id = "zilean"
-
-    private fun endpoint(path: String): String = baseUrl.trim().trimEnd('/') + path
-
-    override suspend fun search(client: OkHttpClient, query: ProviderQuery): List<ProviderRelease> {
-        val imdb = query.imdb?.takeIf { it.matches(Regex("tt\\d+")) }
-        if (imdb != null) {
-            val url = endpoint("/dmm/filtered").toHttpUrl().newBuilder()
-                .addQueryParameter("ImdbId", imdb)
-                .apply {
-                    query.season?.let { addQueryParameter("Season", it.toString()) }
-                    query.episode?.let { addQueryParameter("Episode", it.toString()) }
-                }
-                .build()
-            val parsed = parseZileanRows(getText(client, url.toString()))
-            if (parsed.isNotEmpty()) return parsed
-        }
-        return searchFeed(client, query)
-    }
-
-    /** Title fallback over the same instance's Torznab feed; brings its own infohash and size. */
-    private suspend fun searchFeed(client: OkHttpClient, query: ProviderQuery): List<ProviderRelease> {
-        val text = query.searchText()
-        val url = endpoint("/torznab/api").toHttpUrl().newBuilder()
-            .addQueryParameter("t", "search")
-            .addQueryParameter("q", query.title)
-            .addQueryParameter("limit", "200")
-            .build()
-        val page = runCatching { parseNabPage(getText(client, url.toString())) }.getOrNull() ?: return emptyList()
-        return page.items.mapNotNull { item ->
-            val hash = item.hash ?: return@mapNotNull null
-            val episode = releaseEpisode(item.title)
-            ProviderRelease(
-                provider = id,
-                name = item.title,
-                infoHash = hash,
-                sizeBytes = item.size ?: 0,
-                seeders = 0,
-                imdb = item.imdb?.takeIf { it.startsWith("tt") },
-                season = episode?.first ?: releaseSeasonOnly(item.title),
-                episode = episode?.second,
-                parsedTitle = item.title,
-                resolution = Regex("(?i)(2160|1080|720|480)p").find(item.title)?.value?.lowercase()
-            )
-        }.filter { text.isNotBlank() }
-    }
-
-}
-
-/**
- * Zilean `/dmm/filtered` rows to the shared provider shape.
- *
- * A row whose `episodes` array holds a single number is that episode; a season pack lists every
- * episode it contains (or nothing), so it maps to `episode = null` and can never be mistaken for
- * the episode the user asked for.
- */
-internal fun parseZileanRows(json: String): List<ProviderRelease> {
-    val rows = runCatching { JsonParser.parseString(json).asJsonArray }.getOrNull() ?: return emptyList()
-    return rows.mapNotNull { element ->
-        val row = element.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
-        val hash = hashOf(row.optText("info_hash", "infoHash")) ?: return@mapNotNull null
-        val name = row.optText("raw_title", "name") ?: return@mapNotNull null
-        val seasons = row.intList("seasons")
-        val episodes = row.intList("episodes")
-        ProviderRelease(
-            provider = "zilean",
-            name = name,
-            infoHash = hash,
-            sizeBytes = row.optLong("size") ?: 0,
-            seeders = 0,
-            imdb = row.optText("imdb_id")?.takeIf { it.startsWith("tt") },
-            season = seasons.firstOrNull(),
-            episode = episodes.singleOrNull(),
-            parsedTitle = row.optText("parsed_title"),
-            year = row.optText("year"),
-            resolution = row.optText("resolution"),
-            quality = row.optText("quality"),
-            hdrType = row.textList("hdr").joinToString(" "),
-            group = row.optText("group"),
-            upscaled = row.optBoolean("upscaled"),
-            trash = row.optBoolean("trash"),
-            complete = row.optBoolean("complete")
-        )
-    }
-}
-
-/** The Find Sources shape of a provider release: an infohash plus a magnet, no tracker metadata call. */
-fun ProviderRelease.toSourceRelease(): SourceRelease {
-    val facts = releaseFacts(name)
-    val qualityText = quality.orEmpty()
-    val remux = qualityText.contains("remux", true) || facts.remux
-    val webDl = qualityText.contains("web-dl", true) || qualityText.equals("web", true) || facts.webDl
-    val hdrText = hdrType.orEmpty()
-    val resolutionText = resolution?.lowercase()
-        ?: Regex("(?i)(2160|1080|720|480)p").find(name)?.value?.lowercase()
-        ?: "Unknown"
-    return SourceRelease(
-        name = name,
-        resolution = resolutionText,
-        sizeBytes = sizeBytes.takeIf { it > 0 },
-        seeders = seeders,
-        hdr = hdrText.isNotBlank() || facts.hdr,
-        dolbyVision = hdrText.contains("dv", true) || hdrText.contains("dovi", true) || facts.dolbyVision,
-        atmos = name.contains("atmos", true) || facts.atmos,
-        remux = remux,
-        webdl = webDl && !remux,
-        indexer = "Zilean",
-        infoHash = infoHash,
-        magnetUrl = "magnet:?xt=urn:btih:$infoHash",
-        addonName = "Zilean",
-        upscaled = upscaled,
-        trash = trash,
-        providers = setOf("Zilean")
-    )
-}

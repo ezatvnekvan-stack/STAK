@@ -1,3 +1,12 @@
+# 1.20.4 (code137) - ZILEAN ELTÁVOLÍTVA
+
+App + szerver.
+
+- **A Zilean kikerült az appból.** A beépített forrás, a `/dmm/filtered` provider, a Settings -> Search sources kártya, a `zilean_source_v1` kulcs és a hozzá tartozó tesztek törölve. A Find Sources továbbra is Torrentio + Comet + Torznab indexerek között keres, a Comet viszi a DMM hashtlistákat, tehát nem maradt lyuk.
+- **A szerverről is lekerült.** A `~/stak-server/torznab.json`-ból törölve (maradt az aiostreams és a Comet), a `zilean` + `zilean-postgres` konténer, a három volume (`data`, `hashlists`, `pg`) és az `ipromknight/zilean` image törölve: **~4 GB lemez és ~70 MB RAM** szabadult fel. A szerver újraindítva, `/health` ok.
+- **Miért:** a TorrentLeech feedje nem ad infohasht, a Zilean pedig csak a `.torrent` letöltés után tudja ellenőrizni a cache-t; a DMM utat a Comet saját ingestje fedi.
+- **807 teszt zöld**, APK **3,98 MB**.
+
 # 1.20.3 (code136) - CÉLZOTT KÖNYVTÁR-FRISSÍTÉS, GYORSABB MEGJELENÉS
 
 App only. 776 unit tests green.

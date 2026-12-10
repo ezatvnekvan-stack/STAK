@@ -51,10 +51,6 @@ class SettingsStore(context: Context, namespace:String = "") {
         get()=secure.getSecret("torznab_indexers_v1")
         set(value)=secure.putSecret("torznab_indexers_v1",value)
     internal fun saveTorznabIndexersChecked(value:String)=secure.putSecretChecked("torznab_indexers_v1",value)
-    var zileanSourceJson:String?
-        get()=secure.getSecret("zilean_source_v1")
-        set(value)=secure.putSecret("zilean_source_v1",value)
-    internal fun saveZileanSourceChecked(value:String)=secure.putSecretChecked("zilean_source_v1",value)
     var cometSourceJson:String?
         get()=secure.getSecret("comet_source_v1")
         set(value)=secure.putSecret("comet_source_v1",value)
@@ -62,6 +58,7 @@ class SettingsStore(context: Context, namespace:String = "") {
     internal fun removeLegacySources(){
         runCatching{secure.removeSecretChecked("unit3d_trackers_v1")}
         runCatching{secure.removeSecretChecked("aio_streams_v1")}
+        runCatching{secure.removeSecretChecked("zilean_source_v1")}
         prefs.edit().remove("aio_provision_attempt").apply()
     }
     var streamAddonsJson:String?

@@ -29,11 +29,11 @@ class SourceFilterTest {
 
     @Test fun theSameReleaseFromSeveralUploadsCollapsesToOneRow() {
         val first = SourceRelease("The.Odyssey.2026.2160p.UHD.Blu-ray.Remux.HDR.HEVC.DTS-HD.MA.5.1-CiNEPHiLES", resolution = "2160p", infoHash = "a".repeat(40), sizeBytes = tenGb, providers = setOf("Comet"))
-        val second = first.copy(name = "The Odyssey 2026 2160p UHD Blu-ray Remux HDR HEVC DTS-HD MA 5 1-CiNEPHiLES", infoHash = "b".repeat(40), providers = setOf("Zilean"))
+        val second = first.copy(name = "The Odyssey 2026 2160p UHD Blu-ray Remux HDR HEVC DTS-HD MA 5 1-CiNEPHiLES", infoHash = "b".repeat(40), providers = setOf("TorrentLeech"))
         val merged = mergeReleaseVariants(listOf(first, second), emptySet())
         assertEquals(1, merged.size)
         assertEquals(2, merged.single().variants)
-        assertEquals(setOf("Comet", "Zilean"), merged.single().providers)
+        assertEquals(setOf("Comet", "TorrentLeech"), merged.single().providers)
     }
 
     @Test fun theCachedUploadWinsTheVariantGroup() {

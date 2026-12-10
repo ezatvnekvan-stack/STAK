@@ -34,7 +34,7 @@ class SourceQualityRankTest {
 
     @Test fun providerCountBreaksAPerfectTie() {
         val single = SourceRelease("Movie 2023 2160p WEB-DL DDP5.1", resolution = "2160p", webdl = true, sizeBytes = tenGb, providers = setOf("Knaben"))
-        val shared = single.copy(providers = setOf("Knaben", "TorrentDownloads", "Zilean"))
+        val shared = single.copy(providers = setOf("Knaben", "TorrentDownloads", "TorrentLeech"))
         assertEquals(shared, bestQualityOrder(listOf(single, shared), emptySet(), false).first())
     }
 
