@@ -187,11 +187,8 @@ internal object TorviaLibrary {
             }.getOrDefault(true)
             if (fresh) break
         }
-        // A full library refresh is the only reliable way to make Jellyfin pick up a folder that
-        // was written during the plugin's own scan: Media/Updated on the library root is ignored,
-        // and the plugin scan misses that folder. The refresh takes about two seconds here; the
-        // new item's first stream probe runs in the same pass.
-        if (isAdd) runCatching { JellyfinIntelligence.scanLibraries() }
+        // The plugin creates a visible library item itself, so no library scan is needed here.
+        // A scan walks every library (including the calibration clips) and only delayed the add.
         if (isAdd && beforeMark != null) scope.launch { awaitVisible(beforeMark) }
         return true
     }
