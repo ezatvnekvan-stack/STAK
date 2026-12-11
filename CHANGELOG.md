@@ -1,3 +1,11 @@
+# 1.20.8 (code141) - PARENTAL GYUROK EGY SORBAN, VISSZAFOGOTT ACCENT
+
+App only.
+
+- **Parental guide**: kartyak helyett egy sorban negy gyuru (24-tickes `StakRing`), alatta a kategoria es a szint. Koppintasra az adott gyuru alatt nyilik a magyarazat.
+- **Kevesebb piros**: a szint szovege semleges (faint), es csak a **Severe** kategoria gyuruje kap accentet; a tobbi gyuru feher.
+- Nincs kor-chip es nincs forras-felirat a szekcio fejleceben.
+
 # 1.20.7 (code140) - KOMPAKT PARENTAL GYUROK, AWARDS KI, FEHER LETTERBOXD METSZETEK
 
 App only.

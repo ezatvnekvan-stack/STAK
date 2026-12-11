@@ -264,65 +264,58 @@ private fun crewGroups(crew:List<TitlePerson>,isSeries:Boolean):List<CrewGroup>{
 }
 
 /**
- * The parental guide as a 2x2 ring grid: a watched-style 24-tick ring per category, the level
- * beside it. Tapping a cell opens its reason in place. No age chip and no source label - the
- * numbers say enough and the page stays short.
+ * The parental guide as one row of four rings: the watched-style 24-tick ring, the category and
+ * its level underneath. No cards and no age chip; the level text stays neutral and only a severe
+ * category takes the accent, on its ring.
  */
 @Composable private fun ParentalGuideTiles(guide: ParentalGuide, mediaKey: String) {
-    var openTile by remember(mediaKey, guide) { mutableStateOf<String?>(null) }
+    var openKey by remember(mediaKey, guide) { mutableStateOf<String?>(null) }
     val reduced = LocalReducedMotion.current
     val categories = guide.categories.take(4)
     if (categories.isEmpty()) return
     Spacer(Modifier.height(24.dp))
     Column(Modifier.fillMaxWidth()) {
         Text("Parental guide".uppercase(), fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = .3.sp, color = StakText)
-        Spacer(Modifier.height(12.dp))
-        categories.chunked(2).forEachIndexed { rowIndex, pair ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                pair.forEachIndexed { columnIndex, category ->
-                    val key = category.key + rowIndex + columnIndex
-                    val isOpen = openTile == key
-                    Column(
-                        Modifier.weight(1f)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(StakSurface2)
-                            .border(1.dp, Color.White.copy(alpha = .07f), RoundedCornerShape(8.dp))
-                            .clickable { openTile = if (isOpen) null else key }
-                            .padding(10.dp)
-                            .animateContentSize(if (reduced) snap() else tween(StakMotion.Standard, easing = StakMotion.Ease))
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            StakRing(
-                                fraction = category.score / 5f,
-                                size = 26.dp,
-                                track = Color.White.copy(alpha = .14f),
-                                fill = if (category.score >= 4) StakAccent else StakText
+        Spacer(Modifier.height(14.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            categories.forEach { category ->
+                val isOpen = openKey == category.key
+                Column(
+                    Modifier.weight(1f)
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { openKey = if (isOpen) null else category.key }
+                        .padding(vertical = 2.dp)
+                        .animateContentSize(if (reduced) snap() else tween(StakMotion.Standard, easing = StakMotion.Ease)),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    StakRing(
+                        fraction = category.score / 5f,
+                        size = 26.dp,
+                        track = Color.White.copy(alpha = .14f),
+                        fill = if (category.score >= 4) StakAccent else StakText
+                    )
+                    Spacer(Modifier.height(7.dp))
+                    Text(
+                        category.label.uppercase(),
+                        fontFamily = TextFont, fontSize = 8.sp, letterSpacing = .7.sp, color = StakTextMuted,
+                        maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        category.level.uppercase().ifBlank { "Rated" },
+                        fontFamily = TextFont, fontSize = 8.sp, letterSpacing = .6.sp, color = StakTextFaint
+                    )
+                    if (isOpen) {
+                        category.summary?.let {
+                            Spacer(Modifier.height(7.dp))
+                            Text(
+                                it, fontFamily = TextFont, fontSize = 9.sp, lineHeight = 14.sp, color = StakTextMuted,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
                             )
-                            Spacer(Modifier.width(10.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    category.label.uppercase(),
-                                    fontFamily = TextFont, fontSize = 9.sp, letterSpacing = .9.sp, color = StakTextMuted
-                                )
-                                Spacer(Modifier.height(3.dp))
-                                Text(
-                                    category.level.uppercase().ifBlank { "Rated" },
-                                    fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = .7.sp,
-                                    color = if (category.score >= 4) StakAccent else StakText
-                                )
-                            }
-                        }
-                        if (isOpen) {
-                            category.summary?.let {
-                                Spacer(Modifier.height(8.dp))
-                                Text(it, fontFamily = TextFont, fontSize = 10.sp, lineHeight = 16.sp, color = StakTextMuted)
-                            }
                         }
                     }
                 }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
-            if (rowIndex < categories.chunked(2).size - 1) Spacer(Modifier.height(8.dp))
         }
     }
 }
