@@ -113,7 +113,7 @@ class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisitio
                             val enriched=repository.enrichRatings(it){ partial->
                                 if(token==detailToken)_detail.value=_detail.value?.copy(imdbRating=partial.imdbRating)
                             }
-                            if(token==detailToken)_detail.value=_detail.value?.copy(imdbRating=enriched.imdbRating,tomatoes=enriched.tomatoes,tomatoesReviews=enriched.tomatoesReviews,metacritic=enriched.metacritic,metacriticReviews=enriched.metacriticReviews)
+                            if(token==detailToken)_detail.value=_detail.value?.copy(imdbRating=enriched.imdbRating,tomatoes=enriched.tomatoes,tomatoesReviews=enriched.tomatoesReviews,metacritic=enriched.metacritic,metacriticReviews=enriched.metacriticReviews,letterboxd=enriched.letterboxd,letterboxdVotes=enriched.letterboxdVotes,awards=enriched.awards,parental=enriched.parental)
                         }catch(c:kotlinx.coroutines.CancellationException){throw c}catch(_:Exception){}finally{
                             if(token==detailToken)_ratingsLoaded.value=true
                         }

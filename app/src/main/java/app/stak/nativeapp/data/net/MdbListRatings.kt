@@ -67,10 +67,13 @@ class MdbListRatings(
         val week = 7L * 86_400_000L
         memory[cacheKey]?.let { if (now() - it.first < week) return it.second }
         val file = PublicMetadataCache.directory?.parentFile?.resolve("mdblist")?.resolve("$cacheKey.json")
+        // Cache version 2 added the parental guide, awards and Letterboxd; an older file is
+        // ignored so those fields fill in on the next lookup instead of staying absent for a week.
         val cached = runCatching {
             file?.takeIf { it.isFile }?.let { parsed ->
                 val root = JsonParser.parseString(parsed.readText()).asJsonObject
-                (root.number("saved")?.toLong() ?: 0L) to decode(root)
+                if ((root.number("v")?.toInt() ?: 1) < 2) null
+                else (root.number("saved")?.toLong() ?: 0L) to decode(root)
             }
         }.getOrNull()
         val ttl = if (cached?.second?.isEmpty == true) 86_400_000L else week
@@ -93,6 +96,7 @@ class MdbListRatings(
             file?.parentFile?.mkdirs()
             val wrapper = JsonObject().apply {
                 addProperty("saved", now())
+                addProperty("v", 2)
                 add("ratings", data.get("ratings") ?: JsonArray())
                 data.get("parental")?.let { add("parental", it) }
                 data.get("awards")?.let { add("awards", it) }

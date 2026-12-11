@@ -1,3 +1,15 @@
+# 1.20.5 (code138) - LETTERBOXD, AWARDS, PARENTAL GUIDE
+
+App only.
+
+- **Letterboxd pont** a Details rating sorban: a hivatalos harom-pötty mark (brand szinek a `Color.kt`-ban) + a pont, a Metacritic utan.
+- **Awards** a DETAILS blokk utolso sora (max ket sor).
+- **Parental guide**: uj szekcio a DETAILS utan, alapbol osszecsukva; kategoriankent ot pontos erosseg-skala es egy soros indoklas, csak a Severe kap pirosat. Forras: Common Sense Media (MDBList).
+- **Az IMDb pont elsodlegesen MDBListrol jon** (szavazatszammal); a napi IMDb adatbazis fallback, es tovabbra is az egyetlen forras az epizod-gridhez.
+- Az MDBList keres most `append_to_response=parental`-t is ker; a cache **v2** lett, ezert a regi (7 napos) cache-ek egyszer ujratoltodnek.
+- Uj kapcsolo: Metadata & ratings -> **Letterboxd**.
+- Uj MDBList decode tesztek (parental, Letterboxd, awards).
+
 # 1.20.4 (code137) - ZILEAN ELTÁVOLÍTVA
 
 App + szerver.
