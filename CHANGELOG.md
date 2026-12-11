@@ -1,3 +1,11 @@
+# 1.20.9 (code142) - PARENTAL SHEET, HERO SCROLL ANIMACIO
+
+App only.
+
+- **Parental guide a lapon kivul**: a Details oldalon mar csak egy csendes `PARENTAL GUIDE · 16+` sor van a statusz-bar alatt; a guide egy sheetben nyilik. Piros csak a Severe szinten van (Mild zold, Moderate borostyan), a szint szine a tickeken es a szon.
+- **Hero scroll animacio**: a felső poszter es logo a gorgetesre osszecsuklik - az artwork 1 -> 0.90 skala, felfele csuszik es 0.32-ra halvanyul, a logo 1 -> 0.66 skala, 45%-nal eltunik, a fejleczben a cim crossfade-el be. Minden ertek `graphicsLayer`-ben olvasodik, tehat gorgetes kozben nincs recomposition; reduced motion eseten azonnali allapot.
+- A parental szekcio kikerult a TitleExtras-bol (nincs tobb gyurusor a lap aljan).
+
 # 1.20.8 (code141) - PARENTAL GYUROK EGY SORBAN, VISSZAFOGOTT ACCENT
 
 App only.

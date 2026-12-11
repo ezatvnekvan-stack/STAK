@@ -94,9 +94,6 @@ import app.stak.nativeapp.data.catalog.ImdbRating
                 items(titles,key={"${it.type}:${it.id}"},contentType={"related"}){item->StakPosterCard(item,{onOpenTitle(item)},Modifier.width(width))}
             }}
         }}
-        details?.let { title ->
-            title.parental?.let { guide -> ParentalGuideTiles(guide, media.mediaKey) }
-        }
     }
     if(allCast)GlassAlertDialog({allCast=false},title={Text("Cast",fontFamily=DisplayFont)},text={Column(Modifier.fillMaxWidth().heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
         if(cast.isEmpty())Text("No cast information returned by the provider.",fontFamily=TextFont,fontSize=12.sp,color=StakTextMuted)
@@ -259,63 +256,6 @@ private fun crewGroups(crew:List<TitlePerson>,isSeries:Boolean):List<CrewGroup>{
             Spacer(Modifier.height(12.dp)); Text(if(episode.watched)"Watched"else "Not watched",fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
             Spacer(Modifier.height(16.dp)); StakButton("Find episode sources", onFindSources, enabled = media.mediaKey.matches(Regex("tt\\d+")), variant = StakButtonVariant.Primary, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp)); StakButton("Close", onDismiss)
-        }
-    }
-}
-
-/**
- * The parental guide as one row of four rings: the watched-style 24-tick ring, the category and
- * its level underneath. No cards and no age chip; the level text stays neutral and only a severe
- * category takes the accent, on its ring.
- */
-@Composable private fun ParentalGuideTiles(guide: ParentalGuide, mediaKey: String) {
-    var openKey by remember(mediaKey, guide) { mutableStateOf<String?>(null) }
-    val reduced = LocalReducedMotion.current
-    val categories = guide.categories.take(4)
-    if (categories.isEmpty()) return
-    Spacer(Modifier.height(24.dp))
-    Column(Modifier.fillMaxWidth()) {
-        Text("Parental guide".uppercase(), fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = .3.sp, color = StakText)
-        Spacer(Modifier.height(14.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            categories.forEach { category ->
-                val isOpen = openKey == category.key
-                Column(
-                    Modifier.weight(1f)
-                        .clip(RoundedCornerShape(6.dp))
-                        .clickable { openKey = if (isOpen) null else category.key }
-                        .padding(vertical = 2.dp)
-                        .animateContentSize(if (reduced) snap() else tween(StakMotion.Standard, easing = StakMotion.Ease)),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    StakRing(
-                        fraction = category.score / 5f,
-                        size = 26.dp,
-                        track = Color.White.copy(alpha = .14f),
-                        fill = if (category.score >= 4) StakAccent else StakText
-                    )
-                    Spacer(Modifier.height(7.dp))
-                    Text(
-                        category.label.uppercase(),
-                        fontFamily = TextFont, fontSize = 8.sp, letterSpacing = .7.sp, color = StakTextMuted,
-                        maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        category.level.uppercase().ifBlank { "Rated" },
-                        fontFamily = TextFont, fontSize = 8.sp, letterSpacing = .6.sp, color = StakTextFaint
-                    )
-                    if (isOpen) {
-                        category.summary?.let {
-                            Spacer(Modifier.height(7.dp))
-                            Text(
-                                it, fontFamily = TextFont, fontSize = 9.sp, lineHeight = 14.sp, color = StakTextMuted,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                            )
-                        }
-                    }
-                }
-            }
         }
     }
 }

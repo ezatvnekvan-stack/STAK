@@ -147,6 +147,7 @@ fun TitleScreen(
     LaunchedEffect(availableSeasons){restoredSeason?.takeIf{it in availableSeasons&&it!=viewModel.season.value}?.let{viewModel.selectSeason(it)}}
     var synopsisExpanded by androidx.compose.runtime.saveable.rememberSaveable(item.mediaKey) { mutableStateOf(false) }
     var showSources by remember { mutableStateOf(false) }
+    var showParental by remember { mutableStateOf(false) }
     var showAutoAdd by remember { mutableStateOf(false) }
     var showMovieAutoAdd by remember { mutableStateOf(false) }
     var trailerOpen by remember(item.mediaKey){mutableStateOf(false)}
@@ -230,7 +231,8 @@ fun TitleScreen(
                     topInset = topInset,
                     image = heroImage,
                     metadataLoading = viewModel.loading.collectAsState().value,
-                    ratingsLoading = viewModel.ratingsLoaded.collectAsState().value.not()
+                    ratingsLoading = viewModel.ratingsLoaded.collectAsState().value.not(),
+                    scrollState = scroll
                 )
             }
             item(key="management",contentType="management") {
@@ -260,6 +262,7 @@ fun TitleScreen(
                         onAuto={if(media.isSeries)showAutoAdd=true else showMovieAutoAdd=true},
                         onLibrary=if(connected)null else onOpenSettings
                     )
+                    data?.parental?.let { guide -> ParentalGuideEntry(guide) { showParental = true } }
                     if(media.isSeries){
                         DetailWatchedBlock(
                             watched=watchedTotal,
@@ -325,6 +328,7 @@ fun TitleScreen(
     if(trailerOpen)data?.trailerUrl?.let{TrailerDialog(media.name,it,{trailerOpen=false})}
 
     if (showSources) FindSourcesSheet(media, episodes, viewModel, onDismiss = { showSources = false }, onOpenSettings = onOpenSourceSettings, onOpenLibrary = onOpenTorbox)
+    if (showParental) data?.parental?.let { guide -> ParentalGuideSheet(guide) { showParental = false } }
 
     if (showAutoAdd) AutoAddSheet(media, data?.seasons.orEmpty().ifEmpty { listOf(1) }, onDismiss = { showAutoAdd = false }, onOpenSettings = onOpenSettings)
     if (showMovieAutoAdd) AutoAddMovieSheet(media, onDismiss = { showMovieAutoAdd = false }, onOpenSettings = onOpenSettings)
@@ -334,7 +338,8 @@ fun TitleScreen(
 @Composable
 private fun TitleHero(
     media:MediaItem,details:TitleDetails?,onBack:()->Unit,topInset:androidx.compose.ui.unit.Dp,image:String?,
-    metadataLoading:Boolean=false,ratingsLoading:Boolean=false
+    metadataLoading:Boolean=false,ratingsLoading:Boolean=false,
+    scrollState:androidx.compose.foundation.lazy.LazyListState?=null
 ){
     val imageHeight=app.stak.nativeapp.ui.components.detailArtworkHeight(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp).dp
     val reduced=LocalReducedMotion.current
@@ -354,7 +359,20 @@ private fun TitleHero(
                 image,
                 null,
                 Modifier.fillMaxWidth().height(artHeight)
-                    .graphicsLayer{compositingStrategy=CompositingStrategy.Offscreen}
+                    .graphicsLayer{
+                        compositingStrategy=CompositingStrategy.Offscreen
+                        val limit=artHeight.toPx().coerceAtLeast(1f)
+                        val raw=when{
+                            scrollState==null->0f
+                            scrollState.firstVisibleItemIndex>0->limit
+                            else->scrollState.firstVisibleItemScrollOffset.toFloat()
+                        }
+                        val p=(raw/limit).coerceIn(0f,1f)
+                        val eased=p*p*(3-2*p)
+                        scaleX=1f-eased*.10f; scaleY=1f-eased*.10f
+                        translationY=-eased*limit*.16f
+                        alpha=1f-eased*.68f
+                    }
                     .drawWithContent{
                         drawContent()
                         drawRect(
@@ -384,8 +402,22 @@ private fun TitleHero(
                 val logoAlpha by androidx.compose.animation.core.animateFloatAsState(
                     if(logoReady)1f else 0f,
                     androidx.compose.animation.core.tween(if(reduced)0 else StakMotion.Standard),label="title-logo-fade")
-                Box(Modifier.align(Alignment.BottomCenter).padding(horizontal=28.dp).padding(bottom=14.dp)
-                    .fillMaxWidth().heightIn(min=72.dp).nothingReveal("title-brand:${media.mediaKey}",2).testTag("detail-title-brand"),contentAlignment=Alignment.Center){
+                val brandLayer=Modifier.align(Alignment.BottomCenter).padding(horizontal=28.dp).padding(bottom=14.dp)
+                    .fillMaxWidth().heightIn(min=72.dp).nothingReveal("title-brand:${media.mediaKey}",2).testTag("detail-title-brand")
+                    .graphicsLayer{
+                        val limit=imageHeight.toPx().coerceAtLeast(1f)
+                        val raw=when{
+                            scrollState==null->0f
+                            scrollState.firstVisibleItemIndex>0->limit
+                            else->scrollState.firstVisibleItemScrollOffset.toFloat()
+                        }
+                        val p=(raw/limit).coerceIn(0f,1f)
+                        val eased=p*p*(3-2*p)
+                        scaleX=1f-eased*.34f; scaleY=1f-eased*.34f
+                        translationY=-eased*limit*.10f
+                        alpha=1f-eased*1.05f
+                    }
+                Box(brandLayer,contentAlignment=Alignment.Center){
                     // Only the logo appears; the title is never drawn first and swapped later.
                     if(logo!=null&&!logoFailed)AsyncImage(CinematicArtwork.original(logo),media.name,onError={logoFailed=true},
                         onSuccess={logoReady=true},contentScale=ContentScale.Fit,alignment=Alignment.Center,
