@@ -95,7 +95,6 @@ import app.stak.nativeapp.data.catalog.ImdbRating
             }}
         }}
         details?.let { title ->
-            if (title.awards?.isNotBlank() == true) AwardsBlock(title, media.mediaKey)
             title.parental?.let { guide -> ParentalGuideTiles(guide, media.mediaKey) }
         }
     }
@@ -265,121 +264,21 @@ private fun crewGroups(crew:List<TitlePerson>,isSeries:Boolean):List<CrewGroup>{
 }
 
 /**
- * Awards, one row per organisation: a white line glyph, the name and the count. The full
- * sentence stays underneath in muted text, so an award this reader does not know still shows.
- */
-@Composable private fun AwardsBlock(details: TitleDetails, mediaKey: String) {
-    val awards = remember(details.awards) { parseAwards(details.awards) }
-    val sentence = remember(details.awards) { awardSentence(details.awards) }
-    if (awards.isEmpty() && sentence == null) return
-    var open by remember(mediaKey) { mutableStateOf(false) }
-    val reduced = LocalReducedMotion.current
-    Spacer(Modifier.height(24.dp))
-    Column(Modifier.fillMaxWidth()) {
-        ExtrasHeadingRow("Awards", null, null)
-        Column(Modifier.fillMaxWidth().animateContentSize(if (reduced) snap() else tween(StakMotion.Standard, easing = StakMotion.Ease))) {
-            val shown = if (open) awards else awards.take(3)
-            shown.forEach { award ->
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) { AwardGlyph(award.organisation) }
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        award.organisation.uppercase(), Modifier.weight(1f),
-                        fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = .9.sp, color = StakTextSoft
-                    )
-                    Text(
-                        listOfNotNull(award.count.toString(), award.year?.toString()).joinToString(" · "),
-                        fontFamily = TextFont, fontSize = 12.sp, color = StakText
-                    )
-                }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .08f)))
-            }
-            if (awards.size > 3) {
-                Row(
-                    Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        if (open) "Show less" else "${awards.size - 3} more",
-                        Modifier.weight(1f), fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = .9.sp, color = StakTextMuted
-                    )
-                    Icon(if (open) Lucide.ChevronDown else Lucide.ChevronRight, null, Modifier.size(13.dp), tint = StakTextMuted)
-                }
-            }
-        }
-        sentence?.let {
-            Spacer(Modifier.height(10.dp))
-            var full by remember(mediaKey) { mutableStateOf(false) }
-            Text(
-                it, Modifier.fillMaxWidth().clickable { full = !full },
-                fontFamily = TextFont, fontSize = 10.sp, lineHeight = 17.sp, color = StakTextMuted,
-                maxLines = if (full) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-/** White line glyphs: a statuette, a winged Emmy, a globe, and a laurel for everything else. */
-@Composable private fun AwardGlyph(organisation: String) {
-    val kind = organisation.lowercase()
-    androidx.compose.foundation.Canvas(Modifier.size(16.dp)) {
-        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.1.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
-        val w = size.width
-        val h = size.height
-        when {
-            "oscar" in kind -> {
-                // Statuette: head, shoulders, tapering body, base.
-                drawCircle(StakText, radius = w * .13f, center = Offset(w * .5f, h * .14f), style = stroke)
-                drawLine(StakText, Offset(w * .34f, h * .38f), Offset(w * .66f, h * .38f), strokeWidth = 1.1.dp.toPx())
-                drawLine(StakText, Offset(w * .5f, h * .38f), Offset(w * .5f, h * .78f), strokeWidth = 1.1.dp.toPx())
-                drawLine(StakText, Offset(w * .34f, h * .82f), Offset(w * .66f, h * .82f), strokeWidth = 1.1.dp.toPx())
-            }
-            "emmy" in kind -> {
-                // Winged atom: a centre dot and two swept wings.
-                drawCircle(StakText, radius = w * .1f, center = Offset(w * .5f, h * .5f), style = stroke)
-                drawArc(StakText, 200f, 140f, false, topLeft = Offset(w * .06f, h * .3f), size = androidx.compose.ui.geometry.Size(w * .55f, h * .4f), style = stroke)
-                drawArc(StakText, -20f, 140f, false, topLeft = Offset(w * .39f, h * .3f), size = androidx.compose.ui.geometry.Size(w * .55f, h * .4f), style = stroke)
-            }
-            "globe" in kind -> {
-                drawCircle(StakText, radius = h * .38f, center = Offset(w * .5f, h * .5f), style = stroke)
-                drawOval(StakText, topLeft = Offset(w * .32f, h * .12f), size = androidx.compose.ui.geometry.Size(w * .36f, h * .76f), style = stroke)
-                drawLine(StakText, Offset(w * .12f, h * .5f), Offset(w * .88f, h * .5f), strokeWidth = 1.1.dp.toPx())
-            }
-            else -> {
-                // Laurel: two leaves facing outward.
-                drawArc(StakText, 120f, 120f, false, topLeft = Offset(w * .08f, h * .16f), size = androidx.compose.ui.geometry.Size(w * .7f, h * .7f), style = stroke)
-                drawArc(StakText, -60f, 120f, false, topLeft = Offset(w * .22f, h * .16f), size = androidx.compose.ui.geometry.Size(w * .7f, h * .7f), style = stroke)
-            }
-        }
-    }
-}
-
-/**
- * The parental guide as four tiles, open from the start: category, level and a 3 dp severity
- * bar. Tapping a tile opens its reason in place, so a spoiler-heavy sentence is a choice.
+ * The parental guide as a 2x2 ring grid: a watched-style 24-tick ring per category, the level
+ * beside it. Tapping a cell opens its reason in place. No age chip and no source label - the
+ * numbers say enough and the page stays short.
  */
 @Composable private fun ParentalGuideTiles(guide: ParentalGuide, mediaKey: String) {
     var openTile by remember(mediaKey, guide) { mutableStateOf<String?>(null) }
     val reduced = LocalReducedMotion.current
+    val categories = guide.categories.take(4)
+    if (categories.isEmpty()) return
     Spacer(Modifier.height(24.dp))
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Parental guide".uppercase(), Modifier.weight(1f), fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = .3.sp, color = StakText)
-            guide.age?.let {
-                Box(Modifier.border(1.dp, StakTextMuted.copy(alpha = .55f), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 2.dp)) {
-                    Text("$it+", fontFamily = TextFont, fontSize = 9.sp, color = StakText)
-                }
-                Spacer(Modifier.width(8.dp))
-            }
-            guide.source?.let { Text(parentalSourceLabel(it), fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .8.sp, color = StakTextMuted) }
-        }
+        Text("Parental guide".uppercase(), fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = .3.sp, color = StakText)
         Spacer(Modifier.height(12.dp))
-        val categories = guide.categories.take(4)
         categories.chunked(2).forEachIndexed { rowIndex, pair ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 pair.forEachIndexed { columnIndex, category ->
                     val key = category.key + rowIndex + columnIndex
                     val isOpen = openTile == key
@@ -387,29 +286,31 @@ private fun crewGroups(crew:List<TitlePerson>,isSeries:Boolean):List<CrewGroup>{
                         Modifier.weight(1f)
                             .clip(RoundedCornerShape(8.dp))
                             .background(StakSurface2)
-                            .border(1.dp, Color.White.copy(alpha = .08f), RoundedCornerShape(8.dp))
+                            .border(1.dp, Color.White.copy(alpha = .07f), RoundedCornerShape(8.dp))
                             .clickable { openTile = if (isOpen) null else key }
                             .padding(10.dp)
                             .animateContentSize(if (reduced) snap() else tween(StakMotion.Standard, easing = StakMotion.Ease))
                     ) {
-                        Text(category.label.uppercase(), fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .9.sp, color = StakTextMuted)
-                        Spacer(Modifier.height(6.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                category.level.uppercase().ifBlank { "RATED" },
-                                fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = .8.sp,
-                                color = if (category.score >= 4) StakAccent else StakText
+                            StakRing(
+                                fraction = category.score / 5f,
+                                size = 26.dp,
+                                track = Color.White.copy(alpha = .14f),
+                                fill = if (category.score >= 4) StakAccent else StakText
                             )
-                            Spacer(Modifier.weight(1f))
-                            Icon(if (isOpen) Lucide.ChevronDown else Lucide.ChevronRight, null, Modifier.size(11.dp), tint = StakTextMuted.copy(alpha = .7f))
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = .12f))) {
-                            Box(
-                                Modifier.fillMaxWidth(category.score / 5f).fillMaxHeight()
-                                    .clip(RoundedCornerShape(2.dp))
-                                    .background(if (category.score >= 4) StakAccent else StakText)
-                            )
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    category.label.uppercase(),
+                                    fontFamily = TextFont, fontSize = 9.sp, letterSpacing = .9.sp, color = StakTextMuted
+                                )
+                                Spacer(Modifier.height(3.dp))
+                                Text(
+                                    category.level.uppercase().ifBlank { "Rated" },
+                                    fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = .7.sp,
+                                    color = if (category.score >= 4) StakAccent else StakText
+                                )
+                            }
                         }
                         if (isOpen) {
                             category.summary?.let {
@@ -424,9 +325,4 @@ private fun crewGroups(crew:List<TitlePerson>,isSeries:Boolean):List<CrewGroup>{
             if (rowIndex < categories.chunked(2).size - 1) Spacer(Modifier.height(8.dp))
         }
     }
-}
-
-private fun parentalSourceLabel(source: String): String = when (source.lowercase()) {
-    "csm", "commonsense", "commonsensemedia" -> "Common Sense Media"
-    else -> source.uppercase()
 }

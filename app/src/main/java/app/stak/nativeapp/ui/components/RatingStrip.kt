@@ -85,33 +85,27 @@ private const val METACRITIC_PATH =
 }
 
 @Composable private fun LetterboxdMark() {
-    // The official three-circle mark. The circles are equal and their intersections are cut
-    // out (transparent), which is what separates it from three overlapping discs.
-    androidx.compose.foundation.Canvas(Modifier.width(40.dp).height(18.dp)) {
+    // The official three-circle mark: equal circles, the two overlaps filled white (not cut
+    // out), 36 x 16 dp so it sits at the same height as the other rating marks.
+    androidx.compose.foundation.Canvas(Modifier.width(36.dp).height(16.dp)) {
         val radius = size.height / 2f
         val step = (size.width - 2 * radius) / 2f
         val y = size.height / 2f
         val left = Offset(radius, y)
         val middle = Offset(radius + step, y)
         val right = Offset(radius + 2 * step, y)
-        drawIntoCanvas { canvas ->
-            val layerPaint = androidx.compose.ui.graphics.Paint()
-            canvas.saveLayer(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height), layerPaint)
-            drawCircle(StakLetterboxdOrange, radius, left)
-            drawCircle(StakLetterboxdGreen, radius, middle)
-            drawCircle(StakLetterboxdBlue, radius, right)
-            // Punch the two lenses so the overlap reads as background, like the real logo.
-            clipPath(androidx.compose.ui.graphics.Path().apply {
-                addOval(androidx.compose.ui.geometry.Rect(middle.x - radius, 0f, middle.x + radius, size.height))
-            }) {
-                drawCircle(StakLetterboxdOrange, radius, left, blendMode = androidx.compose.ui.graphics.BlendMode.Clear)
-            }
-            clipPath(androidx.compose.ui.graphics.Path().apply {
-                addOval(androidx.compose.ui.geometry.Rect(right.x - radius, 0f, right.x + radius, size.height))
-            }) {
-                drawCircle(StakLetterboxdGreen, radius, middle, blendMode = androidx.compose.ui.graphics.BlendMode.Clear)
-            }
-            canvas.restore()
+        drawCircle(StakLetterboxdOrange, radius, left)
+        drawCircle(StakLetterboxdGreen, radius, middle)
+        drawCircle(StakLetterboxdBlue, radius, right)
+        clipPath(androidx.compose.ui.graphics.Path().apply {
+            addOval(androidx.compose.ui.geometry.Rect(middle.x - radius, 0f, middle.x + radius, size.height))
+        }) {
+            drawCircle(Color.White, radius, left)
+        }
+        clipPath(androidx.compose.ui.graphics.Path().apply {
+            addOval(androidx.compose.ui.geometry.Rect(right.x - radius, 0f, right.x + radius, size.height))
+        }) {
+            drawCircle(Color.White, radius, middle)
         }
     }
 }

@@ -1,3 +1,13 @@
+# 1.20.7 (code140) - KOMPAKT PARENTAL GYUROK, AWARDS KI, FEHER LETTERBOXD METSZETEK
+
+App only.
+
+- **Awards kivéve** a Details oldalról (a blokk, a glyph-ek és a parser is).
+- **Parental guide**: 2x2 rács, kategóriánként a watched-state 24-tickes `StakRing` gyűrűjével (Severe = accent), mellette kategória + szint; koppintásra a magyarázat a cellában. Nincs kor-chip, nincs forrás-felirat.
+- **Letterboxd mark**: a két metszet fehér (nem átlátszó), 36x16 dp — a többi mark magasságában, kicsit kisebb.
+- **MDBList cache v3**: a régi cache-ek egyszer újratöltődnek, így a sorozatok Letterboxd pontja is megjelenik (Chernobyl 4.6, Shogun 4.5, Cosmos 4.4).
+- A státusz-tesztek külön `TitleStatusTest`-be kerültek.
+
 # 1.20.6 (code139) - AWARDS BLOKK, PARENTAL KARTYAK, STATUS A FACTS SORBAN
 
 App only.
