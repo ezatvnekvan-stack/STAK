@@ -209,6 +209,9 @@ class SettingsStore(context: Context, namespace:String = "") {
     var ratingMetacriticEnabled: Boolean
         get() = prefs.getBoolean("rating_metacritic_enabled", true)
         set(value) = prefs.edit().putBoolean("rating_metacritic_enabled", value).apply()
+    var ratingLetterboxdEnabled: Boolean
+        get() = prefs.getBoolean("rating_letterboxd_enabled", true)
+        set(value) = prefs.edit().putBoolean("rating_letterboxd_enabled", value).apply()
 
     var jellyfinUrl: String?
         get() = prefs.getString("jellyfin_url", null)

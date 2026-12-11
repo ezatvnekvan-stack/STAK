@@ -5,6 +5,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -43,7 +46,7 @@ import app.stak.nativeapp.data.catalog.ImdbRating
 
 @Composable fun TitleScoreRow(details:TitleDetails?,loading:Boolean=false){
     if(details==null)return
-    if(details.imdbRating==null&&details.tomatoes==null&&details.metacritic==null){
+    if(details.imdbRating==null&&details.tomatoes==null&&details.metacritic==null&&details.letterboxd==null){
         // Unknown is not the same as unavailable: while the critic scores are still
         // on their way the slot shows a quiet placeholder instead of a false negative.
         Text(if(loading)"···" else "Ratings unavailable",fontFamily=TextFont,fontSize=11.sp,color=if(loading)StakTextFaint else StakTextMuted)
@@ -90,7 +93,7 @@ import app.stak.nativeapp.data.catalog.ImdbRating
                 items(titles,key={"${it.type}:${it.id}"},contentType={"related"}){item->StakPosterCard(item,{onOpenTitle(item)},Modifier.width(width))}
             }}
         }}
-        details?.let { TitleFacts(it) }
+        details?.let { TitleFacts(it); it.parental?.let { guide -> ParentalGuideSection(guide, media.mediaKey) } }
     }
     if(allCast)GlassAlertDialog({allCast=false},title={Text("Cast",fontFamily=DisplayFont)},text={Column(Modifier.fillMaxWidth().heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
         if(cast.isEmpty())Text("No cast information returned by the provider.",fontFamily=TextFont,fontSize=12.sp,color=StakTextMuted)
@@ -278,6 +281,7 @@ private fun TitleFacts(details: TitleDetails) {
             details.originCountry.take(2).mapNotNull { countryLabel(it) }.takeIf { it.isNotEmpty() }
                 ?.let { add("COUNTRY" to it.joinToString(", ")) }
             details.status?.takeIf { it.isNotBlank() }?.let { add("STATUS" to it) }
+            details.awards?.takeIf { it.isNotBlank() }?.let { add("AWARDS" to it) }
         }
     }
     if (rows.isEmpty()) return
@@ -301,8 +305,85 @@ private fun TitleFacts(details: TitleDetails) {
     }
 }
 
-private fun money(value: Long): String = "$" + when {
-    value >= 1_000_000_000L -> trimNumber(value / 1_000_000_000.0) + "B"
+/**
+ * The parental guide: collapsed to one summary line until the reader asks for it, so a
+ * spoiler-heavy reason never sits open on the page. Severity is five ticks; only the
+ * top level takes the accent, because that is the one that needs attention.
+ */
+@Composable private fun ParentalGuideSection(guide: ParentalGuide, mediaKey: String) {
+    var open by remember(mediaKey, guide) { mutableStateOf(false) }
+    val reduced = LocalReducedMotion.current
+    val accent = StakAccent
+    Spacer(Modifier.height(24.dp))
+    Column(
+        Modifier.fillMaxWidth().animateContentSize(if (reduced) snap() else tween(StakMotion.Standard, easing = StakMotion.Ease))
+    ) {
+        Row(
+            Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Parental guide".uppercase(), fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = .3.sp, color = StakText)
+            guide.age?.let {
+                Spacer(Modifier.width(10.dp))
+                Box(Modifier.border(1.dp, StakTextMuted.copy(alpha = .55f), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 2.dp)) {
+                    Text("$it+", fontFamily = TextFont, fontSize = 9.sp, color = StakText)
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            guide.source?.let {
+                Text(parentalSourceLabel(it), fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .8.sp, color = StakTextMuted)
+                Spacer(Modifier.width(8.dp))
+            }
+            Icon(if (open) Lucide.ChevronDown else Lucide.ChevronRight, null, Modifier.size(14.dp), tint = StakTextMuted)
+        }
+        Spacer(Modifier.height(10.dp))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .08f)))
+        if (!open) {
+            val summary = remember(guide) {
+                guide.categories.sortedByDescending { it.score }.take(2)
+                    .joinToString(" · ") { "${it.level.ifBlank { "Rated" }} ${it.label.lowercase()}" } +
+                    if (guide.categories.size > 2) " · ${guide.categories.size - 2} more" else ""
+            }
+            Text(summary, Modifier.padding(top = 12.dp), fontFamily = TextFont, fontSize = 10.5.sp, lineHeight = 17.sp, color = StakTextMuted)
+        } else {
+            guide.categories.forEach { category ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 11.dp), verticalAlignment = Alignment.Top) {
+                    Column(Modifier.width(92.dp)) {
+                        Text(category.label.uppercase(), fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = .8.sp, color = StakTextMuted)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                repeat(5) { index ->
+                                    val on = index < category.score
+                                    Box(Modifier.size(4.dp).clip(RoundedCornerShape(50)).background(when {
+                                        !on -> Color.White.copy(alpha = .16f)
+                                        category.score >= 4 -> accent
+                                        else -> StakText
+                                    }))
+                                }
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Text(category.level.uppercase(), fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .8.sp, color = if (category.score >= 4) accent else StakTextMuted)
+                        }
+                        category.summary?.let {
+                            Spacer(Modifier.height(5.dp))
+                            Text(it, fontFamily = TextFont, fontSize = 10.5.sp, lineHeight = 17.sp, color = StakTextMuted)
+                        }
+                    }
+                }
+                Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .06f)))
+            }
+        }
+    }
+}
+
+private fun parentalSourceLabel(source: String): String = when (source.lowercase()) {
+    "csm", "commonsense", "commonsensemedia" -> "Common Sense Media"
+    else -> source.uppercase()
+}
+
+private fun money(value: Long): String = "$" + when {    value >= 1_000_000_000L -> trimNumber(value / 1_000_000_000.0) + "B"
     value >= 1_000_000L -> trimNumber(value / 1_000_000.0) + "M"
     value >= 1_000L -> trimNumber(value / 1_000.0) + "K"
     else -> value.toString()

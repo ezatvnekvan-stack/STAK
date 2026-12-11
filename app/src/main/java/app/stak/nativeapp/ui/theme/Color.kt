@@ -52,6 +52,11 @@ val StakOnAccent:Color get() = if(StakAccent.red*.299f+StakAccent.green*.587f+St
 val StakTilePlaceholder = Color(0xFF141519)
 val StakWallBand = Color(0xFF0B0C0F)
 val StakTopScrim = Color(0xEB06070A)
+
+/** Letterboxd's three-circle mark keeps its own brand colours, like the rating marks. */
+val StakLetterboxdOrange = Color(0xFFFF8000)
+val StakLetterboxdGreen = Color(0xFF00E054)
+val StakLetterboxdBlue = Color(0xFF40BCF4)
 val StakTopScrimFade = Color(0xA806070A)
 val StakChipScrim = Color(0x8C06070A)
 val StakActionScrim = Color(0xC706070A)

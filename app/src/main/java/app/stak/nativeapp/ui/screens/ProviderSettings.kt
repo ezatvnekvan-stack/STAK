@@ -130,11 +130,14 @@ private fun MetadataProviderSettings(c: ConnectionSettingsController, s: Connect
     var imdbOn by remember { mutableStateOf(NativeRuntime.settings.ratingImdbEnabled) }
     var tomatoesOn by remember { mutableStateOf(NativeRuntime.settings.ratingTomatoesEnabled) }
     var metacriticOn by remember { mutableStateOf(NativeRuntime.settings.ratingMetacriticEnabled) }
+    var letterboxdOn by remember { mutableStateOf(NativeRuntime.settings.ratingLetterboxdEnabled) }
     MetadataToggle("IMDb score", imdbOn, enabled) { imdbOn = it; NativeRuntime.settings.ratingImdbEnabled = it }
     Spacer(Modifier.height(12.dp))
     MetadataToggle("Rotten Tomatoes", tomatoesOn, enabled) { tomatoesOn = it; NativeRuntime.settings.ratingTomatoesEnabled = it }
     Spacer(Modifier.height(12.dp))
     MetadataToggle("Metacritic", metacriticOn, enabled) { metacriticOn = it; NativeRuntime.settings.ratingMetacriticEnabled = it }
+    Spacer(Modifier.height(12.dp))
+    MetadataToggle("Letterboxd", letterboxdOn, enabled) { letterboxdOn = it; NativeRuntime.settings.ratingLetterboxdEnabled = it }
     Spacer(Modifier.height(20.dp)); TraktSettingsCard()
     Spacer(Modifier.height(24.dp)); SectionHeading("Metadata preferences")
     Spacer(Modifier.height(12.dp))

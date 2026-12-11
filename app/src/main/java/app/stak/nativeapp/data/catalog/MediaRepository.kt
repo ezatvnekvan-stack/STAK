@@ -110,30 +110,39 @@ class MediaRepository(private val catalog: DirectCatalog = DirectCatalog(preferC
     suspend fun enrichRatings(base:TitleDetails,onImdb:(TitleDetails)->Unit={}):TitleDetails {
         val imdb=base.item.imdbId?.takeIf{it.matches(Regex("tt\\d+"))}
         if(!NativeRuntime.settings.ratingsEnabled||imdb==null){
-            val cleared=base.copy(tomatoes=null,tomatoesReviews=null,metacritic=null,metacriticReviews=null)
+            val cleared=base.copy(imdbRating=null,tomatoes=null,tomatoesReviews=null,metacritic=null,metacriticReviews=null,letterboxd=null,letterboxdVotes=null,awards=null,parental=null)
             onImdb(cleared)
             return cleared
         }
         val newTitle=ImdbRatingsWanted.rememberTitle(imdb)
         val newSeries=base.item.isSeries&&ImdbRatingsWanted.rememberSeries(imdb)
         if(newTitle||newSeries)ImdbRatingsScheduler.maybeSyncForNewWanted()
-        var score=ImdbRatingsCoordinator.titleScore(imdb)?.rating
-        if(score==null)score=base.imdbRating?.takeIf{it.isFinite()&&it>0&&it<=10}
-        if(score==null)try{score=imdbFallback.get(base.item.type,imdb)}catch(c:kotlinx.coroutines.CancellationException){throw c}catch(_:Exception){}
+        // The local dataset answers instantly when it knows the title; MDBList then confirms
+        // the score (it also carries the critic sources, Letterboxd, awards and the parental guide).
+        var localScore=ImdbRatingsCoordinator.titleScore(imdb)?.rating
+        if(localScore==null)localScore=base.imdbRating?.takeIf{it.isFinite()&&it>0&&it<=10}
+        if(localScore==null)try{localScore=imdbFallback.get(base.item.type,imdb)}catch(c:kotlinx.coroutines.CancellationException){throw c}catch(_:Exception){}
         // The IMDb score is applied first, so the row appears with the page instead
-        // of waiting for the two critic sources to answer.
-        val withImdb=base.copy(imdbRating=score)
-        onImdb(withImdb)
-        // Rotten Tomatoes and Metacritic come from MDBList; IMDb never does.
+        // of waiting for the critic sources to answer.
+        onImdb(base.copy(imdbRating=localScore))
+        val wantImdb=NativeRuntime.settings.ratingImdbEnabled
         val wantTomatoes=NativeRuntime.settings.ratingTomatoesEnabled
         val wantMetacritic=NativeRuntime.settings.ratingMetacriticEnabled
-        val external=if(wantTomatoes||wantMetacritic)try{ratings.get(imdb,base.item.type)}catch(c:kotlinx.coroutines.CancellationException){throw c}catch(_:Exception){ExternalRatings()}
+        val wantLetterboxd=NativeRuntime.settings.ratingLetterboxdEnabled
+        // One request carries every external field; IMDb is the primary source now and the
+        // local dataset stays the fallback (and the only source for the episode grid).
+        val external=if(wantImdb||wantTomatoes||wantMetacritic||wantLetterboxd)try{ratings.get(imdb,base.item.type)}catch(c:kotlinx.coroutines.CancellationException){throw c}catch(_:Exception){ExternalRatings()}
         else ExternalRatings()
-        return withImdb.copy(
+        return base.copy(
+            imdbRating=(external.imdb?.takeIf{wantImdb}?:localScore),
             tomatoes=external.tomatoes.takeIf{wantTomatoes},
             tomatoesReviews=external.tomatoesReviews.takeIf{wantTomatoes&&external.tomatoes!=null},
             metacritic=external.metacritic.takeIf{wantMetacritic},
-            metacriticReviews=external.metacriticReviews.takeIf{wantMetacritic&&external.metacritic!=null}
+            metacriticReviews=external.metacriticReviews.takeIf{wantMetacritic&&external.metacritic!=null},
+            letterboxd=external.letterboxd.takeIf{wantLetterboxd},
+            letterboxdVotes=external.letterboxdVotes.takeIf{wantLetterboxd&&external.letterboxd!=null},
+            awards=external.awards,
+            parental=external.parental
         )
     }
     suspend fun branding(item:MediaItem):MediaItem=catalog.heroMetadata(item)

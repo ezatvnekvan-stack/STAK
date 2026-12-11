@@ -11,6 +11,8 @@ import java.util.concurrent.ConcurrentHashMap
 import app.stak.nativeapp.data.catalog.ImdbScore
 import app.stak.nativeapp.data.catalog.PublicMetadataCache
 import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.ParentalCategory
+import app.stak.nativeapp.data.ParentalGuide
 
 /**
  * Rotten Tomatoes and Metacritic scores, read from MDBList.
@@ -25,7 +27,12 @@ data class ExternalRatings(
     val tomatoesReviews: Int? = null,
     val metacritic: Int? = null,
     val metacriticReviews: Int? = null,
-    val imdb: Double? = null
+    val imdb: Double? = null,
+    val imdbVotes: Int? = null,
+    val letterboxd: Double? = null,
+    val letterboxdVotes: Int? = null,
+    val awards: String? = null,
+    val parental: ParentalGuide? = null
 ) {
     val isEmpty: Boolean get() = tomatoes == null && metacritic == null
 }
@@ -72,7 +79,7 @@ class MdbListRatings(
             return cached.second
         }
         val data = try {
-            request("https://api.mdblist.com/imdb/$kind/$imdb", mapOf("apikey" to secret), null)
+            request("https://api.mdblist.com/imdb/$kind/$imdb", mapOf("apikey" to secret, "append_to_response" to "parental"), null)
         } catch (error: ProviderFailure) {
             throw IOException(when (error.status) {
                 401, 403 -> "MDBList rejected the API key."
@@ -87,6 +94,8 @@ class MdbListRatings(
             val wrapper = JsonObject().apply {
                 addProperty("saved", now())
                 add("ratings", data.get("ratings") ?: JsonArray())
+                data.get("parental")?.let { add("parental", it) }
+                data.get("awards")?.let { add("awards", it) }
             }
             file?.writeText(wrapper.toString())
         }
@@ -103,12 +112,35 @@ class MdbListRatings(
         fun count(name: String): Int? = row(name)?.let { it.number("votes") ?: it.number("reviews") }?.takeIf { it > 0 }?.toInt()
         // MDBList calls the critics score "tomatoes" (the audience one is "popcorn").
         val tomatoes = value("tomatoes") ?: value("rottentomatoes")
+        val letterboxdRow = row("letterboxd")
+        val parental = data.objectOrNull("parental")?.let { raw ->
+            val categories = raw.objects("categories").mapNotNull { entry ->
+                val key = entry.text("key") ?: return@mapNotNull null
+                ParentalCategory(
+                    key = key,
+                    label = entry.text("label") ?: key.replaceFirstChar { it.uppercase() },
+                    score = entry.number("score")?.toInt()?.takeIf { it in 0..5 } ?: 0,
+                    level = entry.text("level").orEmpty(),
+                    summary = entry.text("summary")?.takeIf { it.isNotBlank() }
+                )
+            }
+            ParentalGuide(
+                age = raw.number("age")?.toInt()?.takeIf { it in 1..21 },
+                source = raw.text("source")?.takeIf { it.isNotBlank() },
+                categories = categories
+            )
+        }?.takeIf { it.categories.isNotEmpty() }
         return ExternalRatings(
             tomatoes = tomatoes,
             tomatoesReviews = count("tomatoes") ?: count("rottentomatoes"),
             metacritic = value("metacritic"),
             metacriticReviews = count("metacritic"),
-            imdb = row("imdb")?.number("value")?.takeIf { it > 0 && it <= 10 }
+            imdb = row("imdb")?.number("value")?.takeIf { it > 0 && it <= 10 },
+            imdbVotes = count("imdb"),
+            letterboxd = letterboxdRow?.number("value")?.takeIf { it > 0 && it <= 5 },
+            letterboxdVotes = count("letterboxd"),
+            awards = data.text("awards")?.takeIf { it.isNotBlank() },
+            parental = parental
         )
     }
 }

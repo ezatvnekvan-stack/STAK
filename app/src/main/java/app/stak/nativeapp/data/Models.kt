@@ -138,8 +138,20 @@ data class TitleDetails(
     val revenue: Long? = null,
     val originalTitle: String? = null,
     val originalLanguage: String? = null,
-    val originCountry: List<String> = emptyList()
+    val originCountry: List<String> = emptyList(),
+    val letterboxd: Double? = null,
+    val letterboxdVotes: Int? = null,
+    val awards: String? = null,
+    val parental: ParentalGuide? = null
 )
+
+/**
+ * Common Sense Media's parental guide, as MDBList serves it: a recommended age and
+ * one score per category (0-5) with a short reason.
+ */
+@Immutable data class ParentalGuide(val age: Int? = null, val source: String? = null, val categories: List<ParentalCategory> = emptyList())
+
+@Immutable data class ParentalCategory(val key: String, val label: String, val score: Int, val level: String, val summary: String? = null)
 
 @Immutable data class TitlePerson(val id: String, val name: String, val role: String, val photo: String? = null)
 

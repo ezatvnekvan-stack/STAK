@@ -82,6 +82,18 @@ private const val METACRITIC_PATH =
     Box(Modifier.width(1.dp).height(14.dp).background(Color.White.copy(alpha = .20f)))
 }
 
+@Composable private fun LetterboxdMark() {
+    // The official three-circle mark: orange, green and blue, overlapping by a third.
+    androidx.compose.foundation.Canvas(Modifier.width(30.dp).height(18.dp)) {
+        val radius = size.height / 2f
+        val step = radius * 1.25f
+        val start = size.width / 2f - step
+        drawCircle(StakLetterboxdOrange, radius = radius, center = Offset(start, radius))
+        drawCircle(StakLetterboxdGreen, radius = radius, center = Offset(start + step, radius))
+        drawCircle(StakLetterboxdBlue, radius = radius, center = Offset(start + step * 2, radius))
+    }
+}
+
 @Composable private fun RatingItem(description: String, mark: @Composable () -> Unit, value: String) {
     Row(
         Modifier.semantics(mergeDescendants = true) { contentDescription = description },
@@ -105,7 +117,9 @@ private const val METACRITIC_PATH =
     val showTomatoes = NativeRuntime.settings.ratingTomatoesEnabled && tomatoes != null
     val metacritic = details.metacritic?.takeIf { it in 0..100 }
     val showMetacritic = NativeRuntime.settings.ratingMetacriticEnabled && metacritic != null
-    if (!showImdb && !showTomatoes && !showMetacritic) return
+    val letterboxd = details.letterboxd?.takeIf { it.isFinite() && it > 0 && it <= 5 }
+    val showLetterboxd = NativeRuntime.settings.ratingLetterboxdEnabled && letterboxd != null
+    if (!showImdb && !showTomatoes && !showMetacritic && !showLetterboxd) return
     Row(modifier.testTag("title-ratings"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
         var first = true
         if (showImdb) {
@@ -120,6 +134,12 @@ private const val METACRITIC_PATH =
         if (showMetacritic) {
             if (!first) RatingDivider()
             RatingItem("Metacritic $metacritic", { MetacriticMark() }, "$metacritic")
+            first = false
+        }
+        if (showLetterboxd) {
+            if (!first) RatingDivider()
+            val score = String.format(Locale.US, "%.1f", letterboxd)
+            RatingItem("Letterboxd $score of 5", { LetterboxdMark() }, score)
         }
     }
 }
