@@ -1,3 +1,14 @@
+# 1.20.6 (code139) - AWARDS BLOKK, PARENTAL KARTYAK, STATUS A FACTS SORBAN
+
+App only.
+
+- **Awards blokk**: szervezetenkent egy sor (feher vonalas glyph + nev + darabszam/ev), alatta a hivatalos mondat 2 sorban, koppintasra teljes. Az MDBList mondatat a `data/Awards.kt` olvassa (Oscars, Emmys, Golden Globes, BAFTA, SAG, Critics Choice, Cannes, Venice, Berlin, Sundance, Tony, Grammy).
+- **Parental guide 2x2 kartya**, alapbol nyitva: kategoria, szint, 3 px-es intenzitas-sav; a kartya koppintasra nyitja a magyarazatot. Csak a Severe piros.
+- **A DETAILS blokk kikerult** a Details oldalrol; a sorozat statusza a facts sorba kerult (TMDb `status` + `type`): Returning / Ended / Limited / Canceled / In production / Planned. Filmeknel a `Released` nem jelenik meg.
+- **Letterboxd mark javitva**: a harom kor metszete kivagva (atlatszo), 40x18 dp, ahogy a hivatalos logo.
+- Uj tesztek: awards parser + status cimkek (7 teszt).
+- 800+ teszt zold.
+
 # 1.20.5 (code138) - LETTERBOXD, AWARDS, PARENTAL GUIDE
 
 App only.

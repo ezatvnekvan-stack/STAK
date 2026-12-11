@@ -129,6 +129,7 @@ data class TitleDetails(
     val related: List<MediaItem> = emptyList(),
     val logo: String? = null,
     val status: String? = null,
+    val seriesType: String? = null,
     val tomatoes: Int? = null,
     val tomatoesReviews: Int? = null,
     val metacritic: Int? = null,

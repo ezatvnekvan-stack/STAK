@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+﻿@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package app.stak.nativeapp.ui.screens
 
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.ContentScale
@@ -49,7 +50,7 @@ import app.stak.nativeapp.data.catalog.ImdbRating
     if(details.imdbRating==null&&details.tomatoes==null&&details.metacritic==null&&details.letterboxd==null){
         // Unknown is not the same as unavailable: while the critic scores are still
         // on their way the slot shows a quiet placeholder instead of a false negative.
-        Text(if(loading)"···" else "Ratings unavailable",fontFamily=TextFont,fontSize=11.sp,color=if(loading)StakTextFaint else StakTextMuted)
+        Text(if(loading)"Â·Â·Â·" else "Ratings unavailable",fontFamily=TextFont,fontSize=11.sp,color=if(loading)StakTextFaint else StakTextMuted)
         return
     }
     TitleRatingRow(details)
@@ -93,7 +94,10 @@ import app.stak.nativeapp.data.catalog.ImdbRating
                 items(titles,key={"${it.type}:${it.id}"},contentType={"related"}){item->StakPosterCard(item,{onOpenTitle(item)},Modifier.width(width))}
             }}
         }}
-        details?.let { TitleFacts(it); it.parental?.let { guide -> ParentalGuideSection(guide, media.mediaKey) } }
+        details?.let { title ->
+            if (title.awards?.isNotBlank() == true) AwardsBlock(title, media.mediaKey)
+            title.parental?.let { guide -> ParentalGuideTiles(guide, media.mediaKey) }
+        }
     }
     if(allCast)GlassAlertDialog({allCast=false},title={Text("Cast",fontFamily=DisplayFont)},text={Column(Modifier.fillMaxWidth().heightIn(max=420.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)){
         if(cast.isEmpty())Text("No cast information returned by the provider.",fontFamily=TextFont,fontSize=12.sp,color=StakTextMuted)
@@ -180,7 +184,7 @@ private fun crewGroups(crew:List<TitlePerson>,isSeries:Boolean):List<CrewGroup>{
         verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.spacedBy(5.dp)
     ){
-        Text("${group.role} · ",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted,maxLines=1)
+        Text("${group.role} Â· ",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted,maxLines=1)
         Text(label,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=11.sp,color=StakText,maxLines=1)
     }
 }
@@ -229,7 +233,7 @@ private fun crewGroups(crew:List<TitlePerson>,isSeries:Boolean):List<CrewGroup>{
             Text(person.name, fontFamily = DisplayFont, fontWeight = FontWeight.Black, fontSize = 28.sp, color = StakText)
             Text(person.role, fontFamily = TextFont, fontSize = 13.sp, color = StakTextMuted)
             Spacer(Modifier.height(20.dp)); ExtrasHeading("Filmography")
-            if (loading) Text("Loading filmography…", color = StakTextMuted)
+            if (loading) Text("Loading filmographyâ€¦", color = StakTextMuted)
             if (error) { Text("Filmography could not load.", color = StakTextMuted); StakButton("Retry", { revision++ }) }
             movies.chunked(3).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { row.forEach { title -> StakPosterCard(title, { onOpenTitle(title) }, Modifier.weight(1f)) }; repeat(3-row.size) { Spacer(Modifier.weight(1f)) } }; Spacer(Modifier.height(16.dp)) }
             if (!loading && !error && movies.isEmpty()) Text("No titles returned.", color = StakTextMuted)
@@ -249,7 +253,7 @@ private fun crewGroups(crew:List<TitlePerson>,isSeries:Boolean):List<CrewGroup>{
         Column(Modifier.fillMaxWidth().heightIn(max=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.82f).verticalScroll(rememberScrollState()).padding(16.dp)) {
             episode.image?.let { AsyncImage(it, episode.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(16f/9f)) }
             Spacer(Modifier.height(12.dp)); Text(episode.name, fontFamily = DisplayFont, fontWeight = FontWeight.Black, fontSize = 24.sp, color = StakText)
-            Text("${media.name} · S${episode.season} E${episode.episode}${episode.released?.let { " · ${it.take(10)}" }.orEmpty()}", fontFamily = TextFont, fontSize = 12.sp, color = StakTextMuted)
+            Text("${media.name} Â· S${episode.season} E${episode.episode}${episode.released?.let { " Â· ${it.take(10)}" }.orEmpty()}", fontFamily = TextFont, fontSize = 12.sp, color = StakTextMuted)
             Spacer(Modifier.height(12.dp)); if (rating != null) RatingBadge(rating) else Text("IMDb episode rating unavailable", fontFamily = TextFont, fontSize = 10.sp, color = StakTextMuted)
             Spacer(Modifier.height(12.dp)); Text(episode.overview ?: "No episode synopsis is available from the configured providers.", fontFamily = TextFont, fontSize = 12.sp, lineHeight = 19.sp, color = StakTextSoft, maxLines = if (expanded) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
             if (episode.overview.orEmpty().length > 180) StakButton(if (expanded) "Less synopsis" else "Full synopsis", { expanded = !expanded }, variant = StakButtonVariant.Ghost)
@@ -260,120 +264,164 @@ private fun crewGroups(crew:List<TitlePerson>,isSeries:Boolean):List<CrewGroup>{
     }
 }
 
-/** Box office and release facts; each row exists only when the provider has the value. */
-@Composable
-private fun TitleFacts(details: TitleDetails) {
-    val rows = remember(details) {
-        buildList<Pair<String, String>> {
-            if (!details.item.isSeries) {
-                val budget = details.budget
-                val revenue = details.revenue
-                budget?.let { add("BUDGET" to money(it)) }
-                revenue?.let { add("BOX OFFICE" to money(it)) }
-                if (budget != null && revenue != null && budget > 0) {
-                    add("RETURN" to String.format(java.util.Locale.US, "%.1f×", revenue.toDouble() / budget))
+/**
+ * Awards, one row per organisation: a white line glyph, the name and the count. The full
+ * sentence stays underneath in muted text, so an award this reader does not know still shows.
+ */
+@Composable private fun AwardsBlock(details: TitleDetails, mediaKey: String) {
+    val awards = remember(details.awards) { parseAwards(details.awards) }
+    val sentence = remember(details.awards) { awardSentence(details.awards) }
+    if (awards.isEmpty() && sentence == null) return
+    var open by remember(mediaKey) { mutableStateOf(false) }
+    val reduced = LocalReducedMotion.current
+    Spacer(Modifier.height(24.dp))
+    Column(Modifier.fillMaxWidth()) {
+        ExtrasHeadingRow("Awards", null, null)
+        Column(Modifier.fillMaxWidth().animateContentSize(if (reduced) snap() else tween(StakMotion.Standard, easing = StakMotion.Ease))) {
+            val shown = if (open) awards else awards.take(3)
+            shown.forEach { award ->
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) { AwardGlyph(award.organisation) }
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        award.organisation.uppercase(), Modifier.weight(1f),
+                        fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = .9.sp, color = StakTextSoft
+                    )
+                    Text(
+                        listOfNotNull(award.count.toString(), award.year?.toString()).joinToString(" · "),
+                        fontFamily = TextFont, fontSize = 12.sp, color = StakText
+                    )
+                }
+                Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .08f)))
+            }
+            if (awards.size > 3) {
+                Row(
+                    Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        if (open) "Show less" else "${awards.size - 3} more",
+                        Modifier.weight(1f), fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = .9.sp, color = StakTextMuted
+                    )
+                    Icon(if (open) Lucide.ChevronDown else Lucide.ChevronRight, null, Modifier.size(13.dp), tint = StakTextMuted)
                 }
             }
-            details.originalTitle
-                ?.takeIf { it.isNotBlank() && !it.equals(details.item.name, ignoreCase = true) }
-                ?.let { add("ORIGINAL TITLE" to it) }
-            languageLabel(details.originalLanguage)?.let { add("LANGUAGE" to it) }
-            details.originCountry.take(2).mapNotNull { countryLabel(it) }.takeIf { it.isNotEmpty() }
-                ?.let { add("COUNTRY" to it.joinToString(", ")) }
-            details.status?.takeIf { it.isNotBlank() }?.let { add("STATUS" to it) }
-            details.awards?.takeIf { it.isNotBlank() }?.let { add("AWARDS" to it) }
+        }
+        sentence?.let {
+            Spacer(Modifier.height(10.dp))
+            var full by remember(mediaKey) { mutableStateOf(false) }
+            Text(
+                it, Modifier.fillMaxWidth().clickable { full = !full },
+                fontFamily = TextFont, fontSize = 10.sp, lineHeight = 17.sp, color = StakTextMuted,
+                maxLines = if (full) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis
+            )
         }
     }
-    if (rows.isEmpty()) return
-    Spacer(Modifier.height(24.dp))
-    ExtrasHeadingRow("Details", null, null)
-    Column(Modifier.fillMaxWidth()) {
-        rows.forEach { (label, value) ->
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(label, Modifier.weight(1f), fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .9.sp, color = StakTextMuted)
-                Text(
-                    value, fontFamily = TextFont, fontSize = 12.sp, color = StakText,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.End, maxLines = 2,
-                    overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 16.dp)
-                )
+}
+
+/** White line glyphs: a statuette, a winged Emmy, a globe, and a laurel for everything else. */
+@Composable private fun AwardGlyph(organisation: String) {
+    val kind = organisation.lowercase()
+    androidx.compose.foundation.Canvas(Modifier.size(16.dp)) {
+        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.1.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        val w = size.width
+        val h = size.height
+        when {
+            "oscar" in kind -> {
+                // Statuette: head, shoulders, tapering body, base.
+                drawCircle(StakText, radius = w * .13f, center = Offset(w * .5f, h * .14f), style = stroke)
+                drawLine(StakText, Offset(w * .34f, h * .38f), Offset(w * .66f, h * .38f), strokeWidth = 1.1.dp.toPx())
+                drawLine(StakText, Offset(w * .5f, h * .38f), Offset(w * .5f, h * .78f), strokeWidth = 1.1.dp.toPx())
+                drawLine(StakText, Offset(w * .34f, h * .82f), Offset(w * .66f, h * .82f), strokeWidth = 1.1.dp.toPx())
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .08f)))
+            "emmy" in kind -> {
+                // Winged atom: a centre dot and two swept wings.
+                drawCircle(StakText, radius = w * .1f, center = Offset(w * .5f, h * .5f), style = stroke)
+                drawArc(StakText, 200f, 140f, false, topLeft = Offset(w * .06f, h * .3f), size = androidx.compose.ui.geometry.Size(w * .55f, h * .4f), style = stroke)
+                drawArc(StakText, -20f, 140f, false, topLeft = Offset(w * .39f, h * .3f), size = androidx.compose.ui.geometry.Size(w * .55f, h * .4f), style = stroke)
+            }
+            "globe" in kind -> {
+                drawCircle(StakText, radius = h * .38f, center = Offset(w * .5f, h * .5f), style = stroke)
+                drawOval(StakText, topLeft = Offset(w * .32f, h * .12f), size = androidx.compose.ui.geometry.Size(w * .36f, h * .76f), style = stroke)
+                drawLine(StakText, Offset(w * .12f, h * .5f), Offset(w * .88f, h * .5f), strokeWidth = 1.1.dp.toPx())
+            }
+            else -> {
+                // Laurel: two leaves facing outward.
+                drawArc(StakText, 120f, 120f, false, topLeft = Offset(w * .08f, h * .16f), size = androidx.compose.ui.geometry.Size(w * .7f, h * .7f), style = stroke)
+                drawArc(StakText, -60f, 120f, false, topLeft = Offset(w * .22f, h * .16f), size = androidx.compose.ui.geometry.Size(w * .7f, h * .7f), style = stroke)
+            }
         }
     }
 }
 
 /**
- * The parental guide: collapsed to one summary line until the reader asks for it, so a
- * spoiler-heavy reason never sits open on the page. Severity is five ticks; only the
- * top level takes the accent, because that is the one that needs attention.
+ * The parental guide as four tiles, open from the start: category, level and a 3 dp severity
+ * bar. Tapping a tile opens its reason in place, so a spoiler-heavy sentence is a choice.
  */
-@Composable private fun ParentalGuideSection(guide: ParentalGuide, mediaKey: String) {
-    var open by remember(mediaKey, guide) { mutableStateOf(false) }
+@Composable private fun ParentalGuideTiles(guide: ParentalGuide, mediaKey: String) {
+    var openTile by remember(mediaKey, guide) { mutableStateOf<String?>(null) }
     val reduced = LocalReducedMotion.current
-    val accent = StakAccent
     Spacer(Modifier.height(24.dp))
-    Column(
-        Modifier.fillMaxWidth().animateContentSize(if (reduced) snap() else tween(StakMotion.Standard, easing = StakMotion.Ease))
-    ) {
-        Row(
-            Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Parental guide".uppercase(), fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = .3.sp, color = StakText)
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Parental guide".uppercase(), Modifier.weight(1f), fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, letterSpacing = .3.sp, color = StakText)
             guide.age?.let {
-                Spacer(Modifier.width(10.dp))
                 Box(Modifier.border(1.dp, StakTextMuted.copy(alpha = .55f), RoundedCornerShape(4.dp)).padding(horizontal = 5.dp, vertical = 2.dp)) {
                     Text("$it+", fontFamily = TextFont, fontSize = 9.sp, color = StakText)
                 }
-            }
-            Spacer(Modifier.weight(1f))
-            guide.source?.let {
-                Text(parentalSourceLabel(it), fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .8.sp, color = StakTextMuted)
                 Spacer(Modifier.width(8.dp))
             }
-            Icon(if (open) Lucide.ChevronDown else Lucide.ChevronRight, null, Modifier.size(14.dp), tint = StakTextMuted)
+            guide.source?.let { Text(parentalSourceLabel(it), fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .8.sp, color = StakTextMuted) }
         }
-        Spacer(Modifier.height(10.dp))
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .08f)))
-        if (!open) {
-            val summary = remember(guide) {
-                guide.categories.sortedByDescending { it.score }.take(2)
-                    .joinToString(" · ") { "${it.level.ifBlank { "Rated" }} ${it.label.lowercase()}" } +
-                    if (guide.categories.size > 2) " · ${guide.categories.size - 2} more" else ""
-            }
-            Text(summary, Modifier.padding(top = 12.dp), fontFamily = TextFont, fontSize = 10.5.sp, lineHeight = 17.sp, color = StakTextMuted)
-        } else {
-            guide.categories.forEach { category ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 11.dp), verticalAlignment = Alignment.Top) {
-                    Column(Modifier.width(92.dp)) {
-                        Text(category.label.uppercase(), fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = .8.sp, color = StakTextMuted)
-                    }
-                    Column(Modifier.weight(1f)) {
+        Spacer(Modifier.height(12.dp))
+        val categories = guide.categories.take(4)
+        categories.chunked(2).forEachIndexed { rowIndex, pair ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEachIndexed { columnIndex, category ->
+                    val key = category.key + rowIndex + columnIndex
+                    val isOpen = openTile == key
+                    Column(
+                        Modifier.weight(1f)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(StakSurface2)
+                            .border(1.dp, Color.White.copy(alpha = .08f), RoundedCornerShape(8.dp))
+                            .clickable { openTile = if (isOpen) null else key }
+                            .padding(10.dp)
+                            .animateContentSize(if (reduced) snap() else tween(StakMotion.Standard, easing = StakMotion.Ease))
+                    ) {
+                        Text(category.label.uppercase(), fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .9.sp, color = StakTextMuted)
+                        Spacer(Modifier.height(6.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                                repeat(5) { index ->
-                                    val on = index < category.score
-                                    Box(Modifier.size(4.dp).clip(RoundedCornerShape(50)).background(when {
-                                        !on -> Color.White.copy(alpha = .16f)
-                                        category.score >= 4 -> accent
-                                        else -> StakText
-                                    }))
-                                }
-                            }
-                            Spacer(Modifier.width(8.dp))
-                            Text(category.level.uppercase(), fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .8.sp, color = if (category.score >= 4) accent else StakTextMuted)
+                            Text(
+                                category.level.uppercase().ifBlank { "RATED" },
+                                fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = .8.sp,
+                                color = if (category.score >= 4) StakAccent else StakText
+                            )
+                            Spacer(Modifier.weight(1f))
+                            Icon(if (isOpen) Lucide.ChevronDown else Lucide.ChevronRight, null, Modifier.size(11.dp), tint = StakTextMuted.copy(alpha = .7f))
                         }
-                        category.summary?.let {
-                            Spacer(Modifier.height(5.dp))
-                            Text(it, fontFamily = TextFont, fontSize = 10.5.sp, lineHeight = 17.sp, color = StakTextMuted)
+                        Spacer(Modifier.height(8.dp))
+                        Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = .12f))) {
+                            Box(
+                                Modifier.fillMaxWidth(category.score / 5f).fillMaxHeight()
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(if (category.score >= 4) StakAccent else StakText)
+                            )
+                        }
+                        if (isOpen) {
+                            category.summary?.let {
+                                Spacer(Modifier.height(8.dp))
+                                Text(it, fontFamily = TextFont, fontSize = 10.sp, lineHeight = 16.sp, color = StakTextMuted)
+                            }
                         }
                     }
                 }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .06f)))
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
+            if (rowIndex < categories.chunked(2).size - 1) Spacer(Modifier.height(8.dp))
         }
     }
 }
@@ -381,25 +429,4 @@ private fun TitleFacts(details: TitleDetails) {
 private fun parentalSourceLabel(source: String): String = when (source.lowercase()) {
     "csm", "commonsense", "commonsensemedia" -> "Common Sense Media"
     else -> source.uppercase()
-}
-
-private fun money(value: Long): String = "$" + when {    value >= 1_000_000_000L -> trimNumber(value / 1_000_000_000.0) + "B"
-    value >= 1_000_000L -> trimNumber(value / 1_000_000.0) + "M"
-    value >= 1_000L -> trimNumber(value / 1_000.0) + "K"
-    else -> value.toString()
-}
-
-private fun trimNumber(value: Double): String =
-    if (value % 1.0 == 0.0) value.toLong().toString() else String.format(java.util.Locale.US, "%.1f", value)
-
-private fun languageLabel(code: String?): String? {
-    val value = code?.takeIf { it.isNotBlank() } ?: return null
-    val name = runCatching { java.util.Locale(value).getDisplayLanguage(java.util.Locale.ENGLISH) }.getOrDefault("")
-    return listOfNotNull(name.takeIf { it.isNotBlank() && !it.equals(value, true) }, value.uppercase(java.util.Locale.US)).joinToString(" · ")
-}
-
-private fun countryLabel(code: String?): String? {
-    val value = code?.takeIf { it.isNotBlank() } ?: return null
-    val name = runCatching { java.util.Locale("", value).getDisplayCountry(java.util.Locale.ENGLISH) }.getOrDefault("")
-    return name.takeIf { it.isNotBlank() && !it.equals(value, true) } ?: value.uppercase(java.util.Locale.US)
 }

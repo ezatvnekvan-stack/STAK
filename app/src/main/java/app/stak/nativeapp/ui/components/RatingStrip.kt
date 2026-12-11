@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -83,14 +85,34 @@ private const val METACRITIC_PATH =
 }
 
 @Composable private fun LetterboxdMark() {
-    // The official three-circle mark: orange, green and blue, overlapping by a third.
-    androidx.compose.foundation.Canvas(Modifier.width(30.dp).height(18.dp)) {
+    // The official three-circle mark. The circles are equal and their intersections are cut
+    // out (transparent), which is what separates it from three overlapping discs.
+    androidx.compose.foundation.Canvas(Modifier.width(40.dp).height(18.dp)) {
         val radius = size.height / 2f
-        val step = radius * 1.25f
-        val start = size.width / 2f - step
-        drawCircle(StakLetterboxdOrange, radius = radius, center = Offset(start, radius))
-        drawCircle(StakLetterboxdGreen, radius = radius, center = Offset(start + step, radius))
-        drawCircle(StakLetterboxdBlue, radius = radius, center = Offset(start + step * 2, radius))
+        val step = (size.width - 2 * radius) / 2f
+        val y = size.height / 2f
+        val left = Offset(radius, y)
+        val middle = Offset(radius + step, y)
+        val right = Offset(radius + 2 * step, y)
+        drawIntoCanvas { canvas ->
+            val layerPaint = androidx.compose.ui.graphics.Paint()
+            canvas.saveLayer(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height), layerPaint)
+            drawCircle(StakLetterboxdOrange, radius, left)
+            drawCircle(StakLetterboxdGreen, radius, middle)
+            drawCircle(StakLetterboxdBlue, radius, right)
+            // Punch the two lenses so the overlap reads as background, like the real logo.
+            clipPath(androidx.compose.ui.graphics.Path().apply {
+                addOval(androidx.compose.ui.geometry.Rect(middle.x - radius, 0f, middle.x + radius, size.height))
+            }) {
+                drawCircle(StakLetterboxdOrange, radius, left, blendMode = androidx.compose.ui.graphics.BlendMode.Clear)
+            }
+            clipPath(androidx.compose.ui.graphics.Path().apply {
+                addOval(androidx.compose.ui.geometry.Rect(right.x - radius, 0f, right.x + radius, size.height))
+            }) {
+                drawCircle(StakLetterboxdGreen, radius, middle, blendMode = androidx.compose.ui.graphics.BlendMode.Clear)
+            }
+            canvas.restore()
+        }
     }
 }
 

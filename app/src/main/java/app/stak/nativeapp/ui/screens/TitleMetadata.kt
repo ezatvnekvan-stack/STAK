@@ -36,7 +36,8 @@ import app.stak.nativeapp.data.tracking.runtimeMinutes
     val runtime=media.runtime?.takeIf{it.isNotBlank()}?.let(::runtimeMinutes)
     val seasons=if(media.isSeries&&runtime==null)details?.seasons?.count{it>0}?.takeIf{it>0}?.let{"$it ${if(it==1)"season"else "seasons"}"}else null
     val certification=(details?.certification?:media.certification)?.takeIf{it.isNotBlank()}
-    val facts=titleFactsLine(media.year,runtime?:seasons,certification)
+    val status=app.stak.nativeapp.data.catalog.titleStatusLabel(details?.status,details?.seriesType,media.isSeries)
+    val facts=titleFactsLine(media.year,runtime?:seasons,certification,status)
     val reduced = LocalReducedMotion.current
     Column(modifier.fillMaxWidth().animateContentSize(if (reduced) snap() else tween(StakMotion.Standard, easing = StakMotion.Ease)).testTag("title-metadata"),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)){
         if(media.genres.isNotEmpty())Text(media.genres.take(3).joinToString(" · "),Modifier.testTag("title-genres"),fontFamily=TextFont,fontSize=11.sp,lineHeight=19.sp,color=StakTextMuted,maxLines=2,overflow=TextOverflow.Ellipsis,textAlign=TextAlign.Center)
