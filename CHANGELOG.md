@@ -1,3 +1,12 @@
+# 1.21.1 (code144) - 120 HZ KERES A KIJELZOTOL
+
+App only.
+
+- A `RefreshRatePolicy` mar nem 90 Hz-re optimalizal: a jelenlegi felbontas mellett a **legmagasabb** tamogatott frissitesi ratat valasztja (pl. 120), es a `preferredRefreshRate` + `preferredDisplayModeId` hintet allitja be.
+- Uj kapcsolo: Settings -> Appearance -> **120 Hz display** (alapbol be). Kikapcsolva torli a kertest, es a rendszer dont.
+- Indulaskor/eloterkor a StakLog `display` tagbe irja: mit kertunk es mit ad a panel (`requested 120.0 Hz, display now 120.0 Hz`), igy merheto.
+- A teszt frissult: a legmagasabb rata nyer, a felbontast soha nem valtja.
+
 # 1.21.0 (code143) - HERO PARALLAX ZOOM, UGRASTALAN FEJLEC
 
 App only.

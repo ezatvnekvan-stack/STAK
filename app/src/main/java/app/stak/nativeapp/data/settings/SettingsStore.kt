@@ -235,6 +235,11 @@ class SettingsStore(context: Context, namespace:String = "") {
         get() = prefs.getBoolean("reduced_motion", false)
         set(value) = prefs.edit().putBoolean("reduced_motion", value).apply()
 
+    /** Ask the display for its highest refresh rate instead of letting the system pick one. */
+    var highRefreshRate: Boolean
+        get() = prefs.getBoolean("high_refresh_rate", true)
+        set(value) = prefs.edit().putBoolean("high_refresh_rate", value).apply()
+
     var haptics: Boolean
         get() = prefs.getBoolean("haptics", true)
         set(value) = prefs.edit().putBoolean("haptics", value).apply()

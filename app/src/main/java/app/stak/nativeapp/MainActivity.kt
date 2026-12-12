@@ -172,7 +172,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         window.decorView.post{
             applyImmersive()
-            app.stak.nativeapp.performance.requestSmoothDisplay(window)
+            app.stak.nativeapp.performance.requestSmoothDisplay(window, NativeRuntime.settings?.highRefreshRate != false)
         }
     }
     override fun onWindowFocusChanged(hasFocus: Boolean){

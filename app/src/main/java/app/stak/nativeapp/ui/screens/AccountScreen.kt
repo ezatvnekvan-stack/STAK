@@ -1441,6 +1441,14 @@ private fun SettingsDetail(
 
 
 
+                        HighRefreshRateSetting()
+
+
+
+                        Spacer(Modifier.height(14.dp))
+
+
+
                         SettingsToggle("Haptic feedback", "Vibrate on navigation and save actions", haptics) { viewModel.setHaptics(it) }
 
 
@@ -2089,5 +2097,20 @@ private fun SettingsToggle(title: String, subtitle: String, checked: Boolean, on
 
 }
 
-
-
+/** Asks the panel for its highest refresh rate; the system still has the last word. */
+@androidx.compose.runtime.Composable
+private fun HighRefreshRateSetting() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var enabled by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(app.stak.nativeapp.data.NativeRuntime.settings.highRefreshRate) }
+    SettingsToggle(
+        "120 Hz display",
+        "Ask the screen for its highest refresh rate (uses more battery)",
+        enabled
+    ) { value ->
+        enabled = value
+        app.stak.nativeapp.data.NativeRuntime.settings.highRefreshRate = value
+        (context as? android.app.Activity)?.let { activity ->
+            app.stak.nativeapp.performance.requestSmoothDisplay(activity.window, value)
+        }
+    }
+}
