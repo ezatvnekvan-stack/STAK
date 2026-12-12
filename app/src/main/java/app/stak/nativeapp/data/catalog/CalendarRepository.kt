@@ -58,7 +58,7 @@ class CalendarRepository(
                     ?: throw IllegalArgumentException("Title identity unavailable")
                 require(id.matches(Regex("[0-9]+")))
                 val data=fetch("/$kind/$id",mapOf("append_to_response" to "images","include_image_language" to "en,null"),force)
-                val media=item.copy(logo=upcomingLogo(data,item.logo),poster=item.poster ?: data.text("poster_path")?.let{"https://image.tmdb.org/t/p/w500$it"},background=item.background ?: data.text("backdrop_path")?.let{"https://image.tmdb.org/t/p/w780$it"})
+                val media=item.copy(logo=app.stak.nativeapp.data.artwork.artworkLogo(item.mediaKey,upcomingLogo(data,item.logo)),poster=item.poster ?: data.text("poster_path")?.let{"https://image.tmdb.org/t/p/w500$it"},background=item.background ?: data.text("backdrop_path")?.let{"https://image.tmdb.org/t/p/w780$it"})
                 val event=if(item.isSeries){
                     val next=data.objectOrNull("next_episode_to_air") ?: data.objects("seasons").filter{(it.number("season_number") ?: 0.0)>0}.filter{releaseDate(it.text("air_date"))?.let{date->!date.isBefore(today)&&!date.isAfter(end)}==true}.minByOrNull{it.text("air_date").orEmpty()}?.number("season_number")?.toInt()?.let{season->fetch("/tv/$id/season/$season",force=force).objects("episodes").filter{releaseDate(it.text("air_date"))?.let{date->!date.isBefore(today)&&!date.isAfter(end)}==true}.minByOrNull{it.number("episode_number") ?: Double.MAX_VALUE}}
                     val date=releaseDate(next?.text("air_date"));val season=next?.number("season_number")?.toInt();val episode=next?.number("episode_number")?.toInt()

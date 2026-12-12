@@ -147,8 +147,8 @@ class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisitio
 
     private fun slotUrl(current: TitleDetails, kind: app.stak.nativeapp.data.artwork.ArtworkKind, season: Int?, episode: Int?): String? =
         when (kind) {
-            app.stak.nativeapp.data.artwork.ArtworkKind.Poster -> current.item.poster
-            app.stak.nativeapp.data.artwork.ArtworkKind.Backdrop -> current.item.cinematicArtwork ?: current.item.background
+            app.stak.nativeapp.data.artwork.ArtworkKind.Poster -> current.item.cinematicArtwork
+            app.stak.nativeapp.data.artwork.ArtworkKind.Backdrop -> current.item.background
             app.stak.nativeapp.data.artwork.ArtworkKind.Logo -> current.logo ?: current.item.logo
             app.stak.nativeapp.data.artwork.ArtworkKind.SeasonPoster -> current.seasonCards.firstOrNull { it.number == season }?.poster
             app.stak.nativeapp.data.artwork.ArtworkKind.Still -> current.episodes.firstOrNull { it.season == season && it.episode == episode }?.image
@@ -164,11 +164,11 @@ class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisitio
             originalArtwork.putIfAbsent(slot, current)
             return chosen
         }
-        val poster = pick(app.stak.nativeapp.data.artwork.ArtworkKind.Poster, current = details.item.poster)
-        val backdrop = pick(app.stak.nativeapp.data.artwork.ArtworkKind.Backdrop, current = details.item.cinematicArtwork ?: details.item.background)
+        val hero = pick(app.stak.nativeapp.data.artwork.ArtworkKind.Poster, current = details.item.cinematicArtwork)
+        val backdrop = pick(app.stak.nativeapp.data.artwork.ArtworkKind.Backdrop, current = details.item.background)
         val logo = pick(app.stak.nativeapp.data.artwork.ArtworkKind.Logo, current = details.logo ?: details.item.logo)
         return details.copy(
-            item = details.item.copy(poster = poster, cinematicArtwork = backdrop, logo = logo),
+            item = details.item.copy(cinematicArtwork = hero, background = backdrop, logo = logo),
             logo = logo,
             seasonCards = details.seasonCards.map { card ->
                 pick(app.stak.nativeapp.data.artwork.ArtworkKind.SeasonPoster, current = card.poster, season = card.number)
@@ -190,9 +190,9 @@ class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisitio
         val value = if (url == null) originalArtwork[slot] else url
         _detail.value = when (kind) {
             app.stak.nativeapp.data.artwork.ArtworkKind.Poster ->
-                current.copy(item = current.item.copy(poster = value ?: current.item.poster))
+                current.copy(item = current.item.copy(cinematicArtwork = value))
             app.stak.nativeapp.data.artwork.ArtworkKind.Backdrop ->
-                current.copy(item = current.item.copy(cinematicArtwork = value ?: current.item.background))
+                current.copy(item = current.item.copy(background = value))
             app.stak.nativeapp.data.artwork.ArtworkKind.Logo ->
                 current.copy(logo = value ?: current.item.logo, item = current.item.copy(logo = value ?: current.item.logo))
             app.stak.nativeapp.data.artwork.ArtworkKind.SeasonPoster ->

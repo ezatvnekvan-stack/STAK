@@ -64,7 +64,7 @@ import app.stak.nativeapp.data.catalog.continueImageFallback
                     item.jellyfinSeriesId != null -> item.continueImageFallback ?: item.continueBackground
                     else -> item.continueBackground
                 }
-                val fallback = ContinueArtwork(backdrop, CinematicArtwork.metahubLogo(item.imdbId))
+                val fallback = ContinueArtwork(backdrop, app.stak.nativeapp.data.artwork.artworkLogo(item.mediaKey, CinematicArtwork.metahubLogo(item.imdbId)))
                 val art by produceState(fallback, item.type, item.mediaKey, scope, item.background, item.logo, item.imdbId, item.jellyfinSeriesId, item.jellyfinProviderKeys) {
                     value = try {
                         permits.withPermit { artworkLoader(item) }

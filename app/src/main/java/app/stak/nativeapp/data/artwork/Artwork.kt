@@ -201,12 +201,17 @@ fun app.stak.nativeapp.data.MediaItem.withArtworkOverrides(): app.stak.nativeapp
     val pickedLogo = saved[artworkKey(ArtworkKind.Logo, key)]
     if (pickedPoster == null && pickedBackdrop == null && pickedLogo == null) return this
     return copy(
-        poster = pickedPoster ?: poster,
+        // The poster slot is the big hero artwork on Home and Details; the card poster keeps the
+        // provider's image, because a 2:3 card and a cinematic hero are not the same picture.
+        cinematicArtwork = pickedPoster ?: cinematicArtwork,
         background = pickedBackdrop ?: background,
-        cinematicArtwork = pickedBackdrop ?: cinematicArtwork,
         logo = pickedLogo ?: logo
     )
 }
+
+/** The owner's logo for this title, wherever a logo is drawn (hero, continue cards, calendar). */
+fun artworkLogo(mediaKey: String, fallback: String?): String? =
+    ArtworkStore.get(artworkKey(ArtworkKind.Logo, mediaKey)) ?: fallback
 
 /** `poster|tt123`, `season|tt123|2`, `still|tt123|2|5`. */
 internal fun artworkKey(

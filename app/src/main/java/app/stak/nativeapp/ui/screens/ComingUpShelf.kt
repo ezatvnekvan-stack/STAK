@@ -214,7 +214,7 @@ private fun ComingSpine(isNext: Boolean) {
 @Composable
 private fun ComingThumb(item: ComingItem) {
     val media = item.media
-    val logo = CinematicArtwork.metahubLogo(media.imdbId)
+    val logo = app.stak.nativeapp.data.artwork.artworkLogo(media.mediaKey, CinematicArtwork.metahubLogo(media.imdbId))
     var failed by remember(logo) { mutableStateOf(false) }
     Box(
         Modifier.width(stillWidth).height(stillHeight)

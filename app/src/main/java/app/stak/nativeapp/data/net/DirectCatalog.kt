@@ -1,4 +1,6 @@
 package app.stak.nativeapp.data.net
+
+import app.stak.nativeapp.data.artwork.withArtworkOverrides
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
@@ -88,7 +90,7 @@ class DirectCatalog(
         val art=CinematicArtwork.choose(data.objectOrNull("images"),item.background?:item.poster)
         item.copy(rating=null,imdbId=data.objectOrNull("external_ids")?.text("imdb_id") ?: item.imdbId,
             cinematicArtwork=art.url, heroTextless=art.textless,
-            logo=CinematicArtwork.metahubLogo(data.objectOrNull("external_ids")?.text("imdb_id") ?: item.imdbId),genres=data.objects("genres").mapNotNull{it.text("name")}.ifEmpty{item.genres},runtime=runtime ?: item.runtime,certification=certification?.takeIf{it.isNotBlank()})
+            logo=app.stak.nativeapp.data.artwork.artworkLogo(data.objectOrNull("external_ids")?.text("imdb_id") ?: item.imdbId ?: item.id,CinematicArtwork.metahubLogo(data.objectOrNull("external_ids")?.text("imdb_id") ?: item.imdbId)),genres=data.objects("genres").mapNotNull{it.text("name")}.ifEmpty{item.genres},runtime=runtime ?: item.runtime,certification=certification?.takeIf{it.isNotBlank()}).withArtworkOverrides()
     }
     suspend fun anticipated(today: java.time.LocalDate = java.time.LocalDate.now(), perType: Int = 10): List<UpcomingRelease> = withContext(Dispatchers.IO) {
         val key = tmdbKey()
@@ -146,7 +148,7 @@ class DirectCatalog(
         // A backdrop with a clean title wordmark; never the episode still or a service lockup.
         ContinueArtwork(
             CinematicArtwork.neutralBackdrop(images,base),
-            CinematicArtwork.metahubLogo(imdb?:item.imdbId)
+            app.stak.nativeapp.data.artwork.artworkLogo(imdb?:item.mediaKey,CinematicArtwork.metahubLogo(imdb?:item.imdbId))
         )
     }
     suspend fun search(query: String, page: Int = 1, type: String = "all"): DiscoverResult = withContext(Dispatchers.IO) {

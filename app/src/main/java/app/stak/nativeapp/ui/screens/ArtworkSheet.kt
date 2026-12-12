@@ -209,8 +209,12 @@ import app.stak.nativeapp.ui.theme.TextFont
         AsyncImage(
             model = option.thumb,
             contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
+            // A logo is a wordmark on transparency: cropping it removes the word. Fit it inside
+            // the tile with a margin so every candidate is legible before it is picked.
+            contentScale = if (kind == ArtworkKind.Logo) ContentScale.Fit else ContentScale.Crop,
+            modifier = Modifier.fillMaxSize().then(
+                if (kind == ArtworkKind.Logo) Modifier.padding(horizontal = 10.dp, vertical = 8.dp) else Modifier
+            )
         )
         if (chosen) {
             Box(

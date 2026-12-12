@@ -452,7 +452,7 @@ private fun TitleHero(
                 app.stak.nativeapp.ui.components.StakIconButton(onBack,Modifier.align(Alignment.TopStart).padding(start=12.dp,top=topInset+8.dp)){
                     Icon(Icons.AutoMirrored.Filled.ArrowBack,"Back",tint=StakText,modifier=Modifier.size(21.dp))
                 }
-                val logo=details?.logo?:media.logo
+                val logo=app.stak.nativeapp.data.artwork.artworkLogo(media.mediaKey, details?.logo?:media.logo)
                 var logoFailed by remember(logo){mutableStateOf(false)}
                 var logoReady by remember(logo){mutableStateOf(false)}
                 val logoAlpha by androidx.compose.animation.core.animateFloatAsState(

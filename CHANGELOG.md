@@ -1,3 +1,13 @@
+# 1.22.1 (code148) - POSZTER = FO KEP, LOGO MINDENHOL
+
+App only, local.
+
+- **POSTER ful javitva**: mar nem a kartya poszteret (`item.poster`) irja, hanem a **fo kepet** (`cinematicArtwork`) - vagyis a Details hero es a Home hero kepet. A kartya poszter valtozatlan marad.
+- **BACKDROP ful**: a `background` mezot irja (Continue/Coming feluletek), nem a heart.
+- **LOGO mindenhol**: egy kozos feloldo (`artworkLogo`) megy be a Details heroba, a Home hero metadata-ba, a Continue kartya fallbackjebe, a Coming up thumbba, a naptarba es a heroMetadata-ba, tehat a valasztott logo ott is marad, ahol a hatterben a metahub wordmark jon.
+- **Logo valaszto**: `ContentScale.Fit` + 10/8 dp margo a csempen, igy a feher, atlatszo hatteru wordmark nem vagodik le es latszik valasztas elott.
+- A `POSTER`/`BACKDROP` feluliras a kartyakra is atfut (`withArtworkOverrides`), es a heroMetadata is ezt alkalmazza.
+
 # 1.22.0 (code147) - KEPVALASZTO ES TEXTLESS EVADPOSZTEREK
 
 App only, local (nothing is written to Jellyfin).
