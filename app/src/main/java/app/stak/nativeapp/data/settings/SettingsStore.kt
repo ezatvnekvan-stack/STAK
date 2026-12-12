@@ -64,6 +64,16 @@ class SettingsStore(context: Context, namespace:String = "") {
     var streamAddonsJson:String?
         get()=secure.getSecret("stream_addons")
         set(value)=secure.putSecret("stream_addons",value)
+
+    /** Local artwork overrides: which poster/backdrop/logo the owner picked for a title. */
+    var artworkOverridesJson:String?
+        get()=prefs.getString("artwork_overrides_v1",null)
+        set(value)=prefs.edit().putString("artwork_overrides_v1",value).apply()
+
+    /** Resolved textless season posters, so the rail does not re-ask TMDb on every open. */
+    var seasonPostersJson:String?
+        get()=prefs.getString("season_posters_v1",null)
+        set(value)=prefs.edit().putString("season_posters_v1",value).apply()
     var setupComplete:Boolean
         get()=prefs.getBoolean("setup_1_complete",false)
         set(value)=prefs.edit().putBoolean("setup_1_complete",value).apply()

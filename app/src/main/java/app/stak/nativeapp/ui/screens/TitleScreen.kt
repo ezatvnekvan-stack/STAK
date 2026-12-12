@@ -68,6 +68,8 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -150,6 +152,8 @@ fun TitleScreen(
     var showParental by remember { mutableStateOf(false) }
     // Which season is unfolded under the rail; null means every season is collapsed.
     var expandedSeason by androidx.compose.runtime.saveable.rememberSaveable(item.mediaKey){ mutableStateOf<Int?>(null) }
+    // Which image the artwork picker is editing: the title, one season, or one episode still.
+    var artworkRequest by remember(item.mediaKey){ mutableStateOf<ArtworkRequest?>(null) }
     var showAutoAdd by remember { mutableStateOf(false) }
     var showMovieAutoAdd by remember { mutableStateOf(false) }
     var trailerOpen by remember(item.mediaKey){mutableStateOf(false)}
@@ -229,6 +233,7 @@ fun TitleScreen(
                     onBack = onBack,
                     topInset = topInset,
                     image = heroImage,
+                    onArtworkLongPress = { artworkRequest = ArtworkRequest() },
                     metadataLoading = viewModel.loading.collectAsState().value,
                     ratingsLoading = viewModel.ratingsLoaded.collectAsState().value.not(),
                     scrollState = scroll
@@ -301,23 +306,24 @@ fun TitleScreen(
                         SeasonRail(
                             cards = data?.seasonCards.orEmpty(),
                             showPoster = media.poster,
-                            episodeRuntimeMinutes = data?.episodeRuntimeMinutes,
                             selectedSeason = selectedSeason,
-                            expandedSeason = expandedSeason
-                        ){ season->
-                            expandedSeason=if(expandedSeason==season)null else season
-                            if(season!=selectedSeason){restoredSeason=season;viewModel.selectSeason(season)}
-                        }
+                            expandedSeason = expandedSeason,
+                            onSelect = { season->
+                                expandedSeason=if(expandedSeason==season)null else season
+                                if(season!=selectedSeason){restoredSeason=season;viewModel.selectSeason(season)}
+                            },
+                            onArtwork = { season -> artworkRequest = ArtworkRequest(season = season) }
+                        )
                         SeasonEpisodesInline(
                             visible = expandedSeason!=null,
                             season = data?.seasonCards?.firstOrNull{it.number==expandedSeason},
                             episodes = seasonEpisodes,
                             loading = seasonLoading,
                             failed = seasonError!=null,
-                            onRetry = { expandedSeason?.let{viewModel.selectSeason(it)} }
-                        ){ episode->
-                            viewModel.selectEpisode(episode);episodeDialog=episode
-                        }
+                            onRetry = { expandedSeason?.let{viewModel.selectSeason(it)} },
+                            onEpisodeArtwork = { episode -> artworkRequest = ArtworkRequest(season = episode.season, episode = episode) },
+                            onEpisode = { episode-> viewModel.selectEpisode(episode);episodeDialog=episode }
+                        )
                     }
                 }
             }
@@ -352,6 +358,22 @@ fun TitleScreen(
     if (showSources) FindSourcesSheet(media, episodes, viewModel, onDismiss = { showSources = false }, onOpenSettings = onOpenSourceSettings, onOpenLibrary = onOpenTorbox)
     if (showParental) data?.parental?.let { guide -> ParentalGuideSheet(guide) { showParental = false } }
 
+    artworkRequest?.let { request ->
+        val tmdbId = data?.item?.id?.removePrefix("tmdb:")?.takeIf { it.matches(Regex("\\d+")) }
+        if (tmdbId != null && app.stak.nativeapp.data.artwork.ArtworkImages.available()) {
+            ArtworkSheet(
+                title = media.name,
+                tmdbId = tmdbId,
+                isSeries = media.isSeries,
+                season = request.season,
+                episode = request.episode?.episode,
+                currentUrl = { kind -> currentArtwork(data, media, kind, request.season, request.episode?.episode) },
+                onPick = { kind, url -> viewModel.setArtwork(kind, url, request.season, request.episode?.episode) },
+                onDismiss = { artworkRequest = null }
+            )
+        }
+    }
+
     if (showAutoAdd) AutoAddSheet(media, data?.seasons.orEmpty().ifEmpty { listOf(1) }, onDismiss = { showAutoAdd = false }, onOpenSettings = onOpenSettings)
     if (showMovieAutoAdd) AutoAddMovieSheet(media, onDismiss = { showMovieAutoAdd = false }, onOpenSettings = onOpenSettings)
 
@@ -361,7 +383,8 @@ fun TitleScreen(
 private fun TitleHero(
     media:MediaItem,details:TitleDetails?,onBack:()->Unit,topInset:androidx.compose.ui.unit.Dp,image:String?,
     metadataLoading:Boolean=false,ratingsLoading:Boolean=false,
-    scrollState:androidx.compose.foundation.lazy.LazyListState?=null
+    scrollState:androidx.compose.foundation.lazy.LazyListState?=null,
+    onArtworkLongPress:()->Unit={}
 ){
     val imageHeight=app.stak.nativeapp.ui.components.detailArtworkHeight(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp).dp
     val reduced=LocalReducedMotion.current
@@ -417,7 +440,15 @@ private fun TitleHero(
         // Vignette over the same height; it ends at zero, so it cannot draw an edge.
         Box(Modifier.fillMaxWidth().height(artHeight).background(Brush.verticalGradient(0f to Color.Black.copy(alpha=.10f),.4f to Color.Transparent,1f to Color.Transparent)))
         Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally){
-            Box(Modifier.fillMaxWidth().height(imageHeight).testTag("detail-hero-artwork")){
+            Box(
+                Modifier.fillMaxWidth().height(imageHeight)
+                    // Long press only: no ripple and no click, so scrolling and the back button keep
+                    // their behaviour while any held touch opens the artwork picker.
+                    .pointerInput(onArtworkLongPress){
+                        detectTapGestures(onLongPress = { onArtworkLongPress() })
+                    }
+                    .testTag("detail-hero-artwork")
+            ){
                 app.stak.nativeapp.ui.components.StakIconButton(onBack,Modifier.align(Alignment.TopStart).padding(start=12.dp,top=topInset+8.dp)){
                     Icon(Icons.AutoMirrored.Filled.ArrowBack,"Back",tint=StakText,modifier=Modifier.size(21.dp))
                 }
@@ -462,3 +493,20 @@ internal fun runtimeMinutes(raw: String): String {
     return if (total > 0) "$total min" else raw
 }
 
+/** Which image the artwork picker edits: the title itself, one season, or one episode still. */
+private data class ArtworkRequest(val season: Int? = null, val episode: app.stak.nativeapp.data.Episode? = null)
+
+/** The image a slot shows right now, so the picker can tick it and reset back to it. */
+private fun currentArtwork(
+    details: app.stak.nativeapp.data.TitleDetails?,
+    media: app.stak.nativeapp.data.MediaItem,
+    kind: app.stak.nativeapp.data.artwork.ArtworkKind,
+    season: Int?,
+    episode: Int?
+): String? = when (kind) {
+    app.stak.nativeapp.data.artwork.ArtworkKind.Poster -> details?.item?.poster ?: media.poster
+    app.stak.nativeapp.data.artwork.ArtworkKind.Backdrop -> details?.item?.cinematicArtwork ?: details?.item?.background
+    app.stak.nativeapp.data.artwork.ArtworkKind.Logo -> details?.logo ?: media.logo
+    app.stak.nativeapp.data.artwork.ArtworkKind.SeasonPoster -> details?.seasonCards?.firstOrNull { it.number == season }?.poster
+    app.stak.nativeapp.data.artwork.ArtworkKind.Still -> details?.episodes?.firstOrNull { it.season == season && it.episode == episode }?.image
+}

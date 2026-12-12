@@ -2,6 +2,7 @@
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -33,7 +34,8 @@ import app.stak.nativeapp.data.net.text
  */
 @Composable fun DetailEpisodeRail(
     episodes: List<Episode>,
-    onOpen: (Episode) -> Unit
+    onOpen: (Episode) -> Unit,
+    onLongPress: ((Episode) -> Unit)? = null
 ) {
     if (episodes.isEmpty()) return
     val listState = rememberLazyListState()
@@ -48,15 +50,16 @@ import app.stak.nativeapp.data.net.text
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         items(episodes, key = { "${it.season}:${it.episode}" }) { episode ->
-            EpisodeCard(episode) { onOpen(episode) }
+            EpisodeCard(episode, { onOpen(episode) }, onLongPress?.let { press -> { press(episode) } })
         }
     }
 }
 
-@Composable internal fun EpisodeCard(episode: Episode, onClick: () -> Unit) {
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable internal fun EpisodeCard(episode: Episode, onClick: () -> Unit, onLongPress: (() -> Unit)? = null) {
     Column(
         Modifier.width(190.dp)
-            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .combinedClickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick, onLongClick = onLongPress)
             .testTag("episode-card-${episode.season}-${episode.episode}")
             .padding(bottom = 2.dp)
     ) {

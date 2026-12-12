@@ -86,12 +86,6 @@ internal class DirectTitleMetadata(
                             episodeCount = row.number("episode_count")?.toInt()?.takeIf { it > 0 }
                         )
                     },
-                    // An average episode length for the total runtime under each season. TMDb leaves
-                    // episode_run_time empty for some shows (Silo, for one), which used to drop the
-                    // runtime line entirely; the last aired episode's runtime is the same number.
-                    episodeRuntimeMinutes = data.getAsJsonArray("episode_run_time")?.firstOrNull()
-                        ?.let { runCatching { it.asInt }.getOrNull() }?.takeIf { it > 0 }
-                        ?: data.objectOrNull("last_episode_to_air")?.number("runtime")?.toInt()?.takeIf { it > 0 },
                     originalTitle = data.text("original_title") ?: data.text("original_name"),
                     originalLanguage = data.text("original_language"),
                     originCountry = data.getAsJsonArray("origin_country")?.mapNotNull { runCatching { it.asString }.getOrNull() }.orEmpty())

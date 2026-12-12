@@ -144,8 +144,7 @@ data class TitleDetails(
     val letterboxdVotes: Int? = null,
     val awards: String? = null,
     val parental: ParentalGuide? = null,
-    val seasonCards: List<SeasonCard> = emptyList(),
-    val episodeRuntimeMinutes: Int? = null
+    val seasonCards: List<SeasonCard> = emptyList()
 )
 
 /** One season as the rail shows it: its own poster and the episode count. */

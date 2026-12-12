@@ -2,31 +2,22 @@ package app.stak.nativeapp.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import app.stak.nativeapp.data.artwork.ArtworkKind
+import app.stak.nativeapp.data.artwork.artworkKey
 import app.stak.nativeapp.ui.screens.seasonLabel
 import app.stak.nativeapp.ui.screens.seasonMeta
 
 class SeasonMetaTest {
-    @Test fun countAndRuntimeShareOneShortLine() {
-        val card = SeasonCard(number = 2, name = "Season 2", episodeCount = 10)
-        assertEquals("10 eps · 8h 20m", seasonMeta(card, 50))
+    @Test fun theRailShowsOnlyTheEpisodeCount() {
+        assertEquals("9 eps", seasonMeta(SeasonCard(number = 1, name = "Season 1", episodeCount = 9)))
+        assertEquals("10 eps", seasonMeta(SeasonCard(number = 2, name = "Season 2", episodeCount = 10)))
+        // No score and no runtime: a season average read as an unexplained number on a poster rail.
+        assertEquals("1 ep", seasonMeta(SeasonCard(number = 0, name = "Specials", episodeCount = 1)))
     }
 
-    @Test fun aSingleEpisodeUsesTheSingular() {
-        val card = SeasonCard(number = 0, name = "Specials", episodeCount = 1)
-        assertEquals("1 ep · 1h 5m", seasonMeta(card, 65))
-    }
-
-    @Test fun shortSeasonsPrintMinutesOnly() {
-        val card = SeasonCard(number = 3, name = "Season 3", episodeCount = 2)
-        assertEquals("2 eps · 40m", seasonMeta(card, 20))
-    }
-
-    @Test fun missingValuesAreSimplyAbsent() {
-        // No episode count means no line at all, not "0 episodes".
-        assertEquals("", seasonMeta(SeasonCard(number = 1, name = "Season 1"), 50))
-        // No average runtime means no total: never invent hours.
-        assertEquals("10 eps", seasonMeta(SeasonCard(number = 2, name = "Season 2", episodeCount = 10), null))
-        assertEquals("10 eps", seasonMeta(SeasonCard(number = 2, name = "Season 2", episodeCount = 10), 0))
+    @Test fun aMissingCountLeavesTheLineEmpty() {
+        assertEquals("", seasonMeta(SeasonCard(number = 1, name = "Season 1")))
+        assertEquals("", seasonMeta(SeasonCard(number = 1, name = "Season 1", episodeCount = 0)))
     }
 
     @Test fun thePosterLabelNamesTheSeason() {
@@ -35,9 +26,11 @@ class SeasonMetaTest {
         assertEquals("SPECIALS", seasonLabel(0))
     }
 
-    @Test fun theLineStaysShortEnoughForATile() {
-        // A 96 dp tile holds about 16 monospaced characters; the longest honest line must fit.
-        val longest = SeasonCard(number = 12, name = "Season 12", episodeCount = 24)
-        assertEquals("24 eps · 20h", seasonMeta(longest, 50).takeIf { it.length <= 16 } ?: "too long")
+    @Test fun artworkKeysStayStableForBackups() {
+        assertEquals("poster|tt123", artworkKey(ArtworkKind.Poster, "tt123"))
+        assertEquals("backdrop|tt123", artworkKey(ArtworkKind.Backdrop, "tt123"))
+        assertEquals("logo|tt123", artworkKey(ArtworkKind.Logo, "tt123"))
+        assertEquals("season|tt123|2", artworkKey(ArtworkKind.SeasonPoster, "tt123", season = 2))
+        assertEquals("still|tt123|2|5", artworkKey(ArtworkKind.Still, "tt123", season = 2, episode = 5))
     }
 }

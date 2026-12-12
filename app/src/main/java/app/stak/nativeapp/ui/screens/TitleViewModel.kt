@@ -7,6 +7,7 @@ import app.stak.nativeapp.data.net.sourceIdentity
 import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.catalog.MediaRepository
 import app.stak.nativeapp.data.TitleDetails
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -66,6 +67,10 @@ class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisitio
     val seasonError:StateFlow<String?> = _seasonError
     private var detailToken = 0
     private var detailJob: kotlinx.coroutines.Job? = null
+    private var seasonArtJob: kotlinx.coroutines.Job? = null
+    // The image each slot showed before the owner overrode it, so RESET restores the provider's
+    // own choice instead of freezing on the override.
+    private val originalArtwork = mutableMapOf<String, String?>()
     private var gridJob: kotlinx.coroutines.Job? = null
     private val _gridLoading = MutableStateFlow(false)
     val gridLoading: StateFlow<Boolean> = _gridLoading
@@ -83,6 +88,7 @@ class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisitio
         val token = ++detailToken
         searchFinishedAt=0L;searchFingerprint=""
         seasonGeneration++;ratingsJob?.cancel();seasonJob?.cancel();loadedSeasons.clear();_seasonLoading.value=false;_seasonError.value=null
+        seasonArtJob?.cancel();originalArtwork.clear()
         remoteJob?.cancel();_remoteWatched.value=emptyMap()
         sourceToken++
         sourceJob?.cancel()
@@ -103,7 +109,9 @@ class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisitio
             runCatching { detailsLoader(type, id) }
                 .onSuccess {
                     if (token != detailToken) return@onSuccess
-                    _detail.value = it.copy(item=it.item.copy(poster=it.item.poster ?: source?.poster,background=it.item.background ?: source?.background,cinematicArtwork=it.item.cinematicArtwork ?: source?.cinematicArtwork),logo=it.logo ?: source?.logo)
+                    val loadedDetails = it.copy(item=it.item.copy(poster=it.item.poster ?: source?.poster,background=it.item.background ?: source?.background,cinematicArtwork=it.item.cinematicArtwork ?: source?.cinematicArtwork),logo=it.logo ?: source?.logo)
+                    _detail.value = applyStoredArtwork(loadedDetails)
+                    startSeasonPosterLookup(loadedDetails, token)
                     loadedSeasons.addAll(it.episodes.map { ep -> ep.season })
                     _season.value = titleInitialSeason(source?.season,it.seasons)
                     _episode.value = titleInitialEpisode(it.episodes,_season.value,preferredEpisode)
@@ -130,6 +138,108 @@ class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisitio
                 }
                 .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; if (token == detailToken) _error.value = "Could not load this title. Check the metadata settings and retry." }
             if (token == detailToken) _loading.value = false
+        }
+    }
+
+    // ---- artwork: the owner's own picks, and textless season posters ----
+
+    private fun overrides() = app.stak.nativeapp.data.artwork.ArtworkStore
+
+    private fun slotUrl(current: TitleDetails, kind: app.stak.nativeapp.data.artwork.ArtworkKind, season: Int?, episode: Int?): String? =
+        when (kind) {
+            app.stak.nativeapp.data.artwork.ArtworkKind.Poster -> current.item.poster
+            app.stak.nativeapp.data.artwork.ArtworkKind.Backdrop -> current.item.cinematicArtwork ?: current.item.background
+            app.stak.nativeapp.data.artwork.ArtworkKind.Logo -> current.logo ?: current.item.logo
+            app.stak.nativeapp.data.artwork.ArtworkKind.SeasonPoster -> current.seasonCards.firstOrNull { it.number == season }?.poster
+            app.stak.nativeapp.data.artwork.ArtworkKind.Still -> current.episodes.firstOrNull { it.season == season && it.episode == episode }?.image
+        }
+
+    /** Re-applies every stored choice over freshly loaded metadata. */
+    private fun applyStoredArtwork(details: TitleDetails): TitleDetails {
+        val store = overrides()
+        val key = details.item.mediaKey
+        fun pick(kind: app.stak.nativeapp.data.artwork.ArtworkKind, current: String?, season: Int? = null, episode: Int? = null): String? {
+            val slot = app.stak.nativeapp.data.artwork.artworkKey(kind, key, season, episode)
+            val chosen = store.get(slot) ?: return current
+            originalArtwork.putIfAbsent(slot, current)
+            return chosen
+        }
+        val poster = pick(app.stak.nativeapp.data.artwork.ArtworkKind.Poster, current = details.item.poster)
+        val backdrop = pick(app.stak.nativeapp.data.artwork.ArtworkKind.Backdrop, current = details.item.cinematicArtwork ?: details.item.background)
+        val logo = pick(app.stak.nativeapp.data.artwork.ArtworkKind.Logo, current = details.logo ?: details.item.logo)
+        return details.copy(
+            item = details.item.copy(poster = poster, cinematicArtwork = backdrop, logo = logo),
+            logo = logo,
+            seasonCards = details.seasonCards.map { card ->
+                pick(app.stak.nativeapp.data.artwork.ArtworkKind.SeasonPoster, current = card.poster, season = card.number)
+                    ?.let { card.copy(poster = it) } ?: card
+            },
+            episodes = details.episodes.map { ep ->
+                pick(app.stak.nativeapp.data.artwork.ArtworkKind.Still, current = ep.image, season = ep.season, episode = ep.episode)
+                    ?.let { ep.copy(image = it) } ?: ep
+            }
+        )
+    }
+
+    /** A null url clears the choice and hands the slot back to the provider. */
+    fun setArtwork(kind: app.stak.nativeapp.data.artwork.ArtworkKind, url: String?, season: Int? = null, episode: Int? = null) {
+        val current = _detail.value ?: return
+        val slot = app.stak.nativeapp.data.artwork.artworkKey(kind, current.item.mediaKey, season, episode)
+        if (slot !in originalArtwork) originalArtwork[slot] = slotUrl(current, kind, season, episode)
+        overrides().put(slot, url)
+        val value = if (url == null) originalArtwork[slot] else url
+        _detail.value = when (kind) {
+            app.stak.nativeapp.data.artwork.ArtworkKind.Poster ->
+                current.copy(item = current.item.copy(poster = value ?: current.item.poster))
+            app.stak.nativeapp.data.artwork.ArtworkKind.Backdrop ->
+                current.copy(item = current.item.copy(cinematicArtwork = value ?: current.item.background))
+            app.stak.nativeapp.data.artwork.ArtworkKind.Logo ->
+                current.copy(logo = value ?: current.item.logo, item = current.item.copy(logo = value ?: current.item.logo))
+            app.stak.nativeapp.data.artwork.ArtworkKind.SeasonPoster ->
+                current.copy(seasonCards = current.seasonCards.map { if (it.number == season) it.copy(poster = value ?: it.poster) else it })
+            app.stak.nativeapp.data.artwork.ArtworkKind.Still ->
+                current.copy(episodes = current.episodes.map { if (it.season == season && it.episode == episode) it.copy(image = value ?: it.image) else it })
+        }
+    }
+
+    /**
+     * Season posters in the rail should be textless, but `/tv/{id}` only carries the titled default,
+     * so each season is asked once and the answer is cached for a week. A season the owner already
+     * chose is never touched.
+     */
+    private fun startSeasonPosterLookup(details: TitleDetails, token: Int) {
+        if (!details.item.isSeries || details.seasonCards.isEmpty()) return
+        if (!app.stak.nativeapp.data.artwork.ArtworkImages.available()) return
+        val tmdbId = details.item.id.removePrefix("tmdb:").takeIf { it.matches(Regex("\\d+")) } ?: return
+        val mediaKey = details.item.mediaKey
+        val store = overrides()
+        val cache = app.stak.nativeapp.data.artwork.SeasonPosterCache(NativeRuntime.settings)
+        seasonArtJob?.cancel()
+        seasonArtJob = viewModelScope.launch {
+            val seasons = details.seasonCards.map { it.number }
+                .filter { store.get(app.stak.nativeapp.data.artwork.artworkKey(app.stak.nativeapp.data.artwork.ArtworkKind.SeasonPoster, mediaKey, season = it)) == null }
+            seasons.forEach { season ->
+                cache.get(tmdbId, season)?.let { patchSeasonPoster(token, season, it) }
+            }
+            val pending = seasons.filter { !cache.fresh(tmdbId, it) }
+            for (chunk in pending.chunked(2)) {
+                kotlinx.coroutines.coroutineScope {
+                    chunk.map { season ->
+                        async {
+                            val url = app.stak.nativeapp.data.artwork.ArtworkImages.textlessSeasonPoster(tmdbId, season)
+                            cache.remember(tmdbId, season, url)
+                            season to url
+                        }
+                    }.map { it.await() }.forEach { pair -> pair.second?.let { patchSeasonPoster(token, pair.first, it) } }
+                }
+            }
+        }
+    }
+
+    private fun patchSeasonPoster(token: Int, season: Int, url: String) {
+        if (token != detailToken) return
+        _detail.value = _detail.value?.let { current ->
+            current.copy(seasonCards = current.seasonCards.map { if (it.number == season) it.copy(poster = url) else it })
         }
     }
 

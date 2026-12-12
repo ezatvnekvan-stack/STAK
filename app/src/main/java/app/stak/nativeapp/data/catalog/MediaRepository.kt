@@ -11,6 +11,7 @@ import app.stak.nativeapp.data.JellyfinItemDto
 import app.stak.nativeapp.data.library.jellyfinMediaItem
 import app.stak.nativeapp.data.MediaDto
 import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.artwork.withArtworkOverrides
 import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.net.DirectCatalog
 import app.stak.nativeapp.data.net.DirectDiscovery
@@ -189,7 +190,7 @@ fun MediaDto.toMedia(fallbackType: String = "movie"): MediaItem {
         tmdbRating = tmdbRating,
         genres = genres.genreNames(),
         releaseInfo = releaseInfo ?: year
-    )
+    ).withArtworkOverrides()
 }
 
 fun TitleDto.toMedia(fallbackType: String = "movie"): MediaItem {
@@ -208,7 +209,7 @@ fun TitleDto.toMedia(fallbackType: String = "movie"): MediaItem {
         tmdbRating = tmdbRating,
         genres = genres.genreNames(),
         releaseInfo = releaseInfo ?: year
-    )
+    ).withArtworkOverrides()
 }
 
 fun TrackingDto.toMedia(): MediaItem = MediaItem(

@@ -1,3 +1,14 @@
+# 1.22.0 (code147) - KEPVALASZTO ES TEXTLESS EVADPOSZTEREK
+
+App only, local (nothing is written to Jellyfin).
+
+- **Season rail tisztult**: a poszterekrol lekerult a `SEASON 1` / `SPECIALS` felirat es az alsó scrim, a piros kiválasztas-keret is megszunt. A poszter mar tiszta artwork; a nev es a `9 eps` a kep alatt olvashato, a nyitott evadot a blokk fejlece nevezi meg (`SEASON 1 · 9 EPS`).
+- **Runtime kikerult** a season metabol (csak epizodszam maradt), es vele a `episodeRuntimeMinutes` mezo is.
+- **Textless evad-poszterek**: a rail minden evadhoz a TMDb textless poszteret keresi (`/tv/{id}/season/{n}/images`), a legtobb szavazatu/legnagyobbat valasztja; het napig cache-elve, a "nincs textless" valasz is. Ha nincs, marad a feliratos, ha az sincs, a halvanyitott sorozat-poszter.
+- **Kepvalaszto**: hosszu nyomas a hero artworkre, egy evad-poszterre vagy egy epizodkartyara -> `ARTWORK` lap. Fulek: `POSTER / BACKDROP / LOGO` (+ `SEASON n` / `Enn STILL`). Szuro: `ALL / EN / TEXTLESS`, 3 oszlopos racs, a jelenlegi kepen pipa, `RESET` a provider valasztasahoz.
+- Barmely kepre valtva a hero, a kartyak (Home, Library, Search, Discover) es az evadok azonnal azt mutatjak; a valasztas a keszuleken marad (`artwork_overrides_v1`) es bekerul a felho-mentesbe.
+- Tesztek: `SeasonMetaTest` az uj meta formatumra es a stabil artwork kulcsokra.
+
 # 1.21.3 (code146) - SEASON RAIL, LENYILO EPIZODOK
 
 App only.
