@@ -215,12 +215,9 @@ fun TitleScreen(
             paused=scroll.isScrollInProgress||showSources||trailerOpen||episodeDialog!=null,
             modifier=Modifier.recordGlassSource(backgroundSource,backgroundView){titlePalette.glow}
         )
-        Column(Modifier.fillMaxSize()) {
-        androidx.compose.animation.AnimatedVisibility(visible=showHeader,enter=androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(if(app.stak.nativeapp.ui.components.LocalReducedMotion.current)0 else StakMotion.Standard)),exit=androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(if(app.stak.nativeapp.ui.components.LocalReducedMotion.current)0 else StakMotion.Quick))){
-            Column(Modifier.padding(top=topInset)){DetailHeader(media.name,chromeHaze,onBack)}
-        }
+        Box(Modifier.fillMaxSize()) {
         LazyColumn(
-            state=scroll,modifier = Modifier.fillMaxWidth().weight(1f).testTag("detail-content"),
+            state=scroll,modifier = Modifier.fillMaxSize().testTag("detail-content"),
             contentPadding = PaddingValues(bottom = 40.dp)
         ) {
             item(key="hero",contentType="hero") {
@@ -313,6 +310,16 @@ fun TitleScreen(
             item(key="extras",contentType="extras") { TitleExtras(data, media, onOpenTitle) }
 
         }
+        // Overlay, not a sibling in the column: showing or hiding the header cannot shift
+        // the page by its own height.
+        androidx.compose.animation.AnimatedVisibility(
+            visible=showHeader,
+            modifier=Modifier.align(androidx.compose.ui.Alignment.TopCenter),
+            enter=androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(if(app.stak.nativeapp.ui.components.LocalReducedMotion.current)0 else StakMotion.Standard)),
+            exit=androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(if(app.stak.nativeapp.ui.components.LocalReducedMotion.current)0 else StakMotion.Quick))
+        ){
+            Column(Modifier.padding(top=topInset)){DetailHeader(media.name,chromeHaze,onBack)}
+        }
 
         }
 
@@ -369,9 +376,12 @@ private fun TitleHero(
                         }
                         val p=(raw/limit).coerceIn(0f,1f)
                         val eased=p*p*(3-2*p)
-                        scaleX=1f-eased*.10f; scaleY=1f-eased*.10f
-                        translationY=-eased*limit*.16f
-                        alpha=1f-eased*.68f
+                        // Parallax zoom: the artwork grows under a fixed top edge while the
+                        // page scrolls over it, so the hero feels deeper rather than smaller.
+                        transformOrigin=androidx.compose.ui.graphics.TransformOrigin(.5f,0f)
+                        scaleX=1f+eased*.32f; scaleY=1f+eased*.32f
+                        translationY=-eased*limit*.10f
+                        alpha=1f-eased*.45f
                     }
                     .drawWithContent{
                         drawContent()
@@ -413,9 +423,9 @@ private fun TitleHero(
                         }
                         val p=(raw/limit).coerceIn(0f,1f)
                         val eased=p*p*(3-2*p)
-                        scaleX=1f-eased*.34f; scaleY=1f-eased*.34f
-                        translationY=-eased*limit*.10f
-                        alpha=1f-eased*1.05f
+                        scaleX=1f-eased*.16f; scaleY=1f-eased*.16f
+                        translationY=-eased*limit*.18f
+                        alpha=1f-eased*1.45f
                     }
                 Box(brandLayer,contentAlignment=Alignment.Center){
                     // Only the logo appears; the title is never drawn first and swapped later.

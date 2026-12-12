@@ -1,3 +1,11 @@
+# 1.21.0 (code143) - HERO PARALLAX ZOOM, UGRASTALAN FEJLEC
+
+App only.
+
+- **Hero animacio B**: a felső artwork a gorgetesre **közelít** (1 -> 1.32, a felső élhez horgonyozva), lejjebb csuszik es 0.55-re halvanyul, a logo felfele emelkedik es 70% korul eltunik. Minden ertek `graphicsLayer`-ben olvasodik, gorgetes kozben nincs recomposition.
+- **Fejléc-ugras javitva**: a fejléc mar nem a layoutban ul a lista felett, hanem **overlay** a listát tartalmazo Box tetejen - megjeleneskor es eltuneskor sem tol el semmit.
+- Reduced motion eseten minden azonnali allapot.
+
 # 1.20.9 (code142) - PARENTAL SHEET, HERO SCROLL ANIMACIO
 
 App only.
