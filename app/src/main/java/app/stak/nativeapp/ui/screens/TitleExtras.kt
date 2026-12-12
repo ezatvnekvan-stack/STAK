@@ -118,7 +118,7 @@ import app.stak.nativeapp.data.catalog.ImdbRating
     person?.let { p -> PersonSheet(p, onDismiss = { person = null }, onOpenTitle = { person = null; onOpenTitle(it) }) }
 }
 
-@Composable private fun ExtrasHeadingRow(title:String, action:String?, onAction:(()->Unit)?){
+@Composable internal fun ExtrasHeadingRow(title:String, action:String?, onAction:(()->Unit)?){
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
         Text(title.uppercase(),fontFamily=DisplayFont,fontWeight=FontWeight.ExtraBold,fontSize=14.sp,letterSpacing=1.4.sp,color=StakText)
         if(action!=null){

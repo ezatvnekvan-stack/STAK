@@ -1,4 +1,4 @@
-package app.stak.nativeapp.ui.screens
+﻿package app.stak.nativeapp.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -53,7 +53,7 @@ import app.stak.nativeapp.data.net.text
     }
 }
 
-@Composable private fun EpisodeCard(episode: Episode, onClick: () -> Unit) {
+@Composable internal fun EpisodeCard(episode: Episode, onClick: () -> Unit) {
     Column(
         Modifier.width(190.dp)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
@@ -96,7 +96,7 @@ import app.stak.nativeapp.data.net.text
         val meta = listOfNotNull(
             episode.runtime?.takeIf { it.isNotBlank() },
             if (episode.progress > 0f && !episode.watched) "In progress" else null
-        ).joinToString(" · ")
+        ).joinToString(" Â· ")
         if (meta.isNotEmpty()) {
             Spacer(Modifier.height(2.dp))
             Text(meta, fontFamily = TextFont, fontSize = 9.sp, lineHeight = 11.sp, color = StakTextMuted, maxLines = 1)

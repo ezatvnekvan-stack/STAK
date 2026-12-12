@@ -143,7 +143,19 @@ data class TitleDetails(
     val letterboxd: Double? = null,
     val letterboxdVotes: Int? = null,
     val awards: String? = null,
-    val parental: ParentalGuide? = null
+    val parental: ParentalGuide? = null,
+    val seasonCards: List<SeasonCard> = emptyList(),
+    val episodeRuntimeMinutes: Int? = null
+)
+
+/** One season as the grid shows it: its own poster, the episode count and the average score. */
+@Immutable data class SeasonCard(
+    val number: Int,
+    val name: String,
+    val poster: String? = null,
+    val episodeCount: Int? = null,
+    val rating: Double? = null,
+    val airDate: String? = null
 )
 
 /**

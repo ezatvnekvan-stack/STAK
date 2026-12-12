@@ -1,3 +1,13 @@
+# 1.21.2 (code145) - SEASON POSZTER RACS
+
+App only.
+
+- A SEASONS blokk **kétoszlopos poszter-rács**: minden évadnak a saját TMDb posztere (w342), alatta a név es a meta sor: `10 episodes · 8h 20m · 8.7`.
+- Koppintasra a szezon **sheetben** nyilik (epizod-rail, skeleton a toltes alatt), az epizodra koppintva a meglevo epizod-lap jon.
+- Ha egy evadnak nincs sajat posztere, a sorozat poszter + `S2` badge a fallback; a kivalasztott evad 2 dp accent keretet kap.
+- A show `episode_run_time` atlagabol szamolt teljes hossz (a pontos osszeg a betoltott epizodokbol jon).
+- Uj teszt: `SeasonMetaTest` (4 eset).
+
 # 1.21.1 (code144) - 120 HZ KERES A KIJELZOTOL
 
 App only.

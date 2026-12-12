@@ -148,6 +148,7 @@ fun TitleScreen(
     var synopsisExpanded by androidx.compose.runtime.saveable.rememberSaveable(item.mediaKey) { mutableStateOf(false) }
     var showSources by remember { mutableStateOf(false) }
     var showParental by remember { mutableStateOf(false) }
+    var showSeasonSheet by remember { mutableStateOf(false) }
     var showAutoAdd by remember { mutableStateOf(false) }
     var showMovieAutoAdd by remember { mutableStateOf(false) }
     var trailerOpen by remember(item.mediaKey){mutableStateOf(false)}
@@ -293,16 +294,19 @@ fun TitleScreen(
             }
             if(media.isSeries&&!data?.seasons.isNullOrEmpty()){
                 item(key="season-control",contentType="season-control"){
-                    Column(Modifier.padding(horizontal=16.dp).padding(top=26.dp,bottom=8.dp)){
-                        DetailSeasonSelector(data?.seasons.orEmpty(),selectedSeason,seasonEpisodes,seasonLoading,
-                            {season->restoredSeason=season;viewModel.selectSeason(season)})
+                    Column(Modifier.padding(horizontal=16.dp).padding(top=26.dp)){
+                        ExtrasHeadingRow("Seasons",null,null)
+                        SeasonCardGrid(
+                            cards = data?.seasonCards.orEmpty(),
+                            showPoster = media.poster,
+                            episodeRuntimeMinutes = data?.episodeRuntimeMinutes,
+                            selectedSeason = selectedSeason
+                        ){ season->
+                            restoredSeason=season
+                            viewModel.selectSeason(season)
+                            showSeasonSheet=true
+                        }
                         if(seasonError!=null)StakButton("Retry season",{viewModel.selectSeason(selectedSeason)})
-                        if(!seasonLoading&&seasonError==null&&seasonEpisodes.isEmpty())Text("No episodes available for this season.",Modifier.padding(vertical=12.dp),fontFamily=TextFont,fontSize=13.sp,color=StakTextMuted)
-                    }
-                }
-                item(key="episode-rail",contentType="episode-rail"){
-                    DetailEpisodeRail(seasonEpisodes){
-                        viewModel.selectEpisode(it);episodeDialog=it
                     }
                 }
             }
@@ -336,6 +340,14 @@ fun TitleScreen(
 
     if (showSources) FindSourcesSheet(media, episodes, viewModel, onDismiss = { showSources = false }, onOpenSettings = onOpenSourceSettings, onOpenLibrary = onOpenTorbox)
     if (showParental) data?.parental?.let { guide -> ParentalGuideSheet(guide) { showParental = false } }
+    if (showSeasonSheet) SeasonEpisodesSheet(
+        season = data?.seasonCards?.firstOrNull { it.number == selectedSeason },
+        episodes = seasonEpisodes,
+        loading = seasonLoading,
+        media = media,
+        onEpisode = { episode -> showSeasonSheet = false; viewModel.selectEpisode(episode); episodeDialog = episode },
+        onDismiss = { showSeasonSheet = false }
+    )
 
     if (showAutoAdd) AutoAddSheet(media, data?.seasons.orEmpty().ifEmpty { listOf(1) }, onDismiss = { showAutoAdd = false }, onOpenSettings = onOpenSettings)
     if (showMovieAutoAdd) AutoAddMovieSheet(media, onDismiss = { showMovieAutoAdd = false }, onOpenSettings = onOpenSettings)
