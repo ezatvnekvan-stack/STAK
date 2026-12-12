@@ -148,7 +148,8 @@ fun TitleScreen(
     var synopsisExpanded by androidx.compose.runtime.saveable.rememberSaveable(item.mediaKey) { mutableStateOf(false) }
     var showSources by remember { mutableStateOf(false) }
     var showParental by remember { mutableStateOf(false) }
-    var showSeasonSheet by remember { mutableStateOf(false) }
+    // Which season is unfolded under the rail; null means every season is collapsed.
+    var expandedSeason by androidx.compose.runtime.saveable.rememberSaveable(item.mediaKey){ mutableStateOf<Int?>(null) }
     var showAutoAdd by remember { mutableStateOf(false) }
     var showMovieAutoAdd by remember { mutableStateOf(false) }
     var trailerOpen by remember(item.mediaKey){mutableStateOf(false)}
@@ -294,19 +295,29 @@ fun TitleScreen(
             }
             if(media.isSeries&&!data?.seasons.isNullOrEmpty()){
                 item(key="season-control",contentType="season-control"){
-                    Column(Modifier.padding(horizontal=16.dp).padding(top=26.dp)){
-                        ExtrasHeadingRow("Seasons",null,null)
-                        SeasonCardGrid(
+                    Column(Modifier.fillMaxWidth().padding(top=26.dp)){
+                        Box(Modifier.padding(horizontal=16.dp)){ExtrasHeadingRow("Seasons",null,null)}
+                        Spacer(Modifier.height(12.dp))
+                        SeasonRail(
                             cards = data?.seasonCards.orEmpty(),
                             showPoster = media.poster,
                             episodeRuntimeMinutes = data?.episodeRuntimeMinutes,
-                            selectedSeason = selectedSeason
+                            selectedSeason = selectedSeason,
+                            expandedSeason = expandedSeason
                         ){ season->
-                            restoredSeason=season
-                            viewModel.selectSeason(season)
-                            showSeasonSheet=true
+                            expandedSeason=if(expandedSeason==season)null else season
+                            if(season!=selectedSeason){restoredSeason=season;viewModel.selectSeason(season)}
                         }
-                        if(seasonError!=null)StakButton("Retry season",{viewModel.selectSeason(selectedSeason)})
+                        SeasonEpisodesInline(
+                            visible = expandedSeason!=null,
+                            season = data?.seasonCards?.firstOrNull{it.number==expandedSeason},
+                            episodes = seasonEpisodes,
+                            loading = seasonLoading,
+                            failed = seasonError!=null,
+                            onRetry = { expandedSeason?.let{viewModel.selectSeason(it)} }
+                        ){ episode->
+                            viewModel.selectEpisode(episode);episodeDialog=episode
+                        }
                     }
                 }
             }
@@ -340,14 +351,6 @@ fun TitleScreen(
 
     if (showSources) FindSourcesSheet(media, episodes, viewModel, onDismiss = { showSources = false }, onOpenSettings = onOpenSourceSettings, onOpenLibrary = onOpenTorbox)
     if (showParental) data?.parental?.let { guide -> ParentalGuideSheet(guide) { showParental = false } }
-    if (showSeasonSheet) SeasonEpisodesSheet(
-        season = data?.seasonCards?.firstOrNull { it.number == selectedSeason },
-        episodes = seasonEpisodes,
-        loading = seasonLoading,
-        media = media,
-        onEpisode = { episode -> showSeasonSheet = false; viewModel.selectEpisode(episode); episodeDialog = episode },
-        onDismiss = { showSeasonSheet = false }
-    )
 
     if (showAutoAdd) AutoAddSheet(media, data?.seasons.orEmpty().ifEmpty { listOf(1) }, onDismiss = { showAutoAdd = false }, onOpenSettings = onOpenSettings)
     if (showMovieAutoAdd) AutoAddMovieSheet(media, onDismiss = { showMovieAutoAdd = false }, onOpenSettings = onOpenSettings)

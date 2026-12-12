@@ -148,14 +148,12 @@ data class TitleDetails(
     val episodeRuntimeMinutes: Int? = null
 )
 
-/** One season as the grid shows it: its own poster, the episode count and the average score. */
+/** One season as the rail shows it: its own poster and the episode count. */
 @Immutable data class SeasonCard(
     val number: Int,
     val name: String,
     val poster: String? = null,
-    val episodeCount: Int? = null,
-    val rating: Double? = null,
-    val airDate: String? = null
+    val episodeCount: Int? = null
 )
 
 /**

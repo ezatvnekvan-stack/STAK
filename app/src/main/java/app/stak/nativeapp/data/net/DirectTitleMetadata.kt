@@ -74,7 +74,7 @@ internal class DirectTitleMetadata(
                 return@withContext TitleDetails(item, item.genres, certification = certification, tmdbRating = item.tmdbRating, episodes = episodes, seasons = (data.objects("seasons").mapNotNull { it.number("season_number")?.toInt()?.takeIf { n -> n > 0 } } + episodes.map { it.season }).distinct().sorted(), notice = notices.takeIf { it.isNotEmpty() }?.joinToString(" "), trailerUrl = trailer?.let { "https://www.youtube.com/watch?v=$it" }, gallery = gallery, cast = cast, crew = crew, collection = collection, related = (data.objectOrNull("recommendations")?.objects("results").orEmpty() + data.objectOrNull("similar")?.objects("results").orEmpty()).distinctBy { it.text("id") }.take(18).map { DirectCatalog.tmdbItem(it, kind) }, logo = logo, status = data.text("status"), seriesType = data.text("type"), episodeCount = data.number("number_of_episodes")?.toInt(),
                     budget = data.number("budget")?.toLong()?.takeIf { it > 0 },
                     revenue = data.number("revenue")?.toLong()?.takeIf { it > 0 },
-                    // Season cards carry their own poster, count and score, so the grid does not
+                    // Season cards carry their own poster and episode count, so the rail does not
                     // need the season detail request to look complete.
                     seasonCards = data.objects("seasons").mapNotNull { row ->
                         val number = row.number("season_number")?.toInt() ?: return@mapNotNull null
@@ -83,12 +83,15 @@ internal class DirectTitleMetadata(
                             number = number,
                             name = row.text("name")?.takeIf { it.isNotBlank() } ?: if (number == 0) "Specials" else "Season $number",
                             poster = poster?.let { "https://image.tmdb.org/t/p/w342$it" },
-                            episodeCount = row.number("episode_count")?.toInt()?.takeIf { it > 0 },
-                            rating = row.number("vote_average")?.takeIf { it > 0 },
-                            airDate = row.text("air_date")?.takeIf { it.isNotBlank() }
+                            episodeCount = row.number("episode_count")?.toInt()?.takeIf { it > 0 }
                         )
                     },
-                    episodeRuntimeMinutes = data.getAsJsonArray("episode_run_time")?.firstOrNull()?.let { runCatching { it.asInt }.getOrNull() }?.takeIf { it > 0 },
+                    // An average episode length for the total runtime under each season. TMDb leaves
+                    // episode_run_time empty for some shows (Silo, for one), which used to drop the
+                    // runtime line entirely; the last aired episode's runtime is the same number.
+                    episodeRuntimeMinutes = data.getAsJsonArray("episode_run_time")?.firstOrNull()
+                        ?.let { runCatching { it.asInt }.getOrNull() }?.takeIf { it > 0 }
+                        ?: data.objectOrNull("last_episode_to_air")?.number("runtime")?.toInt()?.takeIf { it > 0 },
                     originalTitle = data.text("original_title") ?: data.text("original_name"),
                     originalLanguage = data.text("original_language"),
                     originCountry = data.getAsJsonArray("origin_country")?.mapNotNull { runCatching { it.asString }.getOrNull() }.orEmpty())

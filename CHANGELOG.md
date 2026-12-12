@@ -1,3 +1,15 @@
+# 1.21.3 (code146) - SEASON RAIL, LENYILO EPIZODOK
+
+App only.
+
+- A SEASONS blokk **egy sorban** all: 96 dp-es 2:3 poszterek, alattuk a nev es egyetlen sor meta: `10 eps · 8h 20m`. Minden poszter aljan ott a sajat felirata (`SEASON 2`, `SPECIALS`), akkor is, ha a kep maga nem irja.
+- Sajat evad-poszter nelkul a sorozat posztere all be **halvanyitva**, tehat latszik, hogy helyettesito.
+- Koppintasra az evad **helyben nyilik le** a rail alatt: magassag-animacio + az epizodok 8 dp-t csuszva/fade-elnek be; masik evadra valtasnal a blokk helyben athalvanyul. Ugyanarra koppintva osszecsuk. A korabbi sheet megszunt.
+- A meta sor **nem tor el**: rovid `eps`/`ep` alak, `maxLines=1`, `softWrap=false`.
+- Az evad-pont (a TMDb `vote_average`, a ket szam kozul a masodik) kikerult a railbol.
+- Runtime javitas: ha a show `episode_run_time` tombje ures (pl. Silo), a `last_episode_to_air.runtime` adja az atlagot, igy az osszido nem tunik el.
+- Tesztek: `SeasonMetaTest` az uj formatumra (6 eset, a felirat es a hosszkorlat is).
+
 # 1.21.2 (code145) - SEASON POSZTER RACS
 
 App only.
