@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,6 +72,7 @@ internal fun HeroEditorialStage(
     val reduced = reducedMotion || LocalReducedMotion.current
     val startPage = remember(count) { Int.MAX_VALUE / 2 - (Int.MAX_VALUE / 2 % count) }
     val pager = rememberPagerState(initialPage = startPage, pageCount = { Int.MAX_VALUE })
+    val scope = rememberCoroutineScope()
     val latestAuto = rememberUpdatedState(autoPlay)
     LaunchedEffect(pager.settledPage, items) {
         onHeroPage(Math.floorMod(pager.settledPage, count))
@@ -88,10 +90,9 @@ internal fun HeroEditorialStage(
     val posterW = (screenW * .50f).coerceIn(150.dp, 220.dp)
     val posterH = posterW * 1.5f
     val mastheadH = 30.dp
-    val headerH = 16.dp
-    val railH = 14.dp
+    val railH = 24.dp
     val pagerH = posterH + 16.dp
-    val heroHeight = topInset + 10.dp + mastheadH + 6.dp + headerH + 8.dp + pagerH + 8.dp + railH + 4.dp
+    val heroHeight = topInset + 10.dp + mastheadH + 6.dp + pagerH + 6.dp + railH + 4.dp
 
     val index = Math.floorMod(pager.currentPage, count)
     val current = items[index]
@@ -168,17 +169,6 @@ internal fun HeroEditorialStage(
                 Spacer(Modifier.width(4.dp))
                 HeroIcon(Lucide.Settings, "Settings", onAccount)
             }
-            Spacer(Modifier.height(6.dp))
-            Row(
-                Modifier.fillMaxWidth().height(headerH).padding(horizontal = 20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Spacer(Modifier.weight(1f))
-                Text(
-                    "${(index + 1).toString().padStart(2, '0')} / ${titleCount(count)}",
-                    fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.6.sp, color = StakTextMuted,
-                )
-            }
             Spacer(Modifier.height(8.dp))
             HorizontalPager(
                 state = pager,
@@ -194,46 +184,93 @@ internal fun HeroEditorialStage(
                     verticalAlignment = Alignment.Top,
                 ) {
                     Column(Modifier.weight(1f).fillMaxHeight()) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(
-                                listOfNotNull(
-                                    title.year?.takeIf { it.isNotBlank() },
-                                    title.genres.firstOrNull()?.uppercase()?.takeIf { it.isNotBlank() },
-                                ).joinToString(" · "),
-                                fontFamily = TextFont, fontSize = 9.sp, letterSpacing = 1.4.sp,
-                                color = StakText, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        // The facts live on one quiet plate: the poster's own colour is its top
+                        // edge, then the year, genre and runtime with the rating stamp. Same spec
+                        // language as the DETAILS block, not a second paragraph of grey type.
+                        val year = title.year?.takeIf { it.isNotBlank() }
+                        val genre = title.genres.firstOrNull()?.uppercase()?.takeIf { it.isNotBlank() }
+                        val runtime = runtimeLabel(title.runtime)
+                        val cert = title.certification?.takeIf { it.isNotBlank() }
+                        Column(
+                            Modifier.fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(StakSurface.copy(alpha = .55f))
+                                .border(1.dp, Color.White.copy(alpha = .07f), RoundedCornerShape(10.dp))
+                        ) {
+                            Box(
+                                Modifier.fillMaxWidth().height(3.dp).background(
+                                    Brush.horizontalGradient(
+                                        listOf(shelf, shelf.copy(alpha = .34f), Color.Transparent)
+                                    )
+                                )
                             )
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                runtimeLabel(title.runtime)?.let {
-                                    Text(it, fontFamily = TextFont, fontSize = 9.sp, letterSpacing = 1.2.sp, color = StakTextSoft)
+                            Column(
+                                Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                if (year != null) Text(year, fontFamily = TextFont, fontSize = 9.sp, letterSpacing = 1.4.sp, color = StakText, maxLines = 1)
+                                if (year != null && genre != null) Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .09f)))
+                                if (genre != null) Text(genre, fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = 1.2.sp, color = StakTextSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (runtime != null || cert != null) Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .09f)))
+                                if (runtime != null || cert != null) {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        runtime?.let { Text(it, fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = 1.2.sp, color = StakTextMuted) }
+                                        StakRatingBadge(cert, size = 8.5.sp)
+                                    }
                                 }
-                                title.certification?.takeIf { it.isNotBlank() }?.uppercase()?.let { RatingStamp(it) }
+                                title.overview?.takeIf { it.isNotBlank() }?.let { overview ->
+                                    Text(
+                                        overview,
+                                        Modifier.padding(top = 2.dp),
+                                        fontFamily = TextFont, fontSize = 8.5.sp, lineHeight = 13.sp,
+                                        color = StakTextMuted, maxLines = 4, overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
                         }
-                        title.overview?.takeIf { it.isNotBlank() }?.let { overview ->
-                            Spacer(Modifier.height(14.dp))
-                            Text(
-                                overview,
-                                fontFamily = TextFont, fontSize = 8.5.sp, lineHeight = 13.sp,
-                                color = StakTextMuted, maxLines = 5, overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        Spacer(Modifier.height(14.dp))
-                        Box(Modifier.width(26.dp).height(1.dp).background(StakGold.copy(alpha = .55f)))
                     }
                     Spacer(Modifier.width(14.dp))
                     EditorialPoster(title, posterW, active, reduced, shelf)
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Box(Modifier.fillMaxWidth().height(railH), contentAlignment = Alignment.Center) {
-                Box(Modifier.width(220.dp).height(1.dp).background(Color.White.copy(alpha = .14f))) {
-                    val frac = ((index + 1).toFloat() / count).coerceIn(0f, 1f)
-                    Box(
-                        Modifier.offset(x = 212.dp * frac, y = (-1).dp)
-                            .width(8.dp).height(3.dp).background(Color.White)
-                    )
+            Spacer(Modifier.height(2.dp))
+            Row(
+                Modifier.fillMaxWidth().height(railH).padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Spacer(Modifier.weight(1f))
+                if (count > 1) {
+                    PagerStep("\u2039", "Previous featured title") {
+                        scope.launch {
+                            pager.animateScrollToPage(
+                                pager.currentPage - 1,
+                                animationSpec = tween(if (reduced) 0 else StakMotion.Slow, easing = StakMotion.Ease)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    // Window marks: the previous page, the current one as a longer pill, the next.
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Box(Modifier.width(4.dp).height(2.dp).background(Color.White.copy(alpha = .30f)))
+                        Box(Modifier.width(12.dp).height(2.dp).background(Color.White))
+                        Box(Modifier.width(4.dp).height(2.dp).background(Color.White.copy(alpha = .30f)))
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    PagerStep("\u203a", "Next featured title") {
+                        scope.launch {
+                            pager.animateScrollToPage(
+                                pager.currentPage + 1,
+                                animationSpec = tween(if (reduced) 0 else StakMotion.Slow, easing = StakMotion.Ease)
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(12.dp))
                 }
+                Text(
+                    "${(index + 1).toString().padStart(2, '0')} / ${titleCount(count)}",
+                    fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.6.sp, color = StakTextMuted,
+                )
+                Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -354,14 +391,14 @@ private fun EditorialCardTitle(name: String, modifier: Modifier) {
 }
 
 @Composable
-private fun RatingStamp(label: String) {
-    Text(
-        label,
-        fontFamily = TextFont, fontSize = 8.sp, letterSpacing = .8.sp, color = StakTextMuted,
-        modifier = Modifier
-            .border(1.dp, Color.White.copy(alpha = .38f), RoundedCornerShape(3.dp))
-            .padding(horizontal = 4.dp, vertical = 1.dp),
-    )
+private fun PagerStep(glyph: String, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(24.dp).clip(CircleShape).clickable(onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(glyph, fontFamily = TextFont, fontSize = 13.sp, color = StakTextSoft)
+    }
 }
 
 @Composable

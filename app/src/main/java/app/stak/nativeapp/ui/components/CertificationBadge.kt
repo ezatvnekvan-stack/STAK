@@ -27,34 +27,19 @@ import java.util.Locale
 import app.stak.nativeapp.ui.theme.*
 import app.stak.nativeapp.data.net.text
 
-/** Compact film-classification stamp. Keeps the provider's actual rating, never invents one. */
+/**
+ * Compact film-classification stamp. Keeps the provider's actual rating, never invents one, and
+ * uses the one rating mark of the product (white plate, display letters).
+ */
 @Composable fun CertificationBadge(value: String?, modifier: Modifier = Modifier) {
-    val label = value?.trim()?.takeIf { it.isNotEmpty() }?.uppercase(Locale.ROOT) ?: return
-    Box(modifier.testTag("certification-badge").semantics(mergeDescendants = true) {
-        contentDescription = "Age rating $label"
-    }.border(1.dp, Color(0xCCE7E7E2), RoundedCornerShape(4.dp))
-        .padding(horizontal = 5.dp, vertical = 1.dp), contentAlignment = Alignment.Center) {
-        // Same typeface as the rest of the product: the classification is a
-        // stamp by its shape, not by a serif that exists nowhere else.
-        Text(label, fontFamily = TextFont, fontWeight = FontWeight.Bold,
-            fontSize = 9.5.sp, lineHeight = 15.sp, letterSpacing = .8.sp, color = Color(0xFFE7E7E2))
-    }
+    val label = value?.trim()?.takeIf { it.isNotEmpty() } ?: return
+    StakRatingBadge(label, size = 9.5.sp, modifier = modifier.testTag("certification-badge"))
 }
 
-/**
- * The hero variant: the same classification stamp, but thinner and filled so a white wordmark
- * and a bright frame cannot wash it out. Never clickable, never accent.
- */
+/** The hero variant: the same plate, one size down, so a bright frame cannot wash it out. */
 @Composable fun HeroCertification(value: String?, modifier: Modifier = Modifier) {
-    val label = value?.trim()?.takeIf { it.isNotEmpty() }?.uppercase(Locale.ROOT) ?: return
-    Box(modifier.testTag("hero-certification").heightIn(min = 19.dp).semantics(mergeDescendants = true) {
-        contentDescription = "Rated $label"
-    }.background(Color.Black.copy(alpha = .24f), RoundedCornerShape(3.dp))
-        .border(1.dp, Color.White.copy(alpha = .55f), RoundedCornerShape(3.dp))
-        .padding(horizontal = 6.dp, vertical = 1.dp), contentAlignment = Alignment.Center) {
-        Text(label, fontFamily = TextFont, fontWeight = FontWeight.Bold,
-            fontSize = 9.sp, lineHeight = 11.sp, letterSpacing = 1.sp, color = Color.White.copy(alpha = .92f))
-    }
+    val label = value?.trim()?.takeIf { it.isNotEmpty() } ?: return
+    StakRatingBadge(label, size = 9.sp, modifier = modifier.testTag("hero-certification"))
 }
 
 /** An editable filter still has a 44dp touch target, with the same stamp inside. */

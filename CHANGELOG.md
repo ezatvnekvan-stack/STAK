@@ -1,3 +1,13 @@
+# 1.22.2 (code149) - HERO ADATKARTYA, LAPJELZO, RATING STAMP
+
+App only.
+
+- **Hero facts (C)**: a bal oszlop egy halvany adatkartya lett - a poszter sajat tone-ja a kartya felso ele (3 dp), majd EV / GENRE / RUNTIME + rating, hairline-okkal. A szinopszis a kartya aljan, 4 sor. A regi arany vonalka megszunt.
+- **Hero lapjelzo (C)**: a teljes szelessegu hairline + feher jelolo helyett `elozo - harom pont - kovetkezo` + `06 / 20` a hero aljan, kozepen. A felso jobb sarok szamlalo ide koltozott, a hero 16 dp-vel alacsonyabb. A nyilak 24 dp korben kattinthatok, reduced motion eseten azonnali.
+- **Rating stamp**: egyetlen komponens (`StakRatingBadge`) mindenhol - feher lemez, fekete Unbounded Black felirat, 2 dp radius. Hasznalja a hero, a Details facts sor, a parental belepo es a parental sheet kor-doboza, valamint a Discover szuro chipek.
+- A Details facts sorbol a kod kikerult a mono szovegbol: a sor `year · runtime` marad, mellette all a pecset.
+- **Jogi ok**: a felajanlott `Motion Picture Ratings.ttf` copyrightja "All Rights Reserved", tehat nem kerulhet az APK-ba. A pecset tipografiaja a mar bundle-olt Unbounded (OFL) Black, tehat a megjelenes jogtiszta.
+
 # 1.22.1 (code148) - POSZTER = FO KEP, LOGO MINDENHOL
 
 App only, local.

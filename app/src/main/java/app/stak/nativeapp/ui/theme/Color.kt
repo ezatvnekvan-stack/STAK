@@ -36,6 +36,13 @@ val StakAccentInk: Color get() = StakAccent
 val StakSuccess = Color(0xFF10B981)
 val StakWarning = Color(0xFFF5A623)
 val StakGold = Color(0xFFE9B949)
+
+/**
+ * The rating stamp: an off-white plate with near-black letters, so a classification reads at a
+ * glance over any artwork. It is information, never the accent.
+ */
+val StakStamp = Color(0xFFF2F2F0)
+val StakStampInk = Color(0xFF0B0B0C)
 val StakGlass = Color(0xB3111111)
 val StakGlassStrong = Color(0xCC101010)
 val StakOverlay = Color(0xB3000000)

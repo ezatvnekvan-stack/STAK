@@ -37,12 +37,17 @@ import app.stak.nativeapp.data.tracking.runtimeMinutes
     val seasons=if(media.isSeries&&runtime==null)details?.seasons?.count{it>0}?.takeIf{it>0}?.let{"$it ${if(it==1)"season"else "seasons"}"}else null
     val certification=(details?.certification?:media.certification)?.takeIf{it.isNotBlank()}
     val status=app.stak.nativeapp.data.catalog.titleStatusLabel(details?.status,details?.seriesType,media.isSeries)
-    val facts=titleFactsLine(media.year,runtime?:seasons,certification,status)
+    // The classification is a mark, not a word in the sentence: the facts run stays text and the
+    // rating sits next to it as the one stamp the app uses everywhere.
+    val facts=titleFactsLine(media.year,runtime?:seasons,null,status)
     val reduced = LocalReducedMotion.current
     Column(modifier.fillMaxWidth().animateContentSize(if (reduced) snap() else tween(StakMotion.Standard, easing = StakMotion.Ease)).testTag("title-metadata"),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)){
         if(media.genres.isNotEmpty())Text(media.genres.take(3).joinToString(" · "),Modifier.testTag("title-genres"),fontFamily=TextFont,fontSize=11.sp,lineHeight=19.sp,color=StakTextMuted,maxLines=2,overflow=TextOverflow.Ellipsis,textAlign=TextAlign.Center)
         Column(Modifier.fillMaxWidth().testTag("title-facts"),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(9.dp)){
-            if(facts.isNotBlank())Text(facts,Modifier.testTag("title-facts-line"),fontFamily=TextFont,fontSize=11.5.sp,lineHeight=20.sp,color=StakTextSoft,textAlign=TextAlign.Center)
+            if(facts.isNotBlank()||certification!=null)Row(Modifier.testTag("title-facts-line"),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)){
+                if(facts.isNotBlank())Text(facts,fontFamily=TextFont,fontSize=11.5.sp,lineHeight=20.sp,color=StakTextSoft,textAlign=TextAlign.Center)
+                app.stak.nativeapp.ui.components.StakRatingBadge(certification,size=10.sp)
+            }
             // The rating slot keeps its height before the scores arrive, so the hero
             // does not grow under the reader once the metadata lands.
             Row(Modifier.heightIn(min=20.dp).testTag("title-rating-slot"),verticalAlignment=Alignment.CenterVertically){

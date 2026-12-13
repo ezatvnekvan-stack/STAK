@@ -268,3 +268,11 @@ Comet's season-only request is **not** empty any more: the 2026 image returns th
 `TorviaLibrary.afterAdd` records which tag folder the add went into (`/media/Tags/stak-movies` or `stak-shows`) and the shared chain now calls `JellyfinIntelligence.refreshPath(path)` -> `POST /Library/Media/Updated` instead of the full `/Library/Refresh`. The full refresh stays the fallback (a manual sync, or when the targeted call fails), so nothing regresses if the folder path changes. The chain also polls the plugin at 500 ms for the first five seconds and only then backs off to 1.5 s, which is what turns a cached add into a few-second appearance.
 
 Server side (not in this APK): `~/stak-server/torznab.json` now carries Comet (`http://192.168.0.5:8000/torznab`) and Zilean (`http://192.168.0.5:8181/torznab`) next to the existing AIOStreams entry, so Auto-add searches the same two sources as the app. The Jellyfin Open Subtitles plugin (25.0.0.0, ABI 12) is installed, both libraries request `eng` + `hun`, and the `Download missing subtitles` task runs with the owner's account.
+
+## 1.22.2 rating stamp, hero facts card, pager marks
+
+One component owns the age-rating mark: `ui/components/RatingBadge.kt` (`StakRatingBadge`) draws an off-white plate (`StakStamp`) with `StakStampInk` display letters in Unbounded Black. `CertificationBadge`, `HeroCertification`, the Details facts line, the parental entry, the parental sheet age box and the Discover filters all use it; do not go back to a hairline outline in Azeret Mono, and do not put the classification back inside the `titleFactsLine` mono run on Details (the call site passes `certification = null` and renders the badge next to the text).
+
+The proposed `Motion Picture Ratings.ttf` is **All Rights Reserved**; it must never be bundled. If the owner supplies a licensed face, only `RatingBadge.kt` changes.
+
+`HeroEditorialStage` shows the left column as a tinted facts card: a 3 dp band of the poster's lifted tint (`shelf`) as its top edge, then year, genre and runtime with the stamp, separated by 9% hairlines, then the 4-line synopsis. The old 26 dp gold dash is gone. The pager indicator is the window mark row (previous / current pill / next, 24 dp arrow targets) with the `06 / 20` counter at its right; the top-right counter row no longer exists, which is why `heroHeight` dropped.

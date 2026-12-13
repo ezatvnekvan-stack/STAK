@@ -49,7 +49,7 @@ internal fun parentalLevelColor(category: ParentalCategory, severe: Boolean = fa
         )
         Spacer(Modifier.weight(1f))
         guide.age?.let {
-            Text("$it+", fontFamily = TextFont, fontSize = 9.sp, letterSpacing = .4.sp, color = StakTextSoft)
+            app.stak.nativeapp.ui.components.StakRatingBadge("$it+", size = 8.5.sp)
             Spacer(Modifier.width(8.dp))
         }
         Icon(Lucide.ChevronRight, null, Modifier.size(12.dp), tint = StakTextMuted.copy(alpha = .8f))
@@ -75,14 +75,7 @@ internal fun parentalLevelColor(category: ParentalCategory, severe: Boolean = fa
                     fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
                     letterSpacing = .2.sp, color = StakText
                 )
-                guide.age?.let {
-                    Box(
-                        Modifier.clip(RoundedCornerShape(4.dp)).background(StakSurface2)
-                            .padding(horizontal = 7.dp, vertical = 3.dp)
-                    ) {
-                        Text("$it+", fontFamily = TextFont, fontSize = 10.sp, color = StakTextSoft)
-                    }
-                }
+                guide.age?.let { app.stak.nativeapp.ui.components.StakRatingBadge("$it+", size = 10.sp) }
             }
             Spacer(Modifier.height(6.dp))
             Text(
