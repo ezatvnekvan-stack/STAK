@@ -1,3 +1,12 @@
+# 1.22.3 (code150) - PECSET BETUJE A HELYI FONTBOL
+
+App only.
+
+- A `StakRatingBadge` betuje futasidoben jon: ha letezik `assets/fonts/rating_personal.ttf`, azt tolti (`Font(path, assets)`), kulonben a bundle-olt Unbounded Black marad. Igy egy friss clone ugyanugy fordul es renderel, mint eddig.
+- A szemelyes TTF a repon kivul el: `.gitignore` kizarja (`app/src/main/assets/fonts/rating_personal.ttf`), tehat a GitHub-on nem jelenik meg, a gepeden viszont ott van, es minden build hasznalja.
+- A lemez magassaga a betuhez igazodik: `lineHeight = 1.06 em`, 1.5 dp fuggoleges margo, hogy a pecset ne legyen ures feher sav.
+- A licenc a tulajdonos felelossege; a repoban csak a betolto kod van.
+
 # 1.22.2 (code149) - HERO ADATKARTYA, LAPJELZO, RATING STAMP
 
 App only.

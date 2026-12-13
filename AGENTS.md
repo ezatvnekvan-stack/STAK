@@ -276,3 +276,7 @@ One component owns the age-rating mark: `ui/components/RatingBadge.kt` (`StakRat
 The proposed `Motion Picture Ratings.ttf` is **All Rights Reserved**; it must never be bundled. If the owner supplies a licensed face, only `RatingBadge.kt` changes.
 
 `HeroEditorialStage` shows the left column as a tinted facts card: a 3 dp band of the poster's lifted tint (`shelf`) as its top edge, then year, genre and runtime with the stamp, separated by 9% hairlines, then the 4-line synopsis. The old 26 dp gold dash is gone. The pager indicator is the window mark row (previous / current pill / next, 24 dp arrow targets) with the `06 / 20` counter at its right; the top-right counter row no longer exists, which is why `heroHeight` dropped.
+
+## 1.22.3 personal rating face
+
+`StakRatingBadge` resolves its typeface at runtime: `assets/fonts/rating_personal.ttf` when present (loaded with `Font(path, assets)`), else the bundled Unbounded Black. The file is **git-ignored on purpose** and is not part of this checkout; never commit a font here that is not under a redistributable licence, and never make the build depend on it. The badge plate keeps `lineHeight = 1.06 em` and 1.5 dp vertical padding so it hugs the letters whatever face is loaded. Licensing of the personal file is the owner's responsibility; the repository carries only the loader.
