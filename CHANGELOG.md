@@ -1,3 +1,13 @@
+# 1.22.5 (code152) - SZINES HATTER ES FROSTED GLASS
+
+App only.
+
+- **Szines Details hatter**: a lap a cim sajat szinet hordozza. A `DetailBackdrop` a hero alatt radiális poolt es fuggoleges mezot fest (fent 46% -> 20% -> 9% -> 0%), alul lagyabb vignetta (34%), a pöttymezo marad. Igy a poszter es a lap kozott nincs tobb fekete vagas.
+- **Frosted glass mindenhol a Detailsen**: a fejlec mar haze-elt, most a FIND/TRAILER/WATCHLIST sav, a library/Auto-add sav, a tenypanel es a crew chipek is blur-olt hatteret mintaznak (`FrostedSurface` / `FrostedBarSurface`), 14 dp blur + 52% ink (`StakGlassScrim`), 1 dp hairline, 12 dp radius.
+- **Egy blur**: minden felulet ugyanazt a rogzitett hatterretget (`GlassSource`) mintazza, tehat a koltseg egy passz/frame, nem feluletenkent egy.
+- **Fallback + kapcsolo**: ha nincs rogzitett hatter (Home), ha a `Frosted glass` kapcsolo ki van kapcsolva (Settings -> Appearance, uj, alapbol be), vagy ha nincs blur path, a mai tömör `#0C0D0F` sav marad.
+- **Javitas**: a crew sor elvalasztoja duplan kodolt `AÂ·` volt (a kepernyon is `AÂ·` latszott); most ` · `. Erintett: `TitleExtras.kt`, `EpisodeRail.kt`.
+
 # 1.22.4 (code151) - DETAILS SPEC PANEL ES HAIRLINE PECSET
 
 App only.

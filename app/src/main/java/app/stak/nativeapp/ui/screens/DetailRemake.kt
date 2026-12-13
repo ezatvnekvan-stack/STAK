@@ -100,7 +100,7 @@ import app.stak.nativeapp.data.rules.WatchRuleModel
     onWatchlist:()->Unit,
     modifier:Modifier=Modifier
 ){
-    GlassBarSurface(modifier.fillMaxWidth()){
+    FrostedBarSurface(modifier.fillMaxWidth()){
         GlassBarItem("FIND",Lucide.Plus,true,onSources,Modifier.weight(1f),StakAccent)
         GlassBarDivider()
         GlassBarItem("TRAILER",Lucide.Play,trailer,onTrailer,Modifier.weight(1f),StakAccent)
@@ -133,7 +133,7 @@ import app.stak.nativeapp.data.rules.WatchRuleModel
     onLibrary:(()->Unit)?=null,
     modifier:Modifier=Modifier
 ){
-    GlassBarSurface(modifier.fillMaxWidth()){
+    FrostedBarSurface(modifier.fillMaxWidth()){
         StatusCell(
             text=when{
                 libraryAvailable->"IN LIBRARY"

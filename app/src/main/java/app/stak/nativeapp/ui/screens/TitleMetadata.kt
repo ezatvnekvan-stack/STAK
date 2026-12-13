@@ -1,14 +1,13 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package app.stak.nativeapp.ui.screens
 
-import app.stak.nativeapp.ui.components.StakMotion
+import app.stak.nativeapp.ui.components.FrostedSurface
 import app.stak.nativeapp.ui.components.LocalReducedMotion
 import app.stak.nativeapp.ui.components.StakRatingBadge
+import app.stak.nativeapp.ui.components.StakMotion
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
@@ -31,8 +29,8 @@ import app.stak.nativeapp.data.tracking.runtimeMinutes
 
 /**
  * The facts panel under the wordmark, as one spec sheet: the genre row, then year / length and
- * status / rating in two columns, then the scores. The plate gives the block a guaranteed contrast
- * over any artwork, and the hairlines give it a rhythm the old stack of centred lines never had.
+ * status / rating in two columns, then the scores. The plate is frosted glass, so it takes the
+ * title's own colour instead of sitting on the page as a black box.
  */
 @Composable
 internal fun TitleMetadata(
@@ -57,53 +55,51 @@ internal fun TitleMetadata(
             .testTag("title-metadata"),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
-            Modifier.fillMaxWidth()
-                .clip(panel)
-                .background(StakSurface.copy(alpha = .72f))
-                .border(1.dp, Color.White.copy(alpha = .10f), panel)
-                .padding(horizontal = 13.dp, vertical = 11.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp)
-        ) {
-            if (genre != null) {
-                Row(Modifier.fillMaxWidth().testTag("title-genres"), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "GENRE", Modifier.weight(1f),
-                        fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.4.sp, color = StakTextMuted
-                    )
-                    Text(
-                        genre,
-                        fontFamily = TextFont, fontSize = 10.sp, letterSpacing = .2.sp, color = StakTextSoft,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End
-                    )
+        FrostedSurface(Modifier.fillMaxWidth(), shape = panel) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                if (genre != null) {
+                    Row(Modifier.fillMaxWidth().testTag("title-genres"), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "GENRE", Modifier.weight(1f),
+                            fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.4.sp, color = StakTextMuted
+                        )
+                        Text(
+                            genre,
+                            fontFamily = TextFont, fontSize = 10.sp, letterSpacing = .2.sp, color = StakTextSoft,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End
+                        )
+                    }
+                    FactsHairline()
+                }
+                if (year != null || lengthValue != null) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        FactsCell("YEAR", year, Modifier.weight(1f))
+                        FactsCell(lengthLabel, lengthValue, Modifier.weight(1f))
+                    }
+                }
+                if (status != null || certification != null) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        FactsCell("STATUS", status, Modifier.weight(1f))
+                        FactsRatingCell(certification, Modifier.weight(1f))
+                    }
                 }
                 FactsHairline()
-            }
-            if (year != null || lengthValue != null) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FactsCell("YEAR", year, Modifier.weight(1f))
-                    FactsCell(lengthLabel, lengthValue, Modifier.weight(1f))
-                }
-            }
-            if (status != null || certification != null) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FactsCell("STATUS", status, Modifier.weight(1f))
-                    FactsRatingCell(certification, Modifier.weight(1f))
-                }
-            }
-            FactsHairline()
-            // The rating slot keeps its height before the scores arrive, so the hero does not grow
-            // under the reader once the metadata lands.
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 20.dp).testTag("title-rating-slot"),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                androidx.compose.animation.AnimatedVisibility(
-                    details != null,
-                    enter = if (reduced) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.fadeIn(tween(StakMotion.Standard)),
-                    exit = if (reduced) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.fadeOut(tween(StakMotion.Quick))
+                // The rating slot keeps its height before the scores arrive, so the hero does not
+                // grow under the reader once the metadata lands.
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 20.dp).testTag("title-rating-slot"),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    details?.let { TitleScoreRow(it, ratingsLoading) }
+                    androidx.compose.animation.AnimatedVisibility(
+                        details != null,
+                        enter = if (reduced) androidx.compose.animation.EnterTransition.None else androidx.compose.animation.fadeIn(tween(StakMotion.Standard)),
+                        exit = if (reduced) androidx.compose.animation.ExitTransition.None else androidx.compose.animation.fadeOut(tween(StakMotion.Quick))
+                    ) {
+                        details?.let { TitleScoreRow(it, ratingsLoading) }
+                    }
                 }
             }
         }

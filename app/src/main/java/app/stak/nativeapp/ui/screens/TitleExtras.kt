@@ -50,7 +50,7 @@ import app.stak.nativeapp.data.catalog.ImdbRating
     if(details.imdbRating==null&&details.tomatoes==null&&details.metacritic==null&&details.letterboxd==null){
         // Unknown is not the same as unavailable: while the critic scores are still
         // on their way the slot shows a quiet placeholder instead of a false negative.
-        Text(if(loading)"Â·Â·Â·" else "Ratings unavailable",fontFamily=TextFont,fontSize=11.sp,color=if(loading)StakTextFaint else StakTextMuted)
+        Text(if(loading)"···" else "Ratings unavailable",fontFamily=TextFont,fontSize=11.sp,color=if(loading)StakTextFaint else StakTextMuted)
         return
     }
     TitleRatingRow(details)
@@ -173,15 +173,17 @@ private fun crewGroups(crew:List<TitlePerson>,isSeries:Boolean):List<CrewGroup>{
 @Composable private fun CrewChip(group:CrewGroup,onClick:()->Unit){
     val names=group.people.map{it.name}
     val label=if(names.size>2)names.take(2).joinToString(", ")+" +${names.size-2}" else names.joinToString(", ")
-    Row(
-        Modifier.heightIn(min=40.dp).glassSurface(RoundedCornerShape(12.dp))
-            .clickable(role=androidx.compose.ui.semantics.Role.Button,onClick=onClick)
-            .padding(horizontal=12.dp,vertical=9.dp),
-        verticalAlignment=Alignment.CenterVertically,
-        horizontalArrangement=Arrangement.spacedBy(5.dp)
-    ){
-        Text("${group.role} Â· ",fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted,maxLines=1)
-        Text(label,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=11.sp,color=StakText,maxLines=1)
+    app.stak.nativeapp.ui.components.FrostedSurface(Modifier.heightIn(min = 40.dp), RoundedCornerShape(12.dp)) {
+        Row(
+            Modifier.fillMaxSize()
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Text("${group.role} · ", fontFamily = TextFont, fontSize = 10.sp, color = StakTextMuted, maxLines = 1)
+            Text(label, fontFamily = TextFont, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = StakText, maxLines = 1)
+        }
     }
 }
 
@@ -249,7 +251,7 @@ private fun crewGroups(crew:List<TitlePerson>,isSeries:Boolean):List<CrewGroup>{
         Column(Modifier.fillMaxWidth().heightIn(max=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.82f).verticalScroll(rememberScrollState()).padding(16.dp)) {
             episode.image?.let { AsyncImage(it, episode.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(16f/9f)) }
             Spacer(Modifier.height(12.dp)); Text(episode.name, fontFamily = DisplayFont, fontWeight = FontWeight.Black, fontSize = 24.sp, color = StakText)
-            Text("${media.name} Â· S${episode.season} E${episode.episode}${episode.released?.let { " Â· ${it.take(10)}" }.orEmpty()}", fontFamily = TextFont, fontSize = 12.sp, color = StakTextMuted)
+            Text("${media.name} · S${episode.season} E${episode.episode}${episode.released?.let { " · ${it.take(10)}" }.orEmpty()}", fontFamily = TextFont, fontSize = 12.sp, color = StakTextMuted)
             Spacer(Modifier.height(12.dp)); if (rating != null) RatingBadge(rating) else Text("IMDb episode rating unavailable", fontFamily = TextFont, fontSize = 10.sp, color = StakTextMuted)
             Spacer(Modifier.height(12.dp)); Text(episode.overview ?: "No episode synopsis is available from the configured providers.", fontFamily = TextFont, fontSize = 12.sp, lineHeight = 19.sp, color = StakTextSoft, maxLines = if (expanded) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
             if (episode.overview.orEmpty().length > 180) StakButton(if (expanded) "Less synopsis" else "Full synopsis", { expanded = !expanded }, variant = StakButtonVariant.Ghost)

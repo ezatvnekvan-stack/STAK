@@ -99,7 +99,7 @@ import app.stak.nativeapp.data.net.text
         val meta = listOfNotNull(
             episode.runtime?.takeIf { it.isNotBlank() },
             if (episode.progress > 0f && !episode.watched) "In progress" else null
-        ).joinToString(" Â· ")
+        ).joinToString(" · ")
         if (meta.isNotEmpty()) {
             Spacer(Modifier.height(2.dp))
             Text(meta, fontFamily = TextFont, fontSize = 9.sp, lineHeight = 11.sp, color = StakTextMuted, maxLines = 1)

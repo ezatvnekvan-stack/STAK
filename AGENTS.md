@@ -282,3 +282,11 @@ The proposed `Motion Picture Ratings.ttf` is **All Rights Reserved**; it must ne
 ## 1.22.3 personal rating face
 
 `StakRatingBadge` resolves its typeface at runtime: `assets/fonts/rating_personal.ttf` when present (loaded with `Font(path, assets)`), else the bundled Unbounded Black. The file is **git-ignored on purpose** and is not part of this checkout; never commit a font here that is not under a redistributable licence, and never make the build depend on it. The badge plate keeps `lineHeight = 1.06 em` and 1.5 dp vertical padding so it hugs the letters whatever face is loaded. Licensing of the personal file is the owner's responsibility; the repository carries only the loader.
+
+## 1.22.5 colour field and frosted glass (supersedes the solid-bar rule)
+
+The Details page background is a **colour field**: `DetailBackdrop` paints the title's tint under the hero (46% at the top, fading to 0 by the bottom), plus a radial pool and a softer vignette, with the dot grid on top. Do not put the opaque `#0B0B0C` wall back under the list; the hero and the page must not meet on a hard black edge.
+
+Details surfaces (action bar, library/Auto-add bar, facts panel, crew chips) use `FrostedSurface` / `FrostedBarSurface` in `GlassBar.kt`: the shared captured backdrop sampled through haze (14 dp blur, `StakGlassScrim` 52% ink, 1 dp hairline, 12 dp radius). `stakHazeStyle()` (22 dp, 72%) stays for the header and the dock. The old "solid bars only, no blur" rule is retired: `glassSurface` and `GlassBarSurface` remain only as the **fallback** used when there is no captured layer, when the owner turns Settings -> Appearance -> **Frosted glass** off, or when the device has no blur path. One source layer serves every surface, so the blur stays a single pass per frame.
+
+Double-encoded `Â·` in source strings renders as the same broken glyph on screen; the crew separator was fixed in 1.22.5. Before shipping any new " · " join, check the file is UTF-8, not the mojibake.

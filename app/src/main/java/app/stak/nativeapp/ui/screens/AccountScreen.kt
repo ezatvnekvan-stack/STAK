@@ -1449,6 +1449,14 @@ private fun SettingsDetail(
 
 
 
+                        FrostedGlassSetting()
+
+
+
+                        Spacer(Modifier.height(14.dp))
+
+
+
                         SettingsToggle("Haptic feedback", "Vibrate on navigation and save actions", haptics) { viewModel.setHaptics(it) }
 
 
@@ -2112,5 +2120,21 @@ private fun HighRefreshRateSetting() {
         (context as? android.app.Activity)?.let { activity ->
             app.stak.nativeapp.performance.requestSmoothDisplay(activity.window, value)
         }
+    }
+}
+
+/** The Details surfaces blur the captured backdrop; off is today's solid bar. */
+@androidx.compose.runtime.Composable
+private fun FrostedGlassSetting() {
+    var enabled by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(app.stak.nativeapp.data.NativeRuntime.settings.frostedGlass)
+    }
+    SettingsToggle(
+        "Frosted glass",
+        "Blurred glass surfaces on the details page (uses more battery)",
+        enabled
+    ) { value ->
+        enabled = value
+        app.stak.nativeapp.data.NativeRuntime.settings.frostedGlass = value
     }
 }

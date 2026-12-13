@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.drawscope.translate
@@ -57,19 +58,31 @@ fun Modifier.recordGlassSource(source:GlassSource,view:android.view.View,key:(()
     source.changed()
 }.then(source.hazeState?.let{Modifier.haze(it)} ?: Modifier)
 }
-@Composable fun GlassSurface(modifier:Modifier=Modifier,source:GlassSource?=LocalGlassSource.current,content:@Composable BoxScope.()->Unit){
+@Composable fun GlassSurface(
+    modifier:Modifier=Modifier,
+    source:GlassSource?=LocalGlassSource.current,
+    shape:Shape=RoundedCornerShape(18.dp),
+    scrim:Color=GlassMaterial.Scrim,
+    wash:Color=Color.Transparent,
+    style:HazeStyle=stakHazeStyle(),
+    content:@Composable BoxScope.()->Unit
+){
     val haze=source?.hazeState?.takeIf{source.ownerView==null||source.ownerView===LocalView.current}
     if(haze!=null){
-        Box(modifier.clip(RoundedCornerShape(18.dp)).hazeChild(haze,stakHazeStyle()).border(1.dp,Brush.verticalGradient(listOf(Color(0x40FFFFFF),Color(0x18FFFFFF))),RoundedCornerShape(18.dp)),content=content)
+        Box(modifier.clip(shape).hazeChild(haze,style).border(1.dp,Brush.verticalGradient(listOf(Color(0x40FFFFFF),Color(0x18FFFFFF))),shape)){
+            if(wash!=Color.Transparent)Box(Modifier.matchParentSize().background(wash))
+            content()
+        }
         return
     }
-    val shape=RoundedCornerShape(18.dp);val view=LocalView.current;var offset by remember{mutableStateOf(Offset.Zero)}
+    val view=LocalView.current;var offset by remember{mutableStateOf(Offset.Zero)}
     val radius=with(LocalDensity.current){18.dp.toPx()}
     val blur=remember(radius){if(Build.VERSION.SDK_INT>=31)android.graphics.RenderEffect.createBlurEffect(radius,radius,android.graphics.Shader.TileMode.CLAMP).asComposeRenderEffect() else null}
     DisposableEffect(source){source?.let{it.requests.intValue++};onDispose{source?.let{it.requests.intValue--}}}
     Box(modifier.clip(shape).onGloballyPositioned{coordinates->val location=IntArray(2);view.getLocationOnScreen(location);offset=Offset(location[0].toFloat(),location[1].toFloat())+coordinates.positionInRoot()}.border(1.dp,Brush.verticalGradient(listOf(Color(0x45FFFFFF),Color(0x1AFFFFFF),Color(0x28FFFFFF))),shape)){
         if(source!=null)Box(Modifier.matchParentSize().graphicsLayer{renderEffect=if(source.preBlurred)null else blur}.drawBehind{val relative=offset-source.origin.value;translate(-relative.x,-relative.y){if(source.generation.longValue>=0)drawLayer(source.layer)}})
-        Box(Modifier.matchParentSize().background(if(source!=null&&blur!=null)GlassMaterial.Scrim else Color(0xEE101010)))
+        Box(Modifier.matchParentSize().background(if(source!=null&&blur!=null)scrim else Color(0xEE101010)))
+        if(wash!=Color.Transparent)Box(Modifier.matchParentSize().background(wash))
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(GlassMaterial.Sheen,Color.Transparent))))
         content()
     }
