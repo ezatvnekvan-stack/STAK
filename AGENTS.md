@@ -271,7 +271,9 @@ Server side (not in this APK): `~/stak-server/torznab.json` now carries Comet (`
 
 ## 1.22.2 rating stamp, hero facts card, pager marks
 
-One component owns the age-rating mark: `ui/components/RatingBadge.kt` (`StakRatingBadge`) draws an off-white plate (`StakStamp`) with `StakStampInk` display letters in Unbounded Black. `CertificationBadge`, `HeroCertification`, the Details facts line, the parental entry, the parental sheet age box and the Discover filters all use it; do not go back to a hairline outline in Azeret Mono, and do not put the classification back inside the `titleFactsLine` mono run on Details (the call site passes `certification = null` and renders the badge next to the text).
+One component owns the age-rating mark: `ui/components/RatingBadge.kt` (`StakRatingBadge`) is a **hairline box** (1 dp, 45% white, 3 dp corners) around near-white display letters, with `scrim = true` adding a faint dark backing on artwork. `CertificationBadge`, `HeroCertification`, the Details facts panel, the parental entry, the parental sheet age box and the Discover filters all use it; do not put the classification back inside a `titleFactsLine` mono run on Details, and do not make the mark a filled white plate (the 1.22.2 plate was reverted in 1.22.4).
+
+`TitleMetadata` on Details is a **spec panel**: 12 dp plate at 72% surface with a 10% hairline, a `GENRE` row, a two-column grid (`YEAR` / `RUNTIME` or `SEASONS`, then `STATUS` / `RATED`), a hairline, then the left-aligned score row. Do not go back to three centred lines of grey text: the centred stack had no hierarchy and lost contrast on a light poster.
 
 The proposed `Motion Picture Ratings.ttf` is **All Rights Reserved**; it must never be bundled. If the owner supplies a licensed face, only `RatingBadge.kt` changes.
 

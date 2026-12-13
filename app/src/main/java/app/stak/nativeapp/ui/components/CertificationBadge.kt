@@ -39,7 +39,7 @@ import app.stak.nativeapp.data.net.text
 /** The hero variant: the same plate, one size down, so a bright frame cannot wash it out. */
 @Composable fun HeroCertification(value: String?, modifier: Modifier = Modifier) {
     val label = value?.trim()?.takeIf { it.isNotEmpty() } ?: return
-    StakRatingBadge(label, size = 9.sp, modifier = modifier.testTag("hero-certification"))
+    StakRatingBadge(label, size = 9.sp, scrim = true, modifier = modifier.testTag("hero-certification"))
 }
 
 /** An editable filter still has a 44dp touch target, with the same stamp inside. */

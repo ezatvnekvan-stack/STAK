@@ -215,7 +215,7 @@ internal fun HeroEditorialStage(
                                 if (runtime != null || cert != null) {
                                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         runtime?.let { Text(it, fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = 1.2.sp, color = StakTextMuted) }
-                                        StakRatingBadge(cert, size = 8.5.sp)
+                                        StakRatingBadge(cert, size = 8.5.sp, scrim = true)
                                     }
                                 }
                                 title.overview?.takeIf { it.isNotBlank() }?.let { overview ->

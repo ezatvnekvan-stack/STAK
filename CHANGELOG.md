@@ -1,3 +1,12 @@
+# 1.22.4 (code151) - DETAILS SPEC PANEL ES HAIRLINE PECSET
+
+App only.
+
+- **Details facts panel**: a logo alatt a harom kozepre igazitott sor helyett egy spec panel - 72%-os felulet, 10% hairline, 12 dp radius. Benne: `GENRE` sor, ketoszlopos racs (`YEAR` / `RUNTIME` vagy `SEASONS`, majd `STATUS` / `RATED`), hairline, es a pontok balra igazitva. Igy vilagos poszter felett is olvashato, es van hierarchia.
+- **Rating pecset vissza hairline-ra**: 1 dp, 45% feher keret, 3 dp radius, feher felirat; a hero es a Home facts kartya `scrim = true`-val kap halvany sotet alapot, a parental/Discover nem.
+- A genres sor a panelbe kerult, a `title-facts-line` kulon sor megszunt; a rating slot `min 20 dp` magassaga marad, tehat nincs ugras, amikor a pontok megjonnek.
+- A szemelyes TTF tovabbra is `assets/fonts/rating_personal.ttf`-bol jon (gitignore-olt).
+
 # 1.22.3 (code150) - PECSET BETUJE A HELYI FONTBOL
 
 App only.

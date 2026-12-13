@@ -1,6 +1,7 @@
 package app.stak.nativeapp.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -10,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -22,8 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 import app.stak.nativeapp.ui.theme.DisplayFont
-import app.stak.nativeapp.ui.theme.StakStamp
-import app.stak.nativeapp.ui.theme.StakStampInk
+import app.stak.nativeapp.ui.theme.StakText
 
 /**
  * The rating face. A personal build may drop `assets/fonts/rating_personal.ttf` in (it is
@@ -44,25 +45,28 @@ private fun ratingFontFamily(): FontFamily {
 }
 
 /**
- * The one age-rating mark of the product: a solid off-white plate with near-black display letters.
- * It is used for every classification (facts line, hero, Details, parental guide, filters) so the
- * stamp reads the same everywhere and never has to compete with a hairline outline.
+ * The one age-rating mark of the product: a hairline box around near-white letters, not a filled
+ * plate — over a poster the outline reads as a classification without becoming a white sticker.
+ * `scrim` adds a faint dark backing for the hero, where the artwork behind it can be bright.
  *
- * The plate is deliberately not the accent: a rating is information, not state.
+ * The mark is deliberately not the accent: a rating is information, not state.
  */
 @Composable
 fun StakRatingBadge(
     value: String?,
     size: TextUnit = 9.sp,
+    scrim: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val label = value?.trim()?.takeIf { it.isNotEmpty() }?.uppercase(Locale.ROOT) ?: return
+    val shape = RoundedCornerShape(3.dp)
     Box(
         modifier
             .testTag("rating-badge")
             .semantics(mergeDescendants = true) { contentDescription = "Age rating $label" }
-            .clip(RoundedCornerShape(2.dp))
-            .background(StakStamp)
+            .clip(shape)
+            .background(if (scrim) Color.Black.copy(alpha = .22f) else Color.Transparent)
+            .border(1.dp, Color.White.copy(alpha = .45f), shape)
             .padding(horizontal = 5.dp, vertical = 1.5.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -71,11 +75,11 @@ fun StakRatingBadge(
             fontFamily = ratingFontFamily(),
             fontWeight = FontWeight.Black,
             fontSize = size,
-            // The plate hugs the letters: the personal face has a 0.70 em cap height, so a line box
-            // much taller than the text would leave a band of empty white above and below.
+            // The box hugs the letters: the face has a 0.70 em cap height, so a taller line box
+            // would leave an empty band inside the outline.
             lineHeight = size * 1.06f,
-            letterSpacing = .3.sp,
-            color = StakStampInk,
+            letterSpacing = .8.sp,
+            color = StakText,
             maxLines = 1,
             softWrap = false
         )
