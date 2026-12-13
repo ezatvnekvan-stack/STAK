@@ -245,9 +245,9 @@ class SettingsStore(context: Context, namespace:String = "") {
         get() = prefs.getBoolean("reduced_motion", false)
         set(value) = prefs.edit().putBoolean("reduced_motion", value).apply()
 
-    /** Blurred glass surfaces on Details; off falls back to the solid bars (battery). */
+    /** Blurred glass surfaces on Details; off (the default) keeps the solid bars. */
     var frostedGlass: Boolean
-        get() = prefs.getBoolean("frosted_glass", true)
+        get() = prefs.getBoolean("frosted_glass", false)
         set(value) = prefs.edit().putBoolean("frosted_glass", value).apply()
 
     /** Ask the display for its highest refresh rate instead of letting the system pick one. */

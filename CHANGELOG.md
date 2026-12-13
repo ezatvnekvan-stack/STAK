@@ -1,3 +1,12 @@
+# 1.22.6 (code153) - VISSZA A 1.22.3 DETAILS KINÉZETÉRE
+
+App only.
+
+- **Facts layout vissza**: a spec panel (GENRE / YEAR / STATUS / RATED) helyett újra a középre igazított blokk - műfajsor, `2022 · 3 seasons · Returning` + hairline pecsét, majd a pontok sora. A hairline rating pecsét marad.
+- **Színes háttér vissza**: a `DetailBackdrop` újra a régi tint-mező (13% / 6% / 0%), a vignetta 45%.
+- **Frost alapból ki**: a `FrostedSurface` megmarad a kódban és a Settings -> Appearance -> Frosted glass kapcsoló is, de az alapértelmezés `false`, tehát a sávok, a panel és a crew chipek újra tömör `#0C0D0F` felületek.
+- Változatlan: a hero színes artworkja, a lapjelző, a hairline pecsét, a crew `·` javítás.
+
 # 1.22.5 (code152) - SZINES HATTER ES FROSTED GLASS
 
 App only.

@@ -77,23 +77,11 @@ fun DetailBackdrop(
             val w = size.width
             val h = size.height
             drawRect(Color(0xFF0B0B0C))
-            // The page carries the title's own colour instead of sitting under a black wall: the
-            // hero bleeds into it, then the field settles to the base by the bottom third. Kept
-            // under the same luminance ceiling the Home hero uses, so pale posters stay readable.
             drawRect(
                 Brush.verticalGradient(
-                    0f to tint.copy(alpha = .46f),
-                    .16f to tint.copy(alpha = .34f),
-                    .42f to tint.copy(alpha = .20f),
-                    .70f to tint.copy(alpha = .09f),
-                    1f to Color.Transparent
-                )
-            )
-            drawRect(
-                Brush.radialGradient(
-                    colors = listOf(tint.copy(alpha = .20f), Color.Transparent),
-                    center = Offset(w / 2f, h * .08f),
-                    radius = h * .55f
+                    0f to tint.copy(alpha = .13f),
+                    .26f to tint.copy(alpha = .06f),
+                    .5f to Color.Transparent
                 )
             )
             if (!animate || points.isEmpty()) {
@@ -126,7 +114,7 @@ fun DetailBackdrop(
             }
             drawRect(
                 Brush.radialGradient(
-                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = .34f)),
+                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = .45f)),
                     center = Offset(w / 2f, h * .45f),
                     radius = maxOf(w, h) * .8f
                 )
