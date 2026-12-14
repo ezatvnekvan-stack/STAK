@@ -245,10 +245,10 @@ class SettingsStore(context: Context, namespace:String = "") {
         get() = prefs.getBoolean("reduced_motion", false)
         set(value) = prefs.edit().putBoolean("reduced_motion", value).apply()
 
-    /** The Home hero: the cinema ticket (default) or the editorial split. */
-    var ticketHero: Boolean
-        get() = prefs.getBoolean("ticket_hero", true)
-        set(value) = prefs.edit().putBoolean("ticket_hero", value).apply()
+    /** The Home hero: the poster takeover (default) or the editorial split. */
+    var posterHero: Boolean
+        get() = prefs.getBoolean("poster_hero", true)
+        set(value) = prefs.edit().putBoolean("poster_hero", value).apply()
 
     /** Blurred glass surfaces on Details; off (the default) keeps the solid bars. */
     var frostedGlass: Boolean

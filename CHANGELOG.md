@@ -1,3 +1,14 @@
+# 1.22.9 (code156) - POSZTER-TAKEOVER HERO
+
+App only.
+
+- **Poszter-takeover**: a kiemelt cim textless artworkja kitolti a hero teljes szelesseget (felulrol vagva), a wordmark a kep also harmadan, alatta egy factsor (`2023 · SCI-FI · 49M [TV-MA]`), legalul az animAlt lapjelzo. Nincs keret, nincs doboz, nincs tiltas.
+- A hero magassaga a kepernyo 58%-a (430-600 dp kozott), a poster `ContentScale.Crop`, `TopCenter`.
+- Lapozasnal a kep 26 dp-t emelkedve + fade cserelodik (a pagerrel huzhato); a lapjelzo huzasra osszehuzodik, lap megallapodasnal 320 ms fenyfutas.
+- Felso es also scrim a masthead es a wordmark olvashatosagahoz; a cimekkel nem rendelkezo poszter helyett Unbounded cim.
+- Nincs IMDb/RT/MC pont a heron (a Details pontsora marad).
+- Kapcsolo: Settings -> Appearance -> `Poster hero` (alapbol be); kikapcsolva a korabbi editorial hero. A ticket es cover-flow hero torolve.
+
 # 1.22.8 (code155) - MOZI JEGY HERO
 
 App only.

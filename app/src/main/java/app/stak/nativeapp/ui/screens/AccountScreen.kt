@@ -1457,7 +1457,7 @@ private fun SettingsDetail(
 
 
 
-                        TicketHeroSetting()
+                        PosterHeroSetting()
 
 
 
@@ -2147,18 +2147,18 @@ private fun FrostedGlassSetting() {
     }
 }
 
-/** Home hero choice: the cinema ticket (default) or the editorial split. */
+/** Home hero choice: the poster takeover (default) or the editorial split. */
 @androidx.compose.runtime.Composable
-private fun TicketHeroSetting() {
+private fun PosterHeroSetting() {
     var enabled by androidx.compose.runtime.remember {
-        androidx.compose.runtime.mutableStateOf(app.stak.nativeapp.data.NativeRuntime.settings.ticketHero)
+        androidx.compose.runtime.mutableStateOf(app.stak.nativeapp.data.NativeRuntime.settings.posterHero)
     }
     SettingsToggle(
-        "Ticket hero",
-        "The featured title as a cinema ticket stub on Home",
+        "Poster hero",
+        "The featured poster filling the Home hero, wordmark and facts over it",
         enabled
     ) { value ->
         enabled = value
-        app.stak.nativeapp.data.NativeRuntime.settings.ticketHero = value
+        app.stak.nativeapp.data.NativeRuntime.settings.posterHero = value
     }
 }
