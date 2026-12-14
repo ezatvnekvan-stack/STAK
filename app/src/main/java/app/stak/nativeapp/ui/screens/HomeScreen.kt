@@ -205,10 +205,10 @@ fun HomeScreen(
             item(key="home-hero") {
                 // Two heroes: the cover-flow deck (default) and the editorial split. The choice is
                 // one setting, so the previous look is always one tap away.
-                val coverFlow = app.stak.nativeapp.data.NativeRuntime.settings.coverFlowHero
+                val ticket = app.stak.nativeapp.data.NativeRuntime.settings.ticketHero
                 val auto = heroVisible && !homeScroll.isScrollInProgress
-                if (coverFlow) {
-                    HeroCoverFlowStage(
+                if (ticket) {
+                    HeroTicketStage(
                         items = heroItems,
                         onOpenTitle = { onOpenTitle(it, "hero-${it.mediaKey}") },
                         reducedMotion = reducedMotion,

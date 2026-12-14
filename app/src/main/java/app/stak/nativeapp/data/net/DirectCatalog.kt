@@ -90,7 +90,10 @@ class DirectCatalog(
         val art=CinematicArtwork.choose(data.objectOrNull("images"),item.background?:item.poster)
         item.copy(rating=null,imdbId=data.objectOrNull("external_ids")?.text("imdb_id") ?: item.imdbId,
             cinematicArtwork=art.url, heroTextless=art.textless,
-            logo=app.stak.nativeapp.data.artwork.artworkLogo(data.objectOrNull("external_ids")?.text("imdb_id") ?: item.imdbId ?: item.id,CinematicArtwork.metahubLogo(data.objectOrNull("external_ids")?.text("imdb_id") ?: item.imdbId)),genres=data.objects("genres").mapNotNull{it.text("name")}.ifEmpty{item.genres},runtime=runtime ?: item.runtime,certification=certification?.takeIf{it.isNotBlank()}).withArtworkOverrides()
+            logo=app.stak.nativeapp.data.artwork.artworkLogo(data.objectOrNull("external_ids")?.text("imdb_id") ?: item.imdbId ?: item.id,CinematicArtwork.metahubLogo(data.objectOrNull("external_ids")?.text("imdb_id") ?: item.imdbId)),genres=data.objects("genres").mapNotNull{it.text("name")}.ifEmpty{item.genres},runtime=runtime ?: item.runtime,certification=certification?.takeIf{it.isNotBlank()},
+            seasonCount=data.number("number_of_seasons")?.toInt()?.takeIf{it>0},
+            episodeCount=data.number("number_of_episodes")?.toInt()?.takeIf{it>0},
+            status=data.text("status")?.takeIf{it.isNotBlank()}).withArtworkOverrides()
     }
     suspend fun anticipated(today: java.time.LocalDate = java.time.LocalDate.now(), perType: Int = 10): List<UpcomingRelease> = withContext(Dispatchers.IO) {
         val key = tmdbKey()

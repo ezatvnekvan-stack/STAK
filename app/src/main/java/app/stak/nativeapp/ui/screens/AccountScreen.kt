@@ -1457,7 +1457,7 @@ private fun SettingsDetail(
 
 
 
-                        CoverFlowHeroSetting()
+                        TicketHeroSetting()
 
 
 
@@ -2147,18 +2147,18 @@ private fun FrostedGlassSetting() {
     }
 }
 
-/** Home hero choice: the 3D deck (default) or the editorial split. */
+/** Home hero choice: the cinema ticket (default) or the editorial split. */
 @androidx.compose.runtime.Composable
-private fun CoverFlowHeroSetting() {
+private fun TicketHeroSetting() {
     var enabled by androidx.compose.runtime.remember {
-        androidx.compose.runtime.mutableStateOf(app.stak.nativeapp.data.NativeRuntime.settings.coverFlowHero)
+        androidx.compose.runtime.mutableStateOf(app.stak.nativeapp.data.NativeRuntime.settings.ticketHero)
     }
     SettingsToggle(
-        "Cover flow hero",
-        "A 3D poster deck on Home instead of the editorial split",
+        "Ticket hero",
+        "The featured title as a cinema ticket stub on Home",
         enabled
     ) { value ->
         enabled = value
-        app.stak.nativeapp.data.NativeRuntime.settings.coverFlowHero = value
+        app.stak.nativeapp.data.NativeRuntime.settings.ticketHero = value
     }
 }

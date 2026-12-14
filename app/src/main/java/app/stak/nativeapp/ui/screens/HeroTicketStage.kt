@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -17,6 +16,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -28,13 +28,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -46,7 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
+import coil.compose.AsyncImage
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.artwork.artworkLogo
 import app.stak.nativeapp.data.catalog.CinematicArtwork
@@ -58,15 +57,12 @@ import kotlin.math.abs
 import kotlin.math.min
 
 /**
- * The cover-flow hero: the active title as a 2:3 card in 3D, its neighbours turning away at the
- * edges, a mirrored strip under it, the wordmark above and one facts line below. Swiping rotates
- * the deck; every transform is read in `graphicsLayer`, so a running hero never recomposes.
- *
- * Only the settled card animates (light, mirror); the neighbours stay still, which is what keeps
- * this the calm version of the two heroes.
+ * The ticket hero: the title as a cinema ticket stub. The poster carries the wordmark on its lower
+ * edge, the tear-off half lists the facts (year, seasons, episodes, runtime, status, rating), and
+ * the animated lap marks sit underneath. A swipe lifts the stub and brings the next one in.
  */
 @Composable
-internal fun HeroCoverFlowStage(
+internal fun HeroTicketStage(
     items: List<MediaItem>,
     onOpenTitle: (MediaItem) -> Unit,
     reducedMotion: Boolean,
@@ -83,9 +79,7 @@ internal fun HeroCoverFlowStage(
     val pager = rememberPagerState(initialPage = startPage, pageCount = { Int.MAX_VALUE })
     val scope = rememberCoroutineScope()
     val latestAuto = rememberUpdatedState(autoPlay)
-    LaunchedEffect(pager.settledPage, items) {
-        onHeroPage(Math.floorMod(pager.settledPage, count))
-    }
+    LaunchedEffect(pager.settledPage, items) { onHeroPage(Math.floorMod(pager.settledPage, count)) }
     val itemKeys = remember(items) { items.map { it.mediaKey } }
     LaunchedEffect(itemKeys) {
         val aligned = Int.MAX_VALUE / 2 - (Int.MAX_VALUE / 2 % count)
@@ -96,10 +90,7 @@ internal fun HeroCoverFlowStage(
         while (true) {
             delay(StakMotion.Autoplay.toLong())
             if (latestAuto.value && !pager.isScrollInProgress) {
-                pager.animateScrollToPage(
-                    pager.settledPage + 1,
-                    animationSpec = tween(StakMotion.Hero, easing = StakMotion.Ease)
-                )
+                pager.animateScrollToPage(pager.settledPage + 1, animationSpec = tween(StakMotion.Hero, easing = StakMotion.Ease))
             }
         }
     }
@@ -110,7 +101,7 @@ internal fun HeroCoverFlowStage(
     val ambient by animateColorAsState(
         ambientSource.value,
         tween(if (reduced) 0 else StakMotion.Quick, easing = StakMotion.Ease),
-        label = "coverflow-ambient"
+        label = "ticket-ambient"
     )
     val glow = heroFieldTint(ambient)
     LaunchedEffect(glow) { BackdropTint.tint = glow }
@@ -118,24 +109,17 @@ internal fun HeroCoverFlowStage(
     val config = LocalConfiguration.current
     val screenW = config.screenWidthDp.dp
     val topInset = safeTopInset(8.dp)
-    val cardW = 132.dp
-    val cardH = 198.dp
     val mastheadH = 30.dp
-    val logoH = 42.dp
-    val mirrorH = 34.dp
-    val factsH = 20.dp
-    val railH = 26.dp
-    val heroHeight = topInset + 10.dp + mastheadH + 6.dp + logoH + 4.dp + cardH + 2.dp + mirrorH +
-        6.dp + factsH + 6.dp + railH + 4.dp
+    val ticketH = (screenW - 32.dp) * .52f * 1.5f
+    val heroHeight = topInset + 10.dp + mastheadH + 6.dp + ticketH + 12.dp + 16.dp + 6.dp + 30.dp
 
     Box(modifier.fillMaxWidth().height(heroHeight).testTag("home-hero")) {
-        // The title's colour as a pool behind the deck, never a second picture.
         Box(
             Modifier.fillMaxSize().drawBehind {
                 drawRect(
                     Brush.radialGradient(
-                        colors = listOf(glow.copy(alpha = .22f), glow.copy(alpha = .07f), Color.Transparent),
-                        center = Offset(size.width / 2f, size.height * .55f),
+                        colors = listOf(glow.copy(alpha = .22f), glow.copy(alpha = .06f), Color.Transparent),
+                        center = Offset(size.width / 2f, size.height * .42f),
                         radius = size.height * .95f
                     )
                 )
@@ -154,125 +138,44 @@ internal fun HeroCoverFlowStage(
                 HeroIcon(Lucide.Settings, "Settings", onAccount)
             }
             Spacer(Modifier.height(6.dp))
-            // The wordmark belongs to the settled card: it swaps with a short rise.
-            Box(Modifier.fillMaxWidth().height(logoH), contentAlignment = Alignment.Center) {
-                val logo = artworkLogo(current.mediaKey, current.logo ?: CinematicArtwork.metahubLogo(current.imdbId))
-                val fallbackTitle = current.name.uppercase()
-                AnimatedContent(
-                    targetState = logo,
-                    transitionSpec = {
-                        (fadeIn(tween(if (reduced) 0 else StakMotion.Standard, easing = StakMotion.Ease)) +
-                            androidx.compose.animation.slideInVertically(
-                                tween(if (reduced) 0 else StakMotion.Standard, easing = StakMotion.Ease)
-                            ) { it / 4 }) togetherWith
-                            fadeOut(tween(if (reduced) 0 else StakMotion.Quick))
-                    },
-                    label = "coverflow-logo"
-                ) { url ->
-                    if (url != null) {
-                        StakArtwork(
-                            url, current.name,
-                            Modifier.widthIn(max = 240.dp).fillMaxWidth().height(logoH),
-                            contentScale = ContentScale.Fit
-                        )
-                    } else {
-                        Text(
-                            fallbackTitle, fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold,
-                            fontSize = 19.sp, lineHeight = 22.sp, color = StakText, maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(4.dp))
-            val step = cardW * .72f
             HorizontalPager(
                 state = pager,
-                modifier = Modifier.fillMaxWidth().height(cardH),
-                pageSize = PageSize.Fixed(step),
-                contentPadding = PaddingValues(horizontal = (screenW - step) / 2),
-                beyondViewportPageCount = 2,
+                modifier = Modifier.fillMaxWidth().height(ticketH),
+                pageSize = PageSize.Fill,
+                beyondViewportPageCount = 1,
                 key = { page -> "$page:${items[Math.floorMod(page, count)].mediaKey}" }
             ) { page ->
                 val title = items[Math.floorMod(page, count)]
                 val offset = (pager.currentPage - page) + pager.currentPageOffsetFraction
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    val shape = RoundedCornerShape(4.dp)
-                    Box(
-                        Modifier.requiredSize(cardW, cardH)
-                            .zIndex(if (page == pager.currentPage) 1f else 0f)
-                            .graphicsLayer {
-                                // The deck turns around the card's own centre, so a neighbour
-                                // recedes in depth instead of sliding off a flat plane.
-                                rotationY = -offset * 34f
-                                cameraDistance = 18f * density
-                                transformOrigin = TransformOrigin(.5f, .5f)
-                                val away = min(1f, abs(offset))
-                                scaleX = 1f - away * .14f
-                                scaleY = 1f - away * .14f
-                                alpha = 1f - away * .5f
-                            }
-                            .clip(shape)
-                            .background(StakSurface)
-                            .border(1.dp, Color.White.copy(alpha = .16f), shape)
-                            .clickable(role = Role.Button) { onOpenTitle(title) }
-                            .testTag("hero-card-${title.mediaKey}")
-                    ) {
-                        StakArtwork(
-                            title.cinematicArtwork ?: title.poster, title.name,
-                            Modifier.fillMaxSize()
-                        )
-                        Box(
-                            Modifier.matchParentSize().background(
-                                Brush.verticalGradient(
-                                    0f to Color.Transparent,
-                                    .62f to Color.Transparent,
-                                    1f to Color.Black.copy(alpha = .55f)
-                                )
-                            )
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(2.dp))
-            // One soft mirror under the settled card: the poster's bottom band, flipped, fading out.
-            Box(Modifier.fillMaxWidth().height(mirrorH), contentAlignment = Alignment.TopCenter) {
                 Box(
-                    Modifier.width(cardW).height(mirrorH).clipToBounds()
-                        .graphicsLayer { alpha = .18f }
+                    Modifier.fillMaxSize().padding(horizontal = 16.dp)
+                        .graphicsLayer {
+                            // The stub lifts and fades while it leaves: the tear-off, not a slide.
+                            val away = min(1f, abs(offset))
+                            translationY = -away * 18.dp.toPx()
+                            alpha = 1f - away * .55f
+                        }
                 ) {
-                    StakArtwork(
-                        current.cinematicArtwork ?: current.poster, null,
-                        Modifier.fillMaxSize().graphicsLayer { scaleY = -1f },
-                        alignment = Alignment.BottomCenter,
-                        contentScale = ContentScale.Crop
-                    )
-                    Box(
-                        Modifier.matchParentSize().background(
-                            Brush.verticalGradient(0f to Color.Transparent, 1f to StakSurface)
-                        )
-                    )
+                    TicketCard(title, onOpen = { onOpenTitle(title) })
                 }
             }
-            Spacer(Modifier.height(6.dp))
-            Row(
-                Modifier.fillMaxWidth().height(factsH).padding(horizontal = 20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                val facts = listOfNotNull(
-                    current.year?.takeIf { it.isNotBlank() },
-                    current.genres.firstOrNull()?.uppercase()?.takeIf { it.isNotBlank() },
-                    heroRuntimeLabel(current.runtime)
-                ).joinToString(" · ")
-                if (facts.isNotBlank()) {
+            Spacer(Modifier.height(12.dp))
+            Box(Modifier.fillMaxWidth().height(16.dp).padding(horizontal = 20.dp), contentAlignment = Alignment.CenterStart) {
+                AnimatedContent(
+                    targetState = current.mediaKey,
+                    transitionSpec = {
+                        fadeIn(tween(if (reduced) 0 else StakMotion.Standard)) togetherWith
+                            fadeOut(tween(if (reduced) 0 else StakMotion.Quick))
+                    },
+                    label = "ticket-genres"
+                ) { key ->
+                    val title = items.firstOrNull { it.mediaKey == key } ?: current
                     Text(
-                        facts, fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = 1.2.sp,
-                        color = StakTextSoft, maxLines = 1, overflow = TextOverflow.Ellipsis
+                        title.genres.take(3).joinToString(" · ").uppercase(),
+                        fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.2.sp,
+                        color = StakTextMuted, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
-                    Spacer(Modifier.width(8.dp))
                 }
-                StakRatingBadge(current.certification, size = 8.5.sp, scrim = true)
             }
             Spacer(Modifier.height(6.dp))
             HeroPagerRail(
@@ -294,13 +197,107 @@ internal fun HeroCoverFlowStage(
 }
 
 /**
+ * One ticket: the poster (with its wordmark) on the left, the tear-off half on the right. The extra
+ * facts only appear when the provider actually sent them - a missing one is absent, never a dash.
+ */
+@Composable
+private fun TicketCard(title: MediaItem, onOpen: () -> Unit) {
+    val shape = RoundedCornerShape(6.dp)
+    val poster = title.cinematicArtwork ?: title.poster
+    val logo = artworkLogo(title.mediaKey, title.logo ?: CinematicArtwork.metahubLogo(title.imdbId))
+    Row(
+        Modifier.fillMaxSize()
+            .clip(shape)
+            .background(StakSurface2)
+            .border(1.dp, Color.White.copy(alpha = .14f), shape)
+            .clickable(role = Role.Button, onClick = onOpen)
+            .testTag("hero-ticket-${title.mediaKey}")
+    ) {
+        Box(Modifier.weight(.52f).fillMaxHeight()) {
+            StakArtwork(poster ?: title.poster, title.name, Modifier.fillMaxSize())
+            Box(
+                Modifier.matchParentSize().background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        .55f to Color.Transparent,
+                        1f to Color.Black.copy(alpha = .72f)
+                    )
+                )
+            )
+            if (logo != null) {
+                var failed by remember(logo) { mutableStateOf(false) }
+                if (!failed) {
+                    AsyncImage(
+                        model = CinematicArtwork.original(logo),
+                        contentDescription = title.name,
+                        contentScale = ContentScale.Fit,
+                        alignment = Alignment.BottomCenter,
+                        onError = { failed = true },
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                            .padding(start = 12.dp, end = 12.dp, bottom = 20.dp)
+                            .fillMaxWidth(.68f).height(44.dp)
+                    )
+                }
+            }
+        }
+        Column(
+            Modifier.weight(.48f).fillMaxHeight()
+                .drawBehind {
+                    // The tear line: a dashed rule with a notch at each end.
+                    val dash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()), 0f)
+                    drawLine(
+                        Color.White.copy(alpha = .20f),
+                        Offset(0f, 0f), Offset(0f, size.height), 1.dp.toPx(), pathEffect = dash
+                    )
+                    drawCircle(Color.Black.copy(alpha = .70f), 5.5.dp.toPx(), Offset(0f, 0f))
+                    drawCircle(Color.Black.copy(alpha = .70f), 5.5.dp.toPx(), Offset(0f, size.height))
+                }
+                .padding(start = 14.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            TicketFact("YEAR", title.year)
+            if (title.isSeries) TicketFact("SEASONS", title.seasonCount?.toString())
+            if (title.isSeries) TicketFact("EPISODES", title.episodeCount?.toString())
+            TicketFact("RUNTIME", heroRuntimeLabel(title.runtime))
+            TicketFact("STATUS", heroStatusLabel(title.status))
+            title.certification?.takeIf { it.isNotBlank() }?.let {
+                Column {
+                    Text(
+                        "RATED", fontFamily = TextFont, fontSize = 5.5.sp, letterSpacing = 1.4.sp,
+                        color = StakTextMuted, maxLines = 1
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    StakRatingBadge(it, size = 8.5.sp, scrim = true)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TicketFact(label: String, value: String?) {
+    if (value.isNullOrBlank()) return
+    Column {
+        Text(
+            label, fontFamily = TextFont, fontSize = 5.5.sp, letterSpacing = 1.4.sp,
+            color = StakTextMuted, maxLines = 1
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            value, fontFamily = TextFont, fontSize = 9.sp, letterSpacing = .3.sp,
+            color = StakText, maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/**
  * The animated lap marks: the active pill is read straight from the pager's offset fraction, so a
  * drag shrinks it and slides it toward the page that is coming in. A single sweep crosses the pill
  * when a page settles. Everything is drawn, never measured, so dragging does not recompose.
  */
 @Composable
 private fun HeroPagerRail(
-    pager: androidx.compose.foundation.pager.PagerState,
+    pager: PagerState,
     count: Int,
     index: Int,
     reduced: Boolean,
@@ -308,16 +305,13 @@ private fun HeroPagerRail(
 ) {
     val sweep = remember { Animatable(1f) }
     LaunchedEffect(pager.settledPage) {
-        if (reduced) {
-            sweep.snapTo(1f)
-        } else {
+        if (reduced) sweep.snapTo(1f) else {
             sweep.snapTo(0f)
             sweep.animateTo(1f, tween(StakMotion.Slow, easing = StakMotion.Ease))
         }
-        Unit
     }
     Row(
-        Modifier.fillMaxWidth().height(26.dp).padding(horizontal = 20.dp),
+        Modifier.fillMaxWidth().height(30.dp).padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Spacer(Modifier.weight(1f))
@@ -334,14 +328,8 @@ private fun HeroPagerRail(
                 val gap = 15.dp.toPx()
                 val dot = 4.dp.toPx()
                 val pill = 12.dp.toPx()
-                drawRoundRect(
-                    Color.White.copy(alpha = .30f),
-                    Offset(cx - gap - dot / 2f, y), Size(dot, h), r
-                )
-                drawRoundRect(
-                    Color.White.copy(alpha = .30f),
-                    Offset(cx + gap - dot / 2f, y), Size(dot, h), r
-                )
+                drawRoundRect(Color.White.copy(alpha = .30f), Offset(cx - gap - dot / 2f, y), Size(dot, h), r)
+                drawRoundRect(Color.White.copy(alpha = .30f), Offset(cx + gap - dot / 2f, y), Size(dot, h), r)
                 val width = pill - (pill - dot) * away
                 val left = cx - width / 2f + fraction * gap
                 drawRoundRect(Color.White, Offset(left, y), Size(width, h), r)
@@ -362,7 +350,7 @@ private fun HeroPagerRail(
             Spacer(Modifier.width(12.dp))
         }
         Text(
-            "${(index + 1).toString().padStart(2, '0')} / ${heroTitleCount(count)}",
+            "${(index + 1).toString().padStart(2, '0')} / ${heroCountLabel(count)}",
             fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.6.sp, color = StakTextMuted
         )
         Spacer(Modifier.weight(1f))
@@ -399,6 +387,7 @@ private fun HeroIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
     }
 }
 
+/** "51 min" -> "51 MIN"; a series runtime is the episode length, which is what the stub wants. */
 private fun heroRuntimeLabel(raw: String?): String? {
     val value = raw?.trim()?.takeIf { it.isNotBlank() } ?: return null
     val minutes = Regex("(\\d+)").find(value)?.groupValues?.get(1)?.toIntOrNull() ?: return value.uppercase()
@@ -412,5 +401,19 @@ private fun heroRuntimeLabel(raw: String?): String? {
     }
 }
 
-private fun heroTitleCount(count: Int): String =
-    String.format(java.util.Locale.ENGLISH, "%,d", count).replace(',', ' ');
+/** TMDb's status sentence, in the ticket's own vocabulary. */
+private fun heroStatusLabel(raw: String?): String? {
+    val value = raw?.trim()?.takeIf { it.isNotBlank() } ?: return null
+    val key = value.lowercase()
+    return when {
+        "returning" in key -> "RETURNING"
+        "ended" in key -> "ENDED"
+        "cancel" in key -> "CANCELED"
+        "production" in key || "planned" in key -> "IN PRODUCTION"
+        "released" in key -> "RELEASED"
+        else -> value.uppercase()
+    }
+}
+
+private fun heroCountLabel(count: Int): String =
+    String.format(java.util.Locale.ENGLISH, "%,d", count).replace(',', ' ')

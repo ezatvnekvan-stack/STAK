@@ -44,6 +44,10 @@ data class MediaItem(
     val lastPlayedAt:Long=0,
     val logo:String?=null,
     val certification:String?=null,
+    /** Series facts for the ticket hero; filled by the hero metadata request. */
+    val seasonCount:Int?=null,
+    val episodeCount:Int?=null,
+    val status:String?=null,
     val jellyfinUserDataKnown:Boolean?=null,
     val jellyfinFavorite:Boolean?=null,
     val jellyfinVideoHeight:Int?=null,

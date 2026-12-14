@@ -1,3 +1,14 @@
+# 1.22.8 (code155) - MOZI JEGY HERO
+
+App only.
+
+- **Ticket hero**: a kiemelt cim mozijegykent - bal felén a poszter a **logoval az also elen**, jobb felén a leszakithato szelveny a tenyekkel. A cover flow hero torolve.
+- **Tobb fact**: a szelveny `YEAR` / `SEASONS` / `EPISODES` / `RUNTIME` / `STATUS` / `RATED` sorokat mutat, a hiányzó sor kimarad. Ehhez a `MediaItem` megkapta a `seasonCount` / `episodeCount` / `status` mezoket, a `heroMetadata` tolti oket a TMDb payloadbol.
+- **Nincs cím a szelvenyen** (a logo a poszteren van), es **nincs IMDb/RT/MC pont** a heron.
+- A jegy alatt egy sor mufaj, alatta az animált lapjelzo (`‹ • ▬ • › 05 / 20`, huzasra osszehuzodo pirula, 320 ms fenyfutas).
+- Lapozasnal a jegy 18 dp-t emelkedve + fade cserelodik (a pagerrel egyutt huzhato); autoplay 9 s; reduced motion azonnali.
+- Kapcsolo: Settings -> Appearance -> `Ticket hero` (alapbol be); kikapcsolva a korabbi editorial hero.
+
 # 1.22.7 (code154) - COVER FLOW HERO ES ANIMALT LAPJELZO
 
 App only.
