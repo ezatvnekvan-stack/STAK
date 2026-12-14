@@ -1,3 +1,13 @@
+# 1.23.0 (code157) - TAKEOVER HERО: MASZK, NAGYOBB LOGO, TICK-LETRA, KET SZINTU FACTS
+
+App only.
+
+- **Nincs tobb csik**: a poszterkepre `DstIn` maszk kerul (1 -> 0 alfa az also ~30%-ban), igy a kep magaba a lapba olvad; a szovegblokk eles marad.
+- **Nagyobb logo**: 78% szelesseg, 72 dp magassag.
+- **Lapjelzo (B)**: tick-letra - laponkent egy 2x5 dp tick, az aktualis feher es 9 dp magas; 8 dp szeles, 26 dp magas koppintofelulet lapugrassal; alatta `10 / 19`. Nyilak nincsenek.
+- **Facts (C)**: ket szint - `2015 · CRIME`, majd `51M · 4 SEASONS [TV-MA]` (7 sp, muted, a pecset inline).
+- **Uj mozgas**: lapvaltasnal a bejovo poszter 26 dp-t emelkedve, 1.02 scale-bol erkezik (curtain), a logo `projector focus`-szal jelenik meg (6 dp blur -> 0, 10 dp emelkedes, 620 ms) es utana egyszeri ferde fenyaszma suhan at rajta (1100 ms). Reduced motion: nincs blur/paszma/emelkedes.
+
 # 1.22.9 (code156) - POSZTER-TAKEOVER HERO
 
 App only.

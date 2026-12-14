@@ -312,3 +312,9 @@ The facts come from `MediaItem.seasonCount/episodeCount/status`, filled by `Dire
 ## 1.22.9 poster takeover hero (current default)
 
 `HeroTakeoverStage.kt` is the Home hero unless `SettingsStore.posterHero` is off (then `HeroEditorialStage`). The ticket and cover-flow stages were deleted; do not bring either back. The hero is a full-bleed `HorizontalPager` of the **cinematic (textless) artwork** - `cinematicArtwork ?: poster`, `ContentScale.Crop`, `Alignment.TopCenter` - at 58% of the screen height (430-600 dp). The wordmark (or the Unbounded title when there is none) sits at 64% width near the bottom, one facts line under it, then the animated rail. Top and bottom scrims only; no frames, cards or tilt. A page change drifts 26 dp up and dissolves; autoplay 9 s; reduced motion snaps. The rail is the only counter on screen.
+
+## 1.23.0 takeover hero: mask, tick rail, two-tier facts
+
+The hero picture is drawn inside a `DstIn` mask (`drawWithContent` + `BlendMode.DstIn`, white to transparent over the bottom ~30%), so the artwork dissolves into the page and has no bottom band; the wordmark/facts column sits outside that masked box. The wordmark is 78% wide, 72 dp tall, with a `projector focus` reveal (6 dp blur on API 31+, 10 dp rise, 620 ms) plus one diagonal shine (`BlendMode.SrcAtop`, 1.1 s) per settled page.
+
+The pager is a **tick ladder** (`HeroTickRail`): one 2 x 5 dp tick per title (9 dp tall when current), each inside an 8 x 26 dp tap target that jumps pages, with `NN / NN` under it - no arrows, no second counter. Facts are two tiers: `year · genre` then `runtime · N SEASONS` plus the rating mark. Do not put the counter back in the masthead or reintroduce arrows.
