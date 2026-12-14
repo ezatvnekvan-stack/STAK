@@ -245,6 +245,11 @@ class SettingsStore(context: Context, namespace:String = "") {
         get() = prefs.getBoolean("reduced_motion", false)
         set(value) = prefs.edit().putBoolean("reduced_motion", value).apply()
 
+    /** The Home hero: the cover-flow deck (default) or the editorial split. */
+    var coverFlowHero: Boolean
+        get() = prefs.getBoolean("cover_flow_hero", true)
+        set(value) = prefs.edit().putBoolean("cover_flow_hero", value).apply()
+
     /** Blurred glass surfaces on Details; off (the default) keeps the solid bars. */
     var frostedGlass: Boolean
         get() = prefs.getBoolean("frosted_glass", false)

@@ -1457,6 +1457,14 @@ private fun SettingsDetail(
 
 
 
+                        CoverFlowHeroSetting()
+
+
+
+                        Spacer(Modifier.height(14.dp))
+
+
+
                         SettingsToggle("Haptic feedback", "Vibrate on navigation and save actions", haptics) { viewModel.setHaptics(it) }
 
 
@@ -2136,5 +2144,21 @@ private fun FrostedGlassSetting() {
     ) { value ->
         enabled = value
         app.stak.nativeapp.data.NativeRuntime.settings.frostedGlass = value
+    }
+}
+
+/** Home hero choice: the 3D deck (default) or the editorial split. */
+@androidx.compose.runtime.Composable
+private fun CoverFlowHeroSetting() {
+    var enabled by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(app.stak.nativeapp.data.NativeRuntime.settings.coverFlowHero)
+    }
+    SettingsToggle(
+        "Cover flow hero",
+        "A 3D poster deck on Home instead of the editorial split",
+        enabled
+    ) { value ->
+        enabled = value
+        app.stak.nativeapp.data.NativeRuntime.settings.coverFlowHero = value
     }
 }

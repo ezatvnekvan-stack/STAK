@@ -203,14 +203,31 @@ fun HomeScreen(
     ) {
         if (heroItems.isNotEmpty()) {
             item(key="home-hero") {
-                HeroEditorialStage(
-                    heroItems, { onOpenTitle(it, "hero-${it.mediaKey}") }, reducedMotion,
-                    autoPlay = heroVisible && !homeScroll.isScrollInProgress,
-                    modifier = Modifier.edgeToEdge(),
-                    onHeroPage = { index -> viewModel.enrichHeroWindow(index) },
-                    onSearch = { onSearch("") },
-                    onAccount = onOpenAccount,
-                )
+                // Two heroes: the cover-flow deck (default) and the editorial split. The choice is
+                // one setting, so the previous look is always one tap away.
+                val coverFlow = app.stak.nativeapp.data.NativeRuntime.settings.coverFlowHero
+                val auto = heroVisible && !homeScroll.isScrollInProgress
+                if (coverFlow) {
+                    HeroCoverFlowStage(
+                        items = heroItems,
+                        onOpenTitle = { onOpenTitle(it, "hero-${it.mediaKey}") },
+                        reducedMotion = reducedMotion,
+                        autoPlay = auto,
+                        modifier = Modifier.edgeToEdge(),
+                        onHeroPage = { index -> viewModel.enrichHeroWindow(index) },
+                        onSearch = { onSearch("") },
+                        onAccount = onOpenAccount,
+                    )
+                } else {
+                    HeroEditorialStage(
+                        heroItems, { onOpenTitle(it, "hero-${it.mediaKey}") }, reducedMotion,
+                        autoPlay = auto,
+                        modifier = Modifier.edgeToEdge(),
+                        onHeroPage = { index -> viewModel.enrichHeroWindow(index) },
+                        onSearch = { onSearch("") },
+                        onAccount = onOpenAccount,
+                    )
+                }
             }
         } else if (feed == null) {
             item(key="home-hero"){ShimmerBox(Modifier.fillMaxWidth().height(heroHeightDp));Spacer(Modifier.height(6.dp))}

@@ -294,3 +294,11 @@ Double-encoded `Â·` in source strings renders as the same broken glyph on scre
 ## 1.22.6 the Details is back to the solid, centred look
 
 This supersedes 1.22.5. `TitleMetadata` is again the centred stack (genres, one facts line with the hairline rating mark, then the score row) - no spec panel. `DetailBackdrop` is back to the tint wash (13% / 6% / 0%) with the 45% vignette, so the page is the plain dark field again. `FrostedSurface` / `FrostedBarSurface` and `SettingsStore.frostedGlass` remain in the code, but the default is **off**: the bars, the facts block and the crew chips render the solid `#0C0D0F` surface unless the owner turns "Frosted glass" on. Do not flip that default or reintroduce the panel without being asked.
+
+## 1.22.7 cover-flow hero (default) and the animated pager rail
+
+`HeroCoverFlowStage.kt` is the Home hero unless `SettingsStore.coverFlowHero` is off, in which case `HeroEditorialStage` returns. Keep both: the editorial hero is the fallback/alternate, not dead code.
+
+The deck is a `HorizontalPager` with `pageSize = Fixed(cardW * .72f)` and `contentPadding = (screenWidth - step) / 2`, cards at `Modifier.requiredSize(132.dp, 198.dp)` (a page is narrower than the card), `rotationY = -offset * 34f`, `cameraDistance = 18f * density`, scale `1 - |offset| * .14`, alpha `1 - |offset| * .5`, `zIndex` on the active page. Read the offset inside `graphicsLayer` only. The mirror is the poster's bottom band (`alignment = BottomCenter`, `ContentScale.Crop`) flipped with `scaleY = -1f` at 18% alpha and faded into `StakSurface`; the logo swap is an `AnimatedContent` on the wordmark. Only the settled card animates.
+
+`HeroPagerRail` draws the marks in a `Canvas`: the active pill is sized and offset from `pager.currentPageOffsetFraction` (draw-phase read, no recomposition), the two side marks are fixed dots, and a 320 ms sweep crosses the pill each time `settledPage` changes. Arrows are 26 dp targets with a 0.92 press scale. Reduced motion: flat cards, no sweep, instant paging.

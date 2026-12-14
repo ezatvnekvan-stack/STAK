@@ -1,3 +1,14 @@
+# 1.22.7 (code154) - COVER FLOW HERO ES ANIMALT LAPJELZO
+
+App only.
+
+- **Uj Home hero (E)**: 132x198 dp-os 2:3 kartyak 3D cover flow-ban. A lap oldalankent 72%-ot lep, a szomszedok `rotationY = -offset*34°`-kal fordulnak el (cameraDistance 18f), 0.14 scale es 0.5 alpha esessel; az aktiv kartya z-index 1. Minden transform `graphicsLayer`-ben olvasodik, tehat a hero nem recomponal.
+- **Tukorzo feny a kartya alatt**: a poszter also savja tukrozve (34 dp, 18% alfa, felfele 0-ra halvanyulva `StakSurface`-be).
+- **Logo es facts**: a wordmark (metahub/override) laponkent athalvanyul+emelkedik, alatta egy sor `2015 · CRIME · 51M [TV-MA]` a hairline pecsetttel.
+- **AnimAlt lapjelzo**: az aktiv pirula kozvetlenul a pager offset-jebol szamol (`fraction`), huzasnal osszehuzodik es a kovetkezo oldal fele csuszik; a ket szelso pont vilagosodik; lap megallapodasakor egy 320 ms-os fenyfutas suhan at a pirulan. Minden `Canvas`-ban, draw-fazisban (nincs recomposition). A `‹ ›` nyilak 0.92-re kicsinyulnek nyomaskor.
+- **Kapcsolo**: Settings -> Appearance -> `Cover flow hero` (alapbol be). Kikapcsolva a korabbi editorial hero jon vissza.
+- Reduced motion: sik kartyak, nincs tukorzes/fenyfutas, azonnali lapvaltas.
+
 # 1.22.6 (code153) - VISSZA A 1.22.3 DETAILS KINÉZETÉRE
 
 App only.
