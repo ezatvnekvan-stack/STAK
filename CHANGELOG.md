@@ -1,3 +1,12 @@
+# 1.23.3 (code160) - HERO: OFFSCREEN MASZK, EGY SCRIM, KULON SZOVEG
+
+App only.
+
+- **A maszk javitva**: a kep es a scrim egy `CompositingStrategy.Offscreen` retegben van, tehat a `DstIn` csak ezt a reteg halvanyitja. Korabban a teljes vaszonra hatott, ezert a kep elesen vegzodott es alatta fekete sav maradt. Most a poszter tenyleg beleolvad a lap sajat hatterebe.
+- **Egyetlen scrim**: kikerult az oldalakbol, a pager fole kerult, egy maszkolt retegben - igy lapvaltasnal nincs dupla sotetedes (ez volt a villanas).
+- **Logó es facts kulon**: kikerultek a pagerbol, `AnimatedContent`-tel cserelodnek a megallapodott lapra (8 dp emelkedes + fade). Tehat nem csusznak a swipe-pal es nem villannak.
+- A wordmark Coil-crossfade-je tovabbra is 0, a fenyaszma laponkent egyszer fut (a logo valtasa inditja).
+
 # 1.23.2 (code159) - HERO EGYBEN OLVA D, LOGO VILLANAS NELKUL
 
 App only.

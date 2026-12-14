@@ -1,23 +1,26 @@
 ﻿package app.stak.nativeapp.ui.screens
 
-import android.os.Build
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
@@ -28,6 +31,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -38,6 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.artwork.artworkLogo
 import app.stak.nativeapp.data.catalog.CinematicArtwork
@@ -50,9 +55,12 @@ import kotlin.math.min
 
 /**
  * The poster takeover hero: the featured poster fills the width (cropped from the top), its wordmark
- * sits on the lower third, two tiers of facts under it, and a tick ladder at the bottom. The poster
- * itself is masked away at the bottom, so the artwork dissolves into the page instead of ending on a
- * band; a page change rises the next poster into place.
+ * sits on the lower third, two tiers of facts under it, and a tick ladder at the bottom.
+ *
+ * The picture and the single scrim live in one offscreen layer, so the `DstIn` mask fades *that*
+ * layer into the page: the artwork dissolves into the feed's own colour instead of ending on an
+ * edge, and the page's background keeps showing through. The copy sits above the masked layer, so
+ * it never dims; one scrim serves every page, so a swipe cannot double-darken.
  */
 @Composable
 internal fun HeroTakeoverStage(
@@ -104,47 +112,48 @@ internal fun HeroTakeoverStage(
     val heroHeight = (screenH * .58f).coerceIn(430.dp, 600.dp)
 
     Box(modifier.fillMaxWidth().height(heroHeight).testTag("home-hero")) {
-        HorizontalPager(
-            state = pager,
-            modifier = Modifier.fillMaxSize().clipToBounds(),
-            pageSize = PageSize.Fill,
-            // No neighbour is composed: a full-width poster must never peek at the edge.
-            beyondViewportPageCount = 0,
-            key = { page -> "$page:${items[Math.floorMod(page, count)].mediaKey}" }
-        ) { page ->
-            val title = items[Math.floorMod(page, count)]
-            val offset = (pager.currentPage - page) + pager.currentPageOffsetFraction
-            val away = min(1f, abs(offset))
-            Box(
-                Modifier.fillMaxSize().clipToBounds()
-                    .graphicsLayer {
-                        // The next poster rises from below while the leaving one drifts up: a curtain,
-                        // not a sideways slide.
-                        translationY = away * 26.dp.toPx()
-                        val scale = 1f + away * .02f
-                        scaleX = scale
-                        scaleY = scale
-                        alpha = 1f - away * .65f
-                    }
-                    .clickable(role = Role.Button) { onOpenTitle(title) }
-                    .testTag("hero-poster-${title.mediaKey}")
-            ) {
-                // Picture and scrim dissolve into the page: the mask ends in transparency, so the
-                // hero has no bottom edge and no band of its own.
+        // Picture + one scrim, isolated so the mask fades this layer only: the fade lands on the
+        // page's own colour and never punches a hole through the feed behind it.
+        Box(
+            Modifier.fillMaxSize()
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    drawRect(
+                        Brush.verticalGradient(
+                            0f to Color.White,
+                            .60f to Color.White,
+                            .78f to Color.White.copy(alpha = .48f),
+                            .90f to Color.White.copy(alpha = .12f),
+                            1f to Color.Transparent
+                        ),
+                        blendMode = BlendMode.DstIn
+                    )
+                }
+        ) {
+            HorizontalPager(
+                state = pager,
+                modifier = Modifier.fillMaxSize().clipToBounds(),
+                pageSize = PageSize.Fill,
+                // No neighbour is composed: a full-width poster must never peek at the edge.
+                beyondViewportPageCount = 0,
+                key = { page -> "$page:${items[Math.floorMod(page, count)].mediaKey}" }
+            ) { page ->
+                val title = items[Math.floorMod(page, count)]
+                val offset = (pager.currentPage - page) + pager.currentPageOffsetFraction
+                val away = min(1f, abs(offset))
                 Box(
-                    Modifier.matchParentSize().drawWithContent {
-                        drawContent()
-                        drawRect(
-                            Brush.verticalGradient(
-                                0f to Color.White,
-                                .60f to Color.White,
-                                .78f to Color.White.copy(alpha = .48f),
-                                .90f to Color.White.copy(alpha = .12f),
-                                1f to Color.Transparent
-                            ),
-                            blendMode = BlendMode.DstIn
-                        )
-                    }
+                    Modifier.fillMaxSize().clipToBounds()
+                        .graphicsLayer {
+                            // The next poster rises from below while the leaving one drifts up.
+                            translationY = away * 20.dp.toPx()
+                            val scale = 1f + away * .02f
+                            scaleX = scale
+                            scaleY = scale
+                            alpha = 1f - away * .55f
+                        }
+                        .clickable(role = Role.Button) { onOpenTitle(title) }
+                        .testTag("hero-poster-${title.mediaKey}")
                 ) {
                     StakArtwork(
                         // The textless artwork: the wordmark sits on it, so a baked-in title would double.
@@ -154,93 +163,43 @@ internal fun HeroTakeoverStage(
                         contentScale = ContentScale.Crop,
                         alignment = Alignment.TopCenter
                     )
-                    Box(
-                        Modifier.matchParentSize().background(
-                            Brush.verticalGradient(
-                                0f to Color.Black.copy(alpha = .42f),
-                                .22f to Color.Transparent,
-                                .52f to Color.Transparent,
-                                .84f to Color.Black.copy(alpha = .55f),
-                                1f to Color.Black.copy(alpha = .72f)
-                            )
-                        )
-                    )
-                }
-                Column(
-                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 92.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    val active = pager.settledPage == page
-                    // One tween owns the wordmark: it rises and fades in as its page settles and
-                    // leaves with it. A second animation (Coil's crossfade, or a blur) used to run
-                    // at the same time, which read as a flash followed by a second entry.
-                    val reveal by animateFloatAsState(
-                        targetValue = if (active) 1f else 0f,
-                        animationSpec = tween(if (reduced) 0 else StakMotion.Hero, easing = StakMotion.Ease),
-                        label = "logo-reveal"
-                    )
-                    // One shine crosses the wordmark once per settled page.
-                    val shine = remember { Animatable(1.4f) }
-                    LaunchedEffect(pager.settledPage) {
-                        if (active && !reduced) {
-                            delay(StakMotion.Hero.toLong())
-                            shine.snapTo(-.35f)
-                            shine.animateTo(1.35f, tween(StakMotion.Loop, easing = LinearEasing))
-                        } else shine.snapTo(1.4f)
-                    }
-                    val logo = artworkLogo(title.mediaKey, title.logo ?: CinematicArtwork.metahubLogo(title.imdbId))
-                    var failed by remember(logo) { mutableStateOf(false) }
-                    val mark = Modifier.fillMaxWidth(.78f).height(72.dp)
-                        .graphicsLayer {
-                            alpha = reveal
-                            translationY = (1f - reveal) * 10.dp.toPx()
-                        }
-                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                        .drawWithContent {
-                            drawContent()
-                            val p = shine.value
-                            if (p in -.35f..1.35f && active) {
-                                drawRect(
-                                    Brush.horizontalGradient(
-                                        colors = listOf(Color.Transparent, Color.White.copy(alpha = .22f), Color.Transparent),
-                                        startX = size.width * p,
-                                        endX = size.width * (p + .22f)
-                                    ),
-                                    blendMode = BlendMode.SrcAtop
-                                )
-                            }
-                        }
-                    if (logo != null && !failed) {
-                        val context = androidx.compose.ui.platform.LocalContext.current
-                        val wordmark = remember(logo, context) {
-                            coil.request.ImageRequest.Builder(context)
-                                .data(CinematicArtwork.original(logo))
-                                .crossfade(0)
-                                .build()
-                        }
-                        AsyncImage(
-                            model = wordmark,
-                            contentDescription = title.name,
-                            contentScale = ContentScale.Fit,
-                            alignment = Alignment.Center,
-                            onError = { failed = true },
-                            modifier = mark
-                        )
-                    } else {
-                        Box(mark, contentAlignment = Alignment.Center) {
-                            Text(
-                                title.name.uppercase(), fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold,
-                                fontSize = 26.sp, lineHeight = 29.sp, color = StakText, maxLines = 2,
-                                overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    // Two tiers of facts: the spine (year, genre) then the detail line with the stamp.
-                    HeroFacts(title)
                 }
             }
+            // The only scrim: it darkens under the masthead and under the copy, and it is masked
+            // with the picture, so it can never leave a band of its own.
+            Box(
+                Modifier.matchParentSize().background(
+                    Brush.verticalGradient(
+                        0f to Color.Black.copy(alpha = .42f),
+                        .22f to Color.Transparent,
+                        .52f to Color.Transparent,
+                        .84f to Color.Black.copy(alpha = .55f),
+                        1f to Color.Black.copy(alpha = .72f)
+                    )
+                )
+            )
         }
+
+        // The copy belongs to the settled title, not to a page: it rises once per change and never
+        // slides with the swipe (which is what made the text flicker).
+        AnimatedContent(
+            targetState = current.mediaKey,
+            transitionSpec = {
+                (fadeIn(tween(if (reduced) 0 else StakMotion.Standard, easing = StakMotion.Ease)) +
+                    slideInVertically(tween(if (reduced) 0 else StakMotion.Standard, easing = StakMotion.Ease)) { it / 9 }) togetherWith
+                    fadeOut(tween(if (reduced) 0 else StakMotion.Quick))
+            },
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 92.dp),
+            label = "hero-copy"
+        ) { key ->
+            val title = items.firstOrNull { it.mediaKey == key } ?: current
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Wordmark(title, reduced)
+                Spacer(Modifier.height(14.dp))
+                HeroFacts(title)
+            }
+        }
+
         Column(Modifier.fillMaxSize()) {
             Spacer(Modifier.height(topInset + 10.dp))
             Row(
@@ -267,6 +226,63 @@ internal fun HeroTakeoverStage(
                 }
             )
             Spacer(Modifier.height(12.dp))
+        }
+    }
+}
+
+/**
+ * The wordmark: one image, one animation (the copy's rise), and a single shine that crosses it after
+ * it has settled. Coil's own crossfade is off, because two fades at once read as a flash.
+ */
+@Composable
+private fun Wordmark(title: MediaItem, reduced: Boolean) {
+    val logo = artworkLogo(title.mediaKey, title.logo ?: CinematicArtwork.metahubLogo(title.imdbId))
+    var failed by remember(logo) { mutableStateOf(false) }
+    val context = LocalContext.current
+    val shine = remember { Animatable(1.4f) }
+    LaunchedEffect(logo) {
+        if (reduced) shine.snapTo(1.4f)
+        else {
+            delay(StakMotion.Standard.toLong())
+            shine.snapTo(-.35f)
+            shine.animateTo(1.35f, tween(StakMotion.Loop, easing = LinearEasing))
+        }
+    }
+    val mark = Modifier.fillMaxWidth(.78f).height(72.dp)
+        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val p = shine.value
+            if (p in -.35f..1.35f) {
+                drawRect(
+                    Brush.horizontalGradient(
+                        colors = listOf(Color.Transparent, Color.White.copy(alpha = .22f), Color.Transparent),
+                        startX = size.width * p,
+                        endX = size.width * (p + .22f)
+                    ),
+                    blendMode = BlendMode.SrcAtop
+                )
+            }
+        }
+    if (logo != null && !failed) {
+        val request = remember(logo, context) {
+            ImageRequest.Builder(context).data(CinematicArtwork.original(logo)).crossfade(0).build()
+        }
+        AsyncImage(
+            model = request,
+            contentDescription = title.name,
+            contentScale = ContentScale.Fit,
+            alignment = Alignment.Center,
+            onError = { failed = true },
+            modifier = mark
+        )
+    } else {
+        Box(mark, contentAlignment = Alignment.Center) {
+            Text(
+                title.name.uppercase(), fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold,
+                fontSize = 26.sp, lineHeight = 29.sp, color = StakText, maxLines = 2,
+                overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -306,7 +322,7 @@ private fun HeroFacts(title: MediaItem) {
 
 /**
  * The tick ladder: one tick per featured title, the current one white and taller. Each tick is an
- * 8 dp wide, 28 dp tall target; the counter sits underneath, so nothing else counts pages.
+ * 8 dp wide, 26 dp tall target; the counter sits underneath, so nothing else counts pages.
  */
 @Composable
 private fun HeroTickRail(count: Int, index: Int, onJump: (Int) -> Unit) {
@@ -342,7 +358,7 @@ private fun HeroTickRail(count: Int, index: Int, onJump: (Int) -> Unit) {
 @Composable
 private fun HeroIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).clickable(onClick = onClick),
+        Modifier.size(36.dp).clip(CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(icon, label, tint = StakText, modifier = Modifier.size(18.dp))

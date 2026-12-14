@@ -323,3 +323,5 @@ Never round-trip a Kotlin source file through PowerShell `Get-Content | Set-Cont
 
 The takeover hero must not paint any opaque layer under the picture: the 1.23.1 `StakPage` bridge looked like a second block on the tinted page and was removed in 1.23.2. The `DstIn` mask starts at 60% and reaches 0 by 100%, so the artwork dissolves into whatever the page is showing. The wordmark reveal is one `animateFloatAsState`; never combine it with Coil's crossfade (use `crossfade(0)` on the wordmark request) or a blur, and key the shine on `pager.settledPage` so it runs once per page.
 
+1.23.3 restructured the takeover: the pager holds **only** the artwork; one scrim and the mask live on a wrapper with `CompositingStrategy.Offscreen` (a `DstIn` mask without that layer erases the whole canvas - that was the hard band); the wordmark and facts are an `AnimatedContent` on the settled title above that wrapper. Never draw a scrim per page (two scrims during a swipe double-darken) and never put the copy inside the pager.
+
