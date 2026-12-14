@@ -318,3 +318,6 @@ The facts come from `MediaItem.seasonCount/episodeCount/status`, filled by `Dire
 The hero picture is drawn inside a `DstIn` mask (`drawWithContent` + `BlendMode.DstIn`, white to transparent over the bottom ~30%), so the artwork dissolves into the page and has no bottom band; the wordmark/facts column sits outside that masked box. The wordmark is 78% wide, 72 dp tall, with a `projector focus` reveal (6 dp blur on API 31+, 10 dp rise, 620 ms) plus one diagonal shine (`BlendMode.SrcAtop`, 1.1 s) per settled page.
 
 The pager is a **tick ladder** (`HeroTickRail`): one 2 x 5 dp tick per title (9 dp tall when current), each inside an 8 x 26 dp tap target that jumps pages, with `NN / NN` under it - no arrows, no second counter. Facts are two tiers: `year · genre` then `runtime · N SEASONS` plus the rating mark. Do not put the counter back in the masthead or reintroduce arrows.
+
+Never round-trip a Kotlin source file through PowerShell `Get-Content | Set-Content`: on this machine it reads UTF-8 as ANSI and rewrites every `·`, `–` or accented character into mojibake (`Â·`). Edit sources with python (`io.open(..., encoding='utf-8')`) or the edit tool. The 1.23.1 hero fixes were exactly that damage plus a hero seam: the picture mask now ends at 90% and an 84 dp bridge fades into `StakPage`, with the facts lifted to 92 dp so the bridge cannot wash over them.
+

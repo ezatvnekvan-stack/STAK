@@ -1,3 +1,11 @@
+# 1.23.1 (code158) - HERO VARRA: NINCS CSIK, NINCS KIKANDIKALAS
+
+App only.
+
+- **Nincs csik**: a poszterkep maszkja mar 90%-nal 0-ba fut, es a hero aljan egy 84 dp-es hid viszi a szint a lap sajat alapjaba (`StakPage`, #080808). A logó/facts 92 dp-re kerult a hero aljatol, hogy a hid ne mossa el oket.
+- **Nincs kikandikalas**: a pager `beyondViewportPageCount = 0`, a pager es minden oldal `clipToBounds()`-szal zar, tehat a szomszed poszter nem log be a jobb szelen.
+- **Javitas**: a `HeroTakeoverStage` ket `joinToString`-jaban duplan kodolt `AÂ·` volt (az en korabbi PowerShell-korutem miatt) - vissza ` · `-ra, es a projektben nincs tobb ilyen.
+
 # 1.23.0 (code157) - TAKEOVER HERО: MASZK, NAGYOBB LOGO, TICK-LETRA, KET SZINTU FACTS
 
 App only.

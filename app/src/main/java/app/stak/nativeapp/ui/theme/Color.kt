@@ -44,6 +44,9 @@ val StakGold = Color(0xFFE9B949)
 val StakStamp = Color(0xFFF2F2F0)
 val StakStampInk = Color(0xFF0B0B0C)
 
+/** The page's own base: what a dissolving hero has to end on. */
+val StakPage = Color(0xFF080808)
+
 /** The ink wash inside a frosted surface: 52% of the bar colour, so the blur stays visible. */
 val StakGlassScrim = Color(0x850C0D0F)
 val StakGlass = Color(0xB3111111)

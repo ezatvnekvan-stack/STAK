@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -104,16 +105,17 @@ internal fun HeroTakeoverStage(
     Box(modifier.fillMaxWidth().height(heroHeight).testTag("home-hero")) {
         HorizontalPager(
             state = pager,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().clipToBounds(),
             pageSize = PageSize.Fill,
-            beyondViewportPageCount = 1,
+            // No neighbour is composed: a full-width poster must never peek at the edge.
+            beyondViewportPageCount = 0,
             key = { page -> "$page:${items[Math.floorMod(page, count)].mediaKey}" }
         ) { page ->
             val title = items[Math.floorMod(page, count)]
             val offset = (pager.currentPage - page) + pager.currentPageOffsetFraction
             val away = min(1f, abs(offset))
             Box(
-                Modifier.fillMaxSize()
+                Modifier.fillMaxSize().clipToBounds()
                     .graphicsLayer {
                         // The next poster rises from below while the leaving one drifts up: a curtain,
                         // not a sideways slide.
@@ -134,9 +136,9 @@ internal fun HeroTakeoverStage(
                         drawRect(
                             Brush.verticalGradient(
                                 0f to Color.White,
-                                .70f to Color.White,
-                                .86f to Color.White.copy(alpha = .55f),
-                                .95f to Color.White.copy(alpha = .18f),
+                                .62f to Color.White,
+                                .80f to Color.White.copy(alpha = .45f),
+                                .90f to Color.Transparent,
                                 1f to Color.Transparent
                             ),
                             blendMode = BlendMode.DstIn
@@ -164,7 +166,7 @@ internal fun HeroTakeoverStage(
                     )
                 }
                 Column(
-                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 62.dp),
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 92.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     val active = pager.settledPage == page
@@ -233,6 +235,12 @@ internal fun HeroTakeoverStage(
                 }
             }
         }
+        // The picture mask fades the artwork; this bridge carries the last 84 dp into exactly the
+        // page's own base colour, so the hero and the feed meet on the same tone, not on an edge.
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(84.dp)
+                .background(Brush.verticalGradient(0f to Color.Transparent, 1f to StakPage))
+        )
         Column(Modifier.fillMaxSize()) {
             Spacer(Modifier.height(topInset + 10.dp))
             Row(
@@ -269,11 +277,11 @@ private fun HeroFacts(title: MediaItem) {
     val spine = listOfNotNull(
         title.year?.takeIf { it.isNotBlank() },
         title.genres.firstOrNull()?.uppercase()?.takeIf { it.isNotBlank() }
-    ).joinToString(" Â· ")
+    ).joinToString(" · ")
     val detail = listOfNotNull(
         heroTakeoverRuntime(title.runtime),
         title.seasonCount?.takeIf { it > 0 }?.let { "$it ${if (it == 1) "SEASON" else "SEASONS"}" }
-    ).joinToString(" Â· ")
+    ).joinToString(" · ")
     val cert = title.certification?.takeIf { it.isNotBlank() }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         if (spine.isNotBlank()) {
