@@ -3,6 +3,7 @@
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -136,9 +137,9 @@ internal fun HeroTakeoverStage(
                         drawRect(
                             Brush.verticalGradient(
                                 0f to Color.White,
-                                .62f to Color.White,
-                                .80f to Color.White.copy(alpha = .45f),
-                                .90f to Color.Transparent,
+                                .60f to Color.White,
+                                .78f to Color.White.copy(alpha = .48f),
+                                .90f to Color.White.copy(alpha = .12f),
                                 1f to Color.Transparent
                             ),
                             blendMode = BlendMode.DstIn
@@ -170,32 +171,30 @@ internal fun HeroTakeoverStage(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     val active = pager.settledPage == page
-                    val reveal = remember { Animatable(if (active && !reduced) 0f else 1f) }
-                    LaunchedEffect(active) {
-                        if (reduced) reveal.snapTo(if (active) 1f else 0f)
-                        else if (active) {
-                            reveal.snapTo(0f)
-                            reveal.animateTo(1f, tween(StakMotion.Hero, easing = StakMotion.Ease))
-                        }
-                    }
-                    // One shine crosses the wordmark after it has settled.
+                    // One tween owns the wordmark: it rises and fades in as its page settles and
+                    // leaves with it. A second animation (Coil's crossfade, or a blur) used to run
+                    // at the same time, which read as a flash followed by a second entry.
+                    val reveal by animateFloatAsState(
+                        targetValue = if (active) 1f else 0f,
+                        animationSpec = tween(if (reduced) 0 else StakMotion.Hero, easing = StakMotion.Ease),
+                        label = "logo-reveal"
+                    )
+                    // One shine crosses the wordmark once per settled page.
                     val shine = remember { Animatable(1.4f) }
-                    LaunchedEffect(active) {
+                    LaunchedEffect(pager.settledPage) {
                         if (active && !reduced) {
-                            delay(StakMotion.Standard.toLong())
+                            delay(StakMotion.Hero.toLong())
                             shine.snapTo(-.35f)
                             shine.animateTo(1.35f, tween(StakMotion.Loop, easing = LinearEasing))
-                        } else shine.snapTo(1.35f)
+                        } else shine.snapTo(1.4f)
                     }
                     val logo = artworkLogo(title.mediaKey, title.logo ?: CinematicArtwork.metahubLogo(title.imdbId))
                     var failed by remember(logo) { mutableStateOf(false) }
-                    val focus = (1f - reveal.value) * 6f
                     val mark = Modifier.fillMaxWidth(.78f).height(72.dp)
                         .graphicsLayer {
-                            alpha = if (active) reveal.value else 0f
-                            translationY = (1f - reveal.value) * 10.dp.toPx()
+                            alpha = reveal
+                            translationY = (1f - reveal) * 10.dp.toPx()
                         }
-                        .then(if (focus > .4f && Build.VERSION.SDK_INT >= 31) Modifier.blur(focus.dp) else Modifier)
                         .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                         .drawWithContent {
                             drawContent()
@@ -212,8 +211,15 @@ internal fun HeroTakeoverStage(
                             }
                         }
                     if (logo != null && !failed) {
+                        val context = androidx.compose.ui.platform.LocalContext.current
+                        val wordmark = remember(logo, context) {
+                            coil.request.ImageRequest.Builder(context)
+                                .data(CinematicArtwork.original(logo))
+                                .crossfade(0)
+                                .build()
+                        }
                         AsyncImage(
-                            model = CinematicArtwork.original(logo),
+                            model = wordmark,
                             contentDescription = title.name,
                             contentScale = ContentScale.Fit,
                             alignment = Alignment.Center,
@@ -235,12 +241,6 @@ internal fun HeroTakeoverStage(
                 }
             }
         }
-        // The picture mask fades the artwork; this bridge carries the last 84 dp into exactly the
-        // page's own base colour, so the hero and the feed meet on the same tone, not on an edge.
-        Box(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(84.dp)
-                .background(Brush.verticalGradient(0f to Color.Transparent, 1f to StakPage))
-        )
         Column(Modifier.fillMaxSize()) {
             Spacer(Modifier.height(topInset + 10.dp))
             Row(

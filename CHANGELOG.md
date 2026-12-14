@@ -1,3 +1,11 @@
+# 1.23.2 (code159) - HERO EGYBEN OLVA D, LOGO VILLANAS NELKUL
+
+App only.
+
+- **Nincs tobb elvalasztas**: a korabbi 84 dp-es `#080808` hid (ami uj elt huzott a tintelt lapon) torolve. A poszter maszkja 60%-nal kezd halvanyulni es 100%-nal er 0-ba, tehat a hero alsó ~180 dp-je fokozatosan a lap sajat hatterebe olvad - nincs semmilyen tomor reteg, ami elvalasztana.
+- **Logo villanas javitva**: a wordmark megjeleneset mar csak egyetlen tween vezeti (`animateFloatAsState` 0->1, 620 ms, 10 dp emelkedes). Kikerult a Coil sajat crossfade-je (`crossfade(0)`) es a blur, amik ugyanabban az idoben futottak, es a `settledPage` billenese miatt indult dupla reveal is (most a pager settled lapjahoz kotott, egyszeri).
+- A fenyaszma tovabbra is egyszer suhan at a logon a megallapodas utan (1100 ms), reduced motion eseten semmi.
+
 # 1.23.1 (code158) - HERO VARRA: NINCS CSIK, NINCS KIKANDIKALAS
 
 App only.

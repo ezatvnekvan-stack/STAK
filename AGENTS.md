@@ -321,3 +321,5 @@ The pager is a **tick ladder** (`HeroTickRail`): one 2 x 5 dp tick per title (9 
 
 Never round-trip a Kotlin source file through PowerShell `Get-Content | Set-Content`: on this machine it reads UTF-8 as ANSI and rewrites every `·`, `–` or accented character into mojibake (`Â·`). Edit sources with python (`io.open(..., encoding='utf-8')`) or the edit tool. The 1.23.1 hero fixes were exactly that damage plus a hero seam: the picture mask now ends at 90% and an 84 dp bridge fades into `StakPage`, with the facts lifted to 92 dp so the bridge cannot wash over them.
 
+The takeover hero must not paint any opaque layer under the picture: the 1.23.1 `StakPage` bridge looked like a second block on the tinted page and was removed in 1.23.2. The `DstIn` mask starts at 60% and reaches 0 by 100%, so the artwork dissolves into whatever the page is showing. The wordmark reveal is one `animateFloatAsState`; never combine it with Coil's crossfade (use `crossfade(0)` on the wordmark request) or a blur, and key the shine on `pager.settledPage` so it runs once per page.
+
