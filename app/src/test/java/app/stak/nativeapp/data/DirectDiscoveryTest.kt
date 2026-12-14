@@ -8,7 +8,6 @@ import java.io.IOException
 import java.time.LocalDate
 import java.util.Collections
 import app.stak.nativeapp.data.catalog.DiscoveryFilters
-import app.stak.nativeapp.data.catalog.ImdbRating
 import app.stak.nativeapp.data.net.DirectDiscovery
 
 class DirectDiscoveryTest {

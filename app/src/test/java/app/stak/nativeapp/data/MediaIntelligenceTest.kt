@@ -19,7 +19,6 @@ import app.stak.nativeapp.data.library.mappedMediaPath
 import app.stak.nativeapp.data.library.matchDavPack
 import app.stak.nativeapp.data.library.observeMedia
 import app.stak.nativeapp.data.library.PlaybackDevice
-import app.stak.nativeapp.data.library.ServerSession
 import app.stak.nativeapp.data.library.syncBackoff
 import app.stak.nativeapp.data.library.syncMessage
 import app.stak.nativeapp.data.library.ZurgConnection

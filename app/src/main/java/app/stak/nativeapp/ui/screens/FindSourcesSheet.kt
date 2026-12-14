@@ -2,19 +2,15 @@
 package app.stak.nativeapp.ui.screens
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.animation.core.*
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
-import com.skydoves.flexible.bottomsheet.material3.FlexibleBottomSheet
-import com.skydoves.flexible.core.*
 import dev.chrisbanes.haze.HazeState
 import app.stak.nativeapp.ui.components.recordGlassSource
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -43,7 +39,6 @@ import coil.compose.AsyncImage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import app.stak.nativeapp.data.acquisition.filteredSources
-import app.stak.nativeapp.data.acquisition.resolutionStamp
 import app.stak.nativeapp.data.acquisition.seasonPackMatches
 import app.stak.nativeapp.data.acquisition.SourceFilters
 import app.stak.nativeapp.data.acquisition.SourceSpecs
@@ -51,7 +46,6 @@ import app.stak.nativeapp.data.catalog.QualityReport
 import app.stak.nativeapp.data.catalog.sourceQualityReport
 import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.MediaItem
-import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.net.DirectServices
 import app.stak.nativeapp.data.net.number
 import app.stak.nativeapp.data.net.text
@@ -282,52 +276,6 @@ private enum class MarkKind { Quality, Dolby, Trait, Source }
     }
 }
 
-
-@Composable private fun MarkBadge(label:String,kind:MarkKind,selected:Boolean,onClick:()->Unit,count:Int?=null){
-    val reduced=LocalReducedMotion.current
-    val filled=selected
-    val fill by androidx.compose.animation.animateColorAsState(
-        when{
-            filled->StakText
-            kind==MarkKind.Dolby||kind==MarkKind.Trait->Color(0xFF161616)
-            kind==MarkKind.Quality->Color(0xFF141414)
-            else->Color.Transparent
-        },
-        if(reduced)snap() else tween(StakMotion.Standard),label="mark-fill"
-    )
-    val edge by androidx.compose.animation.animateColorAsState(
-        when{
-            filled->Color.Transparent
-            kind==MarkKind.Quality->Color.White.copy(alpha=.34f)
-            kind==MarkKind.Dolby->Color.White.copy(alpha=.30f)
-            kind==MarkKind.Trait->Color.White.copy(alpha=.22f)
-            else->Color.White.copy(alpha=.12f)
-        },
-        if(reduced)snap() else tween(StakMotion.Standard),label="mark-edge"
-    )
-    val ink by androidx.compose.animation.animateColorAsState(
-        when{
-            filled->Color(0xFF0A0B0C)
-            kind==MarkKind.Source->StakTextSoft
-            else->StakText
-        },
-        if(reduced)snap() else tween(StakMotion.Standard),label="mark-ink"
-    )
-    val shape=RoundedCornerShape(6.dp)
-    Row(
-        Modifier.heightIn(min=32.dp).clip(shape).background(fill).border(1.dp,edge,shape)
-            .clickable(role=androidx.compose.ui.semantics.Role.Checkbox,onClick=onClick)
-            .semantics{this.selected=filled}
-            .padding(horizontal=9.dp,vertical=6.dp),
-        verticalAlignment=Alignment.CenterVertically,
-        horizontalArrangement=Arrangement.spacedBy(5.dp)
-    ){
-        if(kind==MarkKind.Dolby)DolbyArcs(ink)
-        Text(label,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=9.sp,lineHeight=12.sp,letterSpacing=.4.sp,color=ink,maxLines=1)
-        count?.let{Text(it.toString(),fontFamily=TextFont,fontSize=9.sp,color=if(filled)Color(0xFF0A0B0C).copy(alpha=.55f) else StakTextMuted)}
-    }
-}
-
 @Composable private fun DolbyArcs(tint:Color){
     androidx.compose.foundation.Canvas(Modifier.width(10.dp).height(7.dp)){
         drawArc(tint,-90f,180f,true,androidx.compose.ui.geometry.Offset.Zero,androidx.compose.ui.geometry.Size(size.width*.46f,size.height))
@@ -335,30 +283,8 @@ private enum class MarkKind { Quality, Dolby, Trait, Source }
     }
 }
 
-@Composable internal fun SourceFormatFilters(filters:SourceFilters,onChange:(SourceFilters)->Unit){
-    FlowRow(Modifier.testTag("source-format-filters"),horizontalArrangement=Arrangement.spacedBy(7.dp),verticalArrangement=Arrangement.spacedBy(2.dp)){
-        SourceChip("HDR",filters.hdr,{onChange(filters.copy(hdr=!filters.hdr))})
-        SourceChip("ATMOS",filters.atmos,{onChange(filters.copy(atmos=!filters.atmos))})
-        SourceChip("WEB-DL",filters.webdl,{onChange(filters.copy(webdl=!filters.webdl))})
-        SourceChip("REMUX",filters.remux,{onChange(filters.copy(remux=!filters.remux))})
-    }
-}
-
 @Composable private fun SourceCircle(icon:ImageVector,label:String,onClick:()->Unit,enabled:Boolean=true) {
     IconButton(onClick=onClick,enabled=enabled,modifier=Modifier.size(44.dp)) { Icon(icon,label,tint=if(enabled)StakText else StakTextMuted,modifier=Modifier.size(18.dp)) }
-}
-
-@Composable internal fun SourceChip(label:String,selected:Boolean,onClick:()->Unit,icon:ImageVector?=null,modifier:Modifier=Modifier,count:Int?=null) {
-    val reduced=LocalReducedMotion.current
-    val ink by androidx.compose.animation.animateColorAsState(if(selected)StakText else StakTextSoft,if(reduced)snap()else tween(StakMotion.Standard),label="source-filter-ink")
-    val stroke by androidx.compose.animation.animateColorAsState(Color.White.copy(alpha=if(selected).75f else .23f),if(reduced)snap()else tween(StakMotion.Standard),label="source-filter-edge")
-    Row(modifier.heightIn(min=44.dp).clip(RoundedCornerShape(9.dp))
-        .background(Color.White.copy(alpha=if(selected).09f else .025f)).border(1.dp,stroke,RoundedCornerShape(9.dp))
-        .semantics{this.selected=selected}.clickable(role=androidx.compose.ui.semantics.Role.Checkbox,onClick=onClick)
-        .padding(horizontal=11.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){
-        Text(label,fontFamily=TextFont,fontWeight=FontWeight.Bold,fontSize=11.sp,lineHeight=16.sp,color=ink)
-        count?.let{Text(it.toString(),fontFamily=TextFont,fontSize=10.sp,color=StakTextMuted)}
-    }
 }
 
 /**

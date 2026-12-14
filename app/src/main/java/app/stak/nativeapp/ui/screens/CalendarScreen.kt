@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -25,13 +24,11 @@ import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
-import coil.compose.AsyncImage
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import app.stak.nativeapp.data.catalog.calendarCells
 import app.stak.nativeapp.data.catalog.ReleaseEvent
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.net.text

@@ -5,16 +5,9 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -22,15 +15,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import app.stak.nativeapp.data.settings.BackgroundStyle
 import app.stak.nativeapp.ui.theme.*
-import app.stak.nativeapp.data.net.text
 
 enum class GlyphLayout { Home, Detail, General }
 class GlyphSignals {
@@ -97,34 +87,4 @@ private fun DrawScope.drawGlyphGeometry(layout: GlyphLayout, pulse: Float = 0f) 
     }
     // One tiny signal point, outside the main content column.
     drawCircle(StakAccent.copy(alpha = .35f), 1.4.dp.toPx(), Offset(size.width * .975f, size.height * .38f))
-}
-
-@Composable fun BackgroundStylePicker(selected: BackgroundStyle, onSelect: (BackgroundStyle) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Background", fontFamily = TextFont, fontSize = 12.sp, color = StakTextSoft)
-        Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            BackgroundStyle.entries.forEach { style ->
-                val active = selected == style
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
-                    .border(1.dp, if (active) StakTextSoft else Color(0xFF3B3B3B), RoundedCornerShape(14.dp))
-                    .selectable(active, role = Role.RadioButton, onClick = { onSelect(style) })
-                    .testTag("background-${style.key}")) {
-                    Canvas(Modifier.fillMaxWidth().height(80.dp)) {
-                        drawRect(Color(0xFF090A0B))
-                        if (style == BackgroundStyle.Glyph) drawGlyphGeometry(GlyphLayout.Home)
-                        else drawRect(androidx.compose.ui.graphics.Brush.radialGradient(
-                            listOf(Color(0xFF35303D), Color.Transparent),
-                            center = Offset(size.width * .1f, size.height * .1f), radius = size.width))
-                    }
-                    Row(Modifier.fillMaxWidth().background(Color(0xFF131414)).padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(style.label, fontFamily = TextFont, fontSize=12.5.sp, color = StakText)
-                        if (active) Canvas(Modifier.size(5.dp)) { drawCircle(StakAccent) }
-                    }
-                }
-            }
-        }
-        Text("Glyph adds quiet graphite lines and brief light signals. Atmosphere controls both backgrounds.",
-            fontFamily = TextFont, fontSize=11.sp, lineHeight = 17.sp, color = StakTextMuted)
-    }
 }

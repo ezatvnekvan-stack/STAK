@@ -18,7 +18,6 @@ import app.stak.nativeapp.data.tracking.torboxScope
 import app.stak.nativeapp.data.net.number
 import app.stak.nativeapp.data.net.objects
 import app.stak.nativeapp.data.net.text
-import app.stak.nativeapp.data.net.TorboxAccount
 
 fun readZurg(settings:SettingsStore=NativeRuntime.settings):ZurgConnection=runCatching{settings.zurgConnectionJson?.let{Gson().fromJson(it,ZurgConnection::class.java)}}.getOrNull() ?: ZurgConnection()
 fun readPlaybackDevice(settings:SettingsStore=NativeRuntime.settings):PlaybackDevice=runCatching{settings.playbackDeviceJson?.let{Gson().fromJson(it,PlaybackDevice::class.java)}}.getOrNull() ?: PlaybackDevice()

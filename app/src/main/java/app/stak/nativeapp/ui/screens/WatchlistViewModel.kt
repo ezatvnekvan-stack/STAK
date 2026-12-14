@@ -19,7 +19,6 @@ import app.stak.nativeapp.data.net.DirectServices
 import app.stak.nativeapp.data.net.sharedMdbList
 import app.stak.nativeapp.data.rules.WatchlistRepository
 import app.stak.nativeapp.data.tracking.WatchlistPreferences
-import app.stak.nativeapp.data.catalog.ImdbScore
 
 class WatchlistViewModel(
     dao:WatchlistDao,

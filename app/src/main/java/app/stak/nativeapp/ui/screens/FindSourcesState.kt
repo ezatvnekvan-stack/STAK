@@ -4,7 +4,6 @@ import app.stak.nativeapp.data.acquisition.SourceFilters
 import app.stak.nativeapp.data.SourceRelease
 import app.stak.nativeapp.data.acquisition.filteredSources
 import app.stak.nativeapp.data.acquisition.seasonPackMatches
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.net.number
 
 /**

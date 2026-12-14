@@ -1,7 +1,6 @@
 package app.stak.nativeapp
 
 import app.stak.nativeapp.data.catalog.Acting
-import app.stak.nativeapp.data.catalog.Appearance
 import app.stak.nativeapp.data.catalog.Directing
 import app.stak.nativeapp.data.catalog.Writing
 import app.stak.nativeapp.data.catalog.mapPersonPage

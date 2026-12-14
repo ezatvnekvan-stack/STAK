@@ -11,7 +11,6 @@ import org.junit.Test
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.util.concurrent.Executors
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.library.LibraryFilterClient
 import app.stak.nativeapp.data.library.LibraryFilterConnection
 import app.stak.nativeapp.data.library.libraryReasonLabel

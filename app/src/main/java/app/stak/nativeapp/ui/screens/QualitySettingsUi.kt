@@ -12,7 +12,6 @@ import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.StakChip
 import app.stak.nativeapp.ui.theme.*
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.net.text
 import app.stak.nativeapp.data.rules.WatchModes
 import app.stak.nativeapp.data.settings.QualityChoice

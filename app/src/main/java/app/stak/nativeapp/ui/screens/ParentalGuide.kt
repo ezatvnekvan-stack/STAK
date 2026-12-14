@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.data.ParentalCategory
 import app.stak.nativeapp.data.ParentalGuide
 import app.stak.nativeapp.ui.components.LocalReducedMotion
-import app.stak.nativeapp.ui.components.StakMotion
 import app.stak.nativeapp.ui.theme.*
 
 /**

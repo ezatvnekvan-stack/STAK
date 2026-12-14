@@ -21,12 +21,10 @@ import app.stak.nativeapp.data.db.TrackingEntity
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.net.text
@@ -41,10 +39,8 @@ import app.stak.nativeapp.data.tracking.jellyfinScope
 import app.stak.nativeapp.data.tracking.journalDay
 import app.stak.nativeapp.data.tracking.JournalEntry
 import app.stak.nativeapp.data.tracking.sameSeries
-import app.stak.nativeapp.data.tracking.SeriesProgress
 import app.stak.nativeapp.data.tracking.serverTrackingStates
 import app.stak.nativeapp.data.tracking.serverViewingHistory
-import app.stak.nativeapp.data.tracking.trackingEntity
 import app.stak.nativeapp.data.tracking.seriesProgress
 
 @Composable fun TrackingScreen(
@@ -62,7 +58,7 @@ import app.stak.nativeapp.data.tracking.seriesProgress
     val libraryObservedAt=remember(knownLibrary){System.currentTimeMillis()}
     val resumeObservedAt=remember(continueWatching){System.currentTimeMillis()}
     val states=remember(remote,personal.remote,account,knownLibrary,continueWatching){serverTrackingStates(account,remote+personal.remote+serverTrackingStates(account,emptyList(),continueWatching,resumeObservedAt)+serverTrackingStates(account,emptyList(),knownLibrary,libraryObservedAt))}
-    val entries=remember(personal.events,states,account){serverViewingHistory(account,personal.events,states)}
+    val entries=remember(personal.events,personal.suppressed,states,account){serverViewingHistory(account,personal.events,states,personal.suppressed)}
     val archive=remember(personal.events){personal.events.filter{!it.source.equals("Jellyfin",true)}.map{it.journal()}.sortedByDescending{it.watchedAt?:Long.MIN_VALUE}}
     LaunchedEffect(states,knownLibrary,continueWatching){viewModel.progressCandidates(emptyList(),states,knownLibrary+continueWatching)}
     val progress=remember(plans,states,today){plans.map{seriesProgress(it.copy(status="watching"),states,today)}}

@@ -8,7 +8,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -18,9 +17,6 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import app.stak.nativeapp.data.catalog.DiscoveryFilters
 import app.stak.nativeapp.data.catalog.DiscoveryOption
-import app.stak.nativeapp.data.catalog.ImdbRating
-import app.stak.nativeapp.data.net.text
-import app.stak.nativeapp.data.net.number
 
 @Composable
 fun SearchFilterSheet(value: DiscoveryFilters, genres: List<DiscoveryOption>, onDismiss: () -> Unit, onApply: (DiscoveryFilters) -> Unit) {

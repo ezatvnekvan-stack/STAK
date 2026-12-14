@@ -2,7 +2,6 @@ package app.stak.nativeapp.data.catalog
 import java.text.Normalizer
 import java.util.Locale
 import app.stak.nativeapp.data.MediaItem
-import app.stak.nativeapp.data.net.text
 
 /** Local title dictionary for typo correction and ghost completion. */
 object SearchIndex {

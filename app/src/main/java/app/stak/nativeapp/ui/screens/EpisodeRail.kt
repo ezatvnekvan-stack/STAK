@@ -1,7 +1,6 @@
-﻿package app.stak.nativeapp.ui.screens
+package app.stak.nativeapp.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -25,7 +24,6 @@ import app.stak.nativeapp.ui.components.StakArtwork
 import app.stak.nativeapp.ui.components.StakProgress
 import app.stak.nativeapp.ui.theme.*
 import app.stak.nativeapp.data.net.number
-import app.stak.nativeapp.data.net.text
 
 /**
  * The Details page shows one season as a sideways rail of 16:9 episode cards:

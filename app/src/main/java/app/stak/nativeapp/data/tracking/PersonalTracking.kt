@@ -47,9 +47,10 @@ fun TrackerState.observeRemote(rows:List<JournalEntry>,scope:String):TrackerStat
     rows.filter{it.scope==scope||it.scope=="local"}.forEach{entry->
         if(!entry.played&&next.remote.none{matchingWatch(it.media,entry.media)}&&next.events.none{matchingWatch(it.media,entry.media)})return@forEach
         if(entry.played){
-            val id="jellyfin:${credentialScope(entry.media.jellyfinId?:watchIdentity(entry.media))}:${entry.watchedAt?:"unknown"}"
+            val aliases=entry.aliases()
+            val id=aliases.first()
             val echo=next.events.any{matchingWatch(it.media,entry.media)&&((it.watchedAt==null&&entry.watchedAt==null)||(it.watchedAt!=null&&entry.watchedAt!=null&&kotlin.math.abs(it.watchedAt-entry.watchedAt)<60_000))}
-            if(id !in next.suppressed&&"watch:${watchIdentity(entry.media)}:${entry.watchedAt?:"unknown"}" !in next.suppressed&&next.events.none{it.id==id}&&!echo)next=next.copy(events=next.events+WatchEvent(id,entry.media,entry.watchedAt,"Jellyfin",scope))
+            if(aliases.none{it in next.suppressed}&&next.events.none{it.id==id}&&!echo)next=next.copy(events=next.events+WatchEvent(id,entry.media,entry.watchedAt,"Jellyfin",scope))
         }
         next=next.copy(remote=next.remote.filterNot{matchingWatch(it.media,entry.media)}+entry.copy(scope=scope))
     }
@@ -69,4 +70,3 @@ fun seriesProgress(plan:SeriesPlan,states:List<JournalEntry>,today:LocalDate=Loc
     val status=when{plan.status in setOf("on_hold","dropped")->plan.status;completed->"completed";plan.status=="plan"&&watched.isEmpty()->"plan";else->"watching"}
     return SeriesProgress(plan,released,watched,released.firstOrNull{it.season to it.episode !in watched},episodes.firstOrNull{releaseDate(it.released)?.isAfter(today)==true},unknown,completed,status)
 }
-fun seriesStatusLabel(status:String)=when(status){"plan"->"Plan to watch";"on_hold"->"On hold";"dropped"->"Dropped";"completed"->"Completed";else->"Watching"}

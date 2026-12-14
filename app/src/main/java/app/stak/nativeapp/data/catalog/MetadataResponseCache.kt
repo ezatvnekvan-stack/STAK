@@ -4,7 +4,6 @@ import com.google.gson.JsonParser
 import java.io.File
 import java.security.MessageDigest
 import java.util.LinkedHashMap
-import app.stak.nativeapp.data.Episode
 
 /** Public TMDb JSON only. Credentials are hashed into the key, never stored on disk.
  * Short TTL keeps new episode/release data fresh. No account/playback/source cache. */

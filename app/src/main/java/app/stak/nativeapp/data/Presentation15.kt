@@ -48,7 +48,6 @@ fun followingSummary(rule:WatchRuleModel,status:WatchRuleStatus?,episodes:List<W
             else->"$added added · $future awaiting release"}
     }
 }
-fun sourceQualityHeading(s:SourceRelease):String=listOf(if(s.resolution=="2160p")"4K"else s.resolution.uppercase(),when{ s.remux->"Remux";s.webdl->"WEB-DL";else->null}).filterNotNull().joinToString(" · ")
 fun releaseBadges(s:SourceRelease):List<String> = buildList{
     add(if(s.resolution=="2160p")"4K"else s.resolution.uppercase())
     if(s.dolbyVision)add("Dolby Vision")

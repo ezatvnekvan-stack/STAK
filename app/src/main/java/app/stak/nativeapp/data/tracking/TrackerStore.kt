@@ -13,8 +13,6 @@ import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.sameWatchingTitle
 import app.stak.nativeapp.data.WatchingPin
 import app.stak.nativeapp.data.db.TrackingEntity
-import app.stak.nativeapp.data.db.PreferenceDao
-import app.stak.nativeapp.data.db.TrackingDao
 
 /** Versioned, account-partitioned Room documents. No schema reset and no truncation of personal viewing history. */
 class TrackerStore(private val db:AppDatabase) {
@@ -42,7 +40,7 @@ class TrackerStore(private val db:AppDatabase) {
     suspend fun log(scope:String,media:MediaItem,watchedAt:Long,id:String=java.util.UUID.randomUUID().toString())=update(scope){it.copy(events=it.events.filterNot{e->e.id==id}+WatchEvent(id,media,watchedAt,"manual",scope))}
     private fun aliases(state:TrackerState,event:WatchEvent):List<String> {
         val related=state.remote.filter{r->matchingWatch(r.media,event.media)&&r.watchedAt==event.watchedAt}
-        return listOf(event.id,"watch:${watchIdentity(event.media)}:${event.watchedAt?:"unknown"}")+related.flatMap{r->listOf("jellyfin:${credentialScope(r.media.jellyfinId?:watchIdentity(r.media))}:${r.watchedAt?:"unknown"}","watch:${watchIdentity(r.media)}:${r.watchedAt?:"unknown"}")}
+        return (listOf(event.id)+event.journal().aliases()+related.flatMap{r->r.aliases()}).distinct()
     }
     suspend fun edit(event:WatchEvent,date:Long)=update(event.scope){state->state.copy(events=state.events.map{e->if(e.id==event.id)e.copy(watchedAt=date,source="manual")else e},suppressed=(state.suppressed+aliases(state,event)).distinct())}
     suspend fun remove(event:WatchEvent)=update(event.scope){state->state.copy(events=state.events.filterNot{e->e.id==event.id},suppressed=(state.suppressed+aliases(state,event)).distinct())}

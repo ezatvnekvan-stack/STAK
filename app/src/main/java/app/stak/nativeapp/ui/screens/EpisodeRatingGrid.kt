@@ -2,7 +2,6 @@
 package app.stak.nativeapp.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,45 +27,6 @@ import app.stak.nativeapp.data.catalog.ImdbRatingsCache
 import app.stak.nativeapp.data.catalog.ImdbRatingsCoordinator
 import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.net.number
-import app.stak.nativeapp.data.net.text
-
-/**
- * The monochrome mark used instead of the "rating grid" label: the IMDb badge
- * and a 3x3 grid next to it, sized to sit inside the Episodes header row.
- */
-@Composable fun ImdbGridMark(scale: Float = 1f, modifier: Modifier = Modifier) {
-    val gap = (1.2f * scale).dp
-    val cell = (4.4f * scale).dp
-    val filled = remember { setOf(0 to 1, 1 to 1, 2 to 0) }
-    Row(
-        modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy((5f * scale).dp)
-    ) {
-        Text(
-            "IMDb",
-            fontFamily = TextFont, fontWeight = FontWeight.Bold,
-            fontSize = (10f * scale).sp, letterSpacing = (-0.4f * scale).sp,
-            color = StakText, maxLines = 1
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-            repeat(3) { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    repeat(3) { column ->
-                        val on = (row to column) in filled
-                        Box(
-                            Modifier.size(cell).clip(RoundedCornerShape((1.3f * scale).dp))
-                                .then(
-                                    if (on) Modifier.background(StakText.copy(alpha = .9f))
-                                    else Modifier.border(0.9f.dp, StakText.copy(alpha = .42f), RoundedCornerShape((1.3f * scale).dp))
-                                )
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
 
 /**
  * Text-free grid: season columns, episode rows and the average line. The button

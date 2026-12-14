@@ -25,7 +25,6 @@ import app.stak.nativeapp.data.tracking.credentialScope
 import app.stak.nativeapp.data.tracking.torboxScope
 import app.stak.nativeapp.data.net.objects
 import app.stak.nativeapp.data.net.text
-import app.stak.nativeapp.data.net.TorboxAccount
 
 data class LibraryApproval(val id:String,val scope:String,val hash:String?=null,val name:String="",val type:String="unknown",val approved:Boolean=true,val revision:String=UUID.randomUUID().toString(),val sentTo:String?=null,val state:String="saved",val note:String="",val at:Long=System.currentTimeMillis(),val media:ApprovalMediaIdentity?=null)
 data class ApprovalMediaIdentity(val title:String,val imdb:String?=null,val tmdb:String?=null,val year:Int?=null)

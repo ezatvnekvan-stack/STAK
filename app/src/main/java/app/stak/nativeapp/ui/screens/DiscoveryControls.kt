@@ -1,7 +1,6 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 package app.stak.nativeapp.ui.screens
 import androidx.compose.foundation.shape.RoundedCornerShape
-import app.stak.nativeapp.ui.components.recordGlassSource
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,7 +10,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,9 +32,7 @@ import coil.compose.AsyncImage
 import java.util.Locale
 import app.stak.nativeapp.data.catalog.DiscoveryFilters
 import app.stak.nativeapp.data.catalog.DiscoveryOption
-import app.stak.nativeapp.data.catalog.ImdbRating
 import app.stak.nativeapp.data.net.text
-import app.stak.nativeapp.data.net.number
 
 @Composable
 fun DiscoverySelect(label: String, value: String, options: List<Pair<String,String>>, onChange: (String) -> Unit, modifier: Modifier = Modifier, fieldHeight: Int = 48, labelSize: Int = 13, enabled: Boolean = true, accessibilityLabel:String?=null, selectedText:String?=null, classification:Boolean=false) {
@@ -69,12 +65,6 @@ fun DiscoverySelect(label: String, value: String, options: List<Pair<String,Stri
             options.forEach { (id,name) -> DropdownMenuItem(text = { if(classification&&id.isNotBlank())CertificationBadge(name) else Text(name, fontFamily = TextFont, fontSize=12.5.sp, color = if (id == value) StakText else StakTextMuted) }, onClick = { open = false; onChange(id) }) }
         }
     }
-}
-
-@Composable
-private fun SectionLabel(label: String) {
-    Text(label.uppercase(), fontFamily = TextFont, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, letterSpacing = .96.sp, color = StakText)
-    Spacer(Modifier.height(12.dp))
 }
 
 @Composable

@@ -25,7 +25,6 @@ import app.stak.nativeapp.ui.theme.*
 import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
 import app.stak.nativeapp.data.MediaItem
-import app.stak.nativeapp.data.net.text
 import app.stak.nativeapp.data.rules.WatcherFailure
 import app.stak.nativeapp.data.rules.watchRuleError
 import app.stak.nativeapp.data.rules.WatchRules
@@ -237,24 +236,4 @@ import app.stak.nativeapp.data.settings.warnings
                 modifier=Modifier.fillMaxWidth().clickable{onManage()}.padding(vertical=10.dp))
         }
     }
-}
-
-@Composable internal fun ProfileNameDialog(onDismiss:()->Unit,onSave:(String)->Unit){
-    var name by remember{mutableStateOf("")}
-    val profiles=remember{QualityProfiles.document()}
-    val problem=remember(name,profiles){profiles.checkName(name)}
-    GlassAlertDialog(
-        onDismissRequest=onDismiss,
-        title={Text("Save quality profile")},
-        text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Text("The current quality settings become a named profile you can reuse on any series or movie. Manage profiles in Settings → Quality profiles.",
-                fontFamily=TextFont,fontSize=11.sp,lineHeight=17.sp,color=StakTextMuted)
-            StakTextField(name,{name=it},"Profile name",height=44)
-            problem?.takeIf{name.isNotBlank()}?.let{
-                Text(it,fontFamily=TextFont,fontSize=10.5.sp,lineHeight=16.sp,color=StakAccent)
-            }
-        }},
-        confirmButton={StakButton("Save",{if(problem==null)onSave(name)},enabled=problem==null)},
-        dismissButton={StakButton("Cancel",onDismiss,variant=StakButtonVariant.Ghost)}
-    )
 }

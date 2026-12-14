@@ -24,7 +24,6 @@ import app.stak.nativeapp.data.acquisition.SourceSettings
 import app.stak.nativeapp.data.acquisition.StoredSourceSettings
 import app.stak.nativeapp.data.acquisition.CometSource
 import app.stak.nativeapp.data.net.DEFAULT_TORRENTIO_MANIFEST
-import app.stak.nativeapp.data.net.text
 
 @Composable fun SourcesSettings(onBack:()->Unit,sources:SourceSettings=StoredSourceSettings()){
     val presenter=remember(sources){SourcesPresenter(sources)}

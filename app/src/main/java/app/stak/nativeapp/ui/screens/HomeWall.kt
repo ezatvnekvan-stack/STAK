@@ -38,7 +38,6 @@ import app.stak.nativeapp.data.catalog.cinematicImageFallback
 import app.stak.nativeapp.ui.components.ProjectorArtwork
 import app.stak.nativeapp.ui.components.StakArtwork
 import app.stak.nativeapp.ui.theme.*
-import java.time.LocalDate
 
 /**
  * HOME WALL: the library as one continuous poster wall, with a continue insert and a coming band.
@@ -335,6 +334,3 @@ private fun wallCellKey(cell: WallCell): String = when (cell) {
     WallCell.End -> "end"
     WallCell.Skeleton -> "skeleton"
 }
-
-/** The Coming band is placed by `wallCells`; this keeps the date helper importable for tests. */
-internal fun comingPartsForTest(date: LocalDate) = comingDateParts(date)

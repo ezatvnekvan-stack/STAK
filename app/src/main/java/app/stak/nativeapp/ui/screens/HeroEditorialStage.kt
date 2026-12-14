@@ -9,7 +9,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -33,15 +32,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
 import coil.compose.AsyncImage
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.catalog.CinematicArtwork
@@ -307,19 +302,6 @@ private fun EditorialLogo(url: String, name: String, active: Boolean, reduced: B
             modifier = Modifier.fillMaxWidth(),
         )
     }
-}
-
-@Composable
-private fun EditorialTitle(name: String) {
-    Text(
-        name.uppercase(),
-        fontFamily = DisplayFont,
-        fontSize = 24.sp,
-        lineHeight = 28.sp,
-        color = StakText,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-    )
 }
 
 @Composable

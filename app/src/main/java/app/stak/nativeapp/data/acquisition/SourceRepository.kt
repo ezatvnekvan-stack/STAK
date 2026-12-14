@@ -1,12 +1,8 @@
 package app.stak.nativeapp.data.acquisition
 import com.google.gson.JsonObject
-import com.google.gson.JsonParser
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.MultipartBody
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import java.io.IOException
 import app.stak.nativeapp.data.catalog.bestQualityOrder
 import app.stak.nativeapp.data.catalog.normalizeTitle

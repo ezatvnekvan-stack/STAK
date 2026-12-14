@@ -9,19 +9,15 @@ import android.os.SystemClock
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.nestedscroll.*
 import androidx.compose.ui.unit.*
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.collect
 import kotlin.math.*
-import app.stak.nativeapp.data.settings.BackgroundStyle
 
 class CinematicMotion {
     var scrolling by mutableStateOf(false);private set
@@ -58,35 +54,3 @@ private val softLight:ImageBitmap by lazy {
     bitmap.asImageBitmap()
 }
 private class LightPhase(var value:Float=.22f)
-@Composable fun CinematicBackground(tint:State<Color>,modifier:Modifier=Modifier,paused:()->Boolean={false},intensity:Float=1f){
-    if(LocalBackgroundStyle.current == app.stak.nativeapp.data.settings.BackgroundStyle.Glyph){
-        GlyphBackground(modifier, paused)
-        return
-    }
-    val memory=remember{LightPhase()}
-    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val global=LocalCinematicMotion.current
-    val enabled=LocalCinematicEnabled.current
-    val moving=enabled&&!LocalReducedMotion.current&&lifecycle.isAtLeast(Lifecycle.State.RESUMED)&&!paused()&&global?.busy!=true
-    val phase=if(moving){val offset=remember{StartOffset((memory.value*32000).toInt(),StartOffsetType.FastForward)};rememberInfiniteTransition(label="cinematic-light").animateFloat(0f,1f,infiniteRepeatable(tween(StakMotion.DriftMax,easing=LinearEasing),RepeatMode.Restart,offset),label="light-drift")}else rememberUpdatedState(memory.value)
-    Box(modifier.fillMaxSize().graphicsLayer().drawWithCache{
-        val base=cinemaPalette(tint.value).background
-        val image=softLight
-        val color=lerp(tint.value,Color.White,.25f)
-        val first=ColorFilter.tint(color,BlendMode.Modulate)
-        val second=ColorFilter.tint(lerp(color,Color(0xFF766BBA),.48f),BlendMode.Modulate)
-        val third=ColorFilter.tint(lerp(color,Color(0xFFB28E79),.30f),BlendMode.Modulate)
-        val radius=maxOf(size.width*1.35f,size.height*.82f).toInt().coerceAtLeast(1)
-        val mask=Brush.radialGradient(listOf(Color.Black.copy(alpha=.50f),Color.Transparent),center=Offset(size.width*.5f,size.height*.48f),radius=size.maxDimension*.56f)
-        onDrawBehind{
-            val p=phase.value;memory.value=p
-            val angle=p*(2f*PI.toFloat());val drift=sin(angle);val rise=cos(angle)
-            drawRect(base)
-            fun light(x:Float,y:Float,alpha:Float,filter:ColorFilter){drawImage(image,dstOffset=IntOffset((x-radius/2).roundToInt(),(y-radius/2).roundToInt()),dstSize=IntSize(radius,radius),alpha=alpha*intensity*(if(enabled)1f else 0f),colorFilter=filter)}
-            light(size.width*(-.10f+.14f*drift),size.height*(.22f+.12f*rise),.40f,first)
-            light(size.width*(1.08f-.12f*rise),size.height*(.45f+.13f*drift),.32f,second)
-            light(size.width*(.65f+.10f*rise),size.height*(1.03f-.10f*drift),.24f,third)
-            drawRect(mask)
-        }
-    })
-}

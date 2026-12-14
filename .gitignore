@@ -53,3 +53,8 @@ Thumbs.db
 
 # Personal rating face: deliberately present on the owner's machine only, never in the repo
 app/src/main/assets/fonts/rating_personal.ttf
+
+# Local tooling state
+.opencode/
+.agents/impeccable.json
+.agents/licenses/pbakaus.txt

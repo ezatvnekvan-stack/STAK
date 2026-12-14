@@ -1,7 +1,6 @@
 package app.stak.nativeapp.ui.components
 
 import androidx.compose.animation.core.*
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -11,19 +10,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.TextStyle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import java.util.Locale
-import kotlin.math.roundToInt
 import androidx.compose.animation.*
-import app.stak.nativeapp.data.net.number
-import app.stak.nativeapp.data.net.text
 import app.stak.nativeapp.data.StakLog
 
 /** One entrance per saved screen/item identity, never a repeating scroll effect. */
@@ -54,18 +47,6 @@ import app.stak.nativeapp.data.StakLog
         else if(changed){pulse.snapTo(1f);pulse.animateTo(0f,tween(StakMotion.Slow,easing=StakMotion.Ease))}
     }
     return graphicsLayer{scaleX=1f+.035f*pulse.value;scaleY=scaleX}
-}
-
-/** Expose the real value to accessibility while only the visible glyphs count up. */
-@Composable fun NothingNumber(value:String,modifier:Modifier=Modifier,style:TextStyle=TextStyle.Default) {
-    val number=remember(value){Regex("^(\\d+)(\\.\\d+)?(.*)$").matchEntire(value)}
-    val reveal=rememberNothingReveal("number:$value",duration=420)
-    val text=if(number==null||reveal.value>=1f)value else {
-        val target=(number.groupValues[1]+number.groupValues[2]).toDoubleOrNull()?:0.0
-        val digits=number.groupValues[2].drop(1).length
-        (if(digits==0)(target*reveal.value).roundToInt().toString() else String.format(Locale.ENGLISH,"%.$digits"+"f",target*reveal.value))+number.groupValues[3]
-    }
-    Text(text,modifier.clearAndSetSemantics{contentDescription=value},style=style,maxLines=1)
 }
 
 /** Coil skips the crossfade for memory-cache hits; no per-poster animation coroutine. */

@@ -1,6 +1,5 @@
 package app.stak.nativeapp.data.settings
 import com.google.gson.Gson
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.rules.WatchModes
@@ -287,14 +286,6 @@ object QualityProfiles {
 
     fun delete(name: String, settings: SettingsStore = NativeRuntime.settings) {
         saveDocument(document(settings).deleted(name), settings)
-    }
-
-    fun rename(from: String, to: String, settings: SettingsStore = NativeRuntime.settings): Boolean {
-        val current = document(settings)
-        val next = current.renamed(from, to)
-        if (next == current) return false
-        saveDocument(next, settings)
-        return true
     }
 
     /** Copies a preset or profile, returning the new name, or null when it cannot. */

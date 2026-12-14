@@ -13,10 +13,7 @@ import java.io.StringReader
 import java.io.IOException
 import javax.xml.parsers.SAXParserFactory
 import java.util.concurrent.TimeUnit
-import app.stak.nativeapp.data.library.readZurg
 import app.stak.nativeapp.data.library.ZurgConnection
-import app.stak.nativeapp.data.settings.SettingsStore
-import app.stak.nativeapp.data.tracking.credentialScope
 
 class DavHttpFailure(val status:Int):IOException(if(status in listOf(401,403))"WebDAV authentication denied. Check the saved credentials."else "WebDAV PROPFIND failed ($status). Check endpoint and network access.")
 
@@ -63,8 +60,5 @@ class WebDavClient(private val client:OkHttpClient=HttpNetwork.base.newBuilder()
     }
 }
 fun mediaFile(name:String)=Regex("(?i)\\.(mkv|mp4|m4v|avi|mov|ts|m2ts|webm)$").containsMatchIn(name)
-fun endpointReachability(raw:String):String=runCatching{val u=davEndpoint(raw);when{u.host=="localhost"||u.host.endsWith(".local")||u.host.startsWith("192.168.")||u.host.startsWith("10.")||u.host.startsWith("100.")->"Local/VPN address · access depends on your network";u.isHttps->"HTTPS endpoint · remote reachability must be checked";else->"HTTP endpoint · use a trusted network or VPN"}}.getOrDefault("Endpoint not configured")
 
 data class DavHealth(val endpointScope:String,val successfulAt:Long,val latencyMs:Long)
-fun davHealthScope(config:ZurgConnection)=credentialScope(config.endpoint+"|"+config.username+"|"+config.password)
-fun lastDavHealth(settings:SettingsStore):DavHealth?=runCatching{settings.zurgHealthJson?.let{com.google.gson.Gson().fromJson(it,DavHealth::class.java)}?.takeIf{it.endpointScope==davHealthScope(readZurg(settings))}}.getOrNull()

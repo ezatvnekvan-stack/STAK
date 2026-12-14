@@ -10,7 +10,6 @@ import app.stak.nativeapp.data.tracking.historyDateLabel
 import app.stak.nativeapp.data.tracking.historyDays
 import app.stak.nativeapp.data.tracking.JournalEntry
 import app.stak.nativeapp.data.tracking.JournalPreferences
-import app.stak.nativeapp.data.tracking.ViewingInsights
 import app.stak.nativeapp.data.tracking.viewingInsights
 
 class TrackingPresentationTest {

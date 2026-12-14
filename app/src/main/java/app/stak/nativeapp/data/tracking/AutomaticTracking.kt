@@ -11,17 +11,19 @@ fun serverTrackingStates(scope:String,rows:List<JournalEntry>,items:List<MediaIt
     val observed=items.filter{it.jellyfinId!=null&&it.jellyfinUserDataKnown==true}.map{JournalEntry(it,it.lastPlayedAt.takeIf{n->n>0},it.watched,"Jellyfin",observedAt,scope)}
     return (remote+observed).sortedByDescending{it.updatedAt}.fold(emptyList()){all,row->if(all.any{matchingWatch(it.media,row.media)})all else all+row}
 }
-fun serverViewingHistory(scope:String,events:List<WatchEvent>,states:List<JournalEntry>):List<JournalEntry>{
+fun serverViewingHistory(scope:String,events:List<WatchEvent>,states:List<JournalEntry>,suppressed:List<String> = emptyList()):List<JournalEntry>{
     if(scope=="local")return emptyList()
-    val current=states.filter{it.scope==scope&&it.source.equals("Jellyfin",true)}.sortedByDescending{it.updatedAt}
-    val history=events.filter{it.scope==scope&&it.source.equals("Jellyfin",true)}.map{event->
+    val blocked=suppressed.toHashSet()
+    fun JournalEntry.hidden()=blocked.isNotEmpty()&&aliases().any{it in blocked}
+    val current=states.filter{it.scope==scope&&it.source.equals("Jellyfin",true)&&!it.hidden()}.sortedByDescending{it.updatedAt}
+    val history=events.filter{it.scope==scope&&it.source.equals("Jellyfin",true)&&it.id !in blocked}.map{event->
         val fresh=current.firstOrNull{matchingWatch(it.media,event.media)}?.media
         val media=if(fresh==null)event.media else event.media.copy(
             poster=fresh.poster?.takeIf{it.isNotBlank()}?:event.media.poster,
             background=fresh.background?.takeIf{it.isNotBlank()}?:event.media.background)
         event.journal().copy(media=media)
     }
-    return (history+states.filter{it.scope==scope&&it.played}).fold(emptyList<JournalEntry>()){all,row->
+    return (history+states.filter{it.scope==scope&&it.played&&!it.hidden()}).fold(emptyList<JournalEntry>()){all,row->
         if(all.any{matchingWatch(it.media,row.media)&&it.watchedAt==row.watchedAt})all else all+row
     }.sortedByDescending{it.watchedAt?:Long.MIN_VALUE}
 }

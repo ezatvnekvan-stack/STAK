@@ -1,6 +1,4 @@
 package app.stak.nativeapp.data.catalog
-import java.io.File
-import app.stak.nativeapp.data.Episode
 
 /**
  * Reads the already downloaded dataset files locally. A title opened between two

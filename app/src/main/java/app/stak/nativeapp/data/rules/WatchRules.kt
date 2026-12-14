@@ -6,7 +6,6 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
@@ -17,11 +16,8 @@ import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.net.HttpNetwork
 import app.stak.nativeapp.data.net.text
-import app.stak.nativeapp.data.settings.QualityChoice
-import app.stak.nativeapp.data.settings.QualityProfiles
 import app.stak.nativeapp.data.settings.SettingsStore
 import app.stak.nativeapp.data.settings.summary
-import app.stak.nativeapp.data.settings.toRule
 
 // --- Watcher connection + rule model (mirrors stak-watch/core/rules.py) -------
 
@@ -597,14 +593,6 @@ object WatchRules{
         }
     }
 
-    /** One-tap follow using the default quality profile for this kind. */
-    suspend fun quickFollow(media:MediaItem,kind:String="series",choice:QualityChoice?=null):SaveResult{
-        val selected=choice?:QualityProfiles.choiceFor(kind)
-        val rule=selected.toRule(media,kind)
-            ?:throw WatcherFailure("This title has no IMDb id, so it cannot be followed automatically.")
-        return saveRule(rule,consent=true)
-    }
-
     /** Bulk pause/resume for the Auto-add list; each rule is confirmed by the server. */
     suspend fun setAllPaused(paused:Boolean,persistence:WatchRulePersistence=store){
         for(rule in persistence.read().rules.filter{it.paused!=paused&&it.pendingAction!="off"}){
@@ -633,10 +621,6 @@ object WatchRules{
 
     private fun upsertStatus(status:WatchRuleStatus,persistence:WatchRulePersistence)=persistence.update{doc->
         doc.copy(statuses=(doc.statuses.filterNot{it.ruleId==status.ruleId}+status).sortedBy{it.ruleId})
-    }
-
-    suspend fun saveDefault(profile:WatchQualityProfile,persistence:WatchRulePersistence=store){
-        withContext(Dispatchers.IO){persistence.update{it.copy(qualityDefault=profile)}};revision.value++
     }
 
     /** Stores pairing for the stak-watch watcher (URL + token, validated). */

@@ -5,7 +5,6 @@ import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import app.stak.nativeapp.data.DatabaseProvider
-import app.stak.nativeapp.data.db.PreferenceDao
 
 /** Compatibility tombstone: a pending 3.x work request can never submit another torrent. */
 class AcquisitionWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params){

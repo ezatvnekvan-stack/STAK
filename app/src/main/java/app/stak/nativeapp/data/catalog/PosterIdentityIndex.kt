@@ -1,8 +1,6 @@
 package app.stak.nativeapp.data.catalog
 import app.stak.nativeapp.data.db.TrackingEntity
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.MediaItem
-import app.stak.nativeapp.data.tracking.trackingEntity
 
 /**
  * Pre-indexes Jellyfin items, local tracking rows and the watchlist so poster

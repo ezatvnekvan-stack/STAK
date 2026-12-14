@@ -3,8 +3,6 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
-import java.util.Locale
-import app.stak.nativeapp.data.Episode
 
 /**
  * Aggregates the viewing journal into the numbers the Tracking screen shows.
@@ -147,7 +145,3 @@ private fun weekSlices(
         WeekSlice(start, dates.count { it >= start && it < start.plusWeeks(1) })
     }
 }
-
-/** Short label for the activity strip, e.g. "Oct 21". */
-fun weekLabel(start: LocalDate): String =
-    start.format(java.time.format.DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH))

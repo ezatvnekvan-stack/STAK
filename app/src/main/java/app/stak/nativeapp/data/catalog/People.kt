@@ -2,7 +2,6 @@ package app.stak.nativeapp.data.catalog
 import com.google.gson.JsonObject
 import java.text.Normalizer
 import app.stak.nativeapp.data.MediaItem
-import app.stak.nativeapp.data.net.array
 import app.stak.nativeapp.data.net.DirectCatalog
 import app.stak.nativeapp.data.net.number
 import app.stak.nativeapp.data.net.objects

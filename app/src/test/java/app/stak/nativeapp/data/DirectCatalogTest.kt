@@ -6,7 +6,6 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.io.IOException
 import app.stak.nativeapp.data.catalog.HomeSections
-import app.stak.nativeapp.data.catalog.ImdbRating
 import app.stak.nativeapp.data.net.DirectCatalog
 
 class DirectCatalogTest {

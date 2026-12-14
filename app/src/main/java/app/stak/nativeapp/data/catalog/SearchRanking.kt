@@ -3,7 +3,6 @@ import java.text.Normalizer
 import java.util.Locale
 import kotlin.math.abs
 import app.stak.nativeapp.data.MediaItem
-import app.stak.nativeapp.data.net.text
 
 /** Same stable title-first ranking as src/lib/searchRelevance.js. */
 object SearchRanking {

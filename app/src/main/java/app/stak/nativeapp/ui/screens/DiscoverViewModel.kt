@@ -97,13 +97,6 @@ class DiscoverViewModel(private val repository: MediaRepository = MediaRepositor
     private fun persist() {
         if (requireTmdb) NativeRuntime.settings.discoveryJson = Gson().toJson(DiscoveryState(_type.value, _category.value, _region.value, _filters.value))
     }
-    fun openDiscover() {
-        requireTmdb = true; explicitBrowse = false
-        val s = readSaved()
-        _type.value = s.type; _category.value = s.category; _region.value = s.region; _filters.value = s.filters
-        _query.value = ""; year = null
-        load(); refreshServices()
-    }
     fun search(query: String) {
         requireTmdb = false; explicitBrowse = false; _type.value = "all"; year = null; _filters.value = DiscoveryFilters()
         setQuery(query); refreshServices()

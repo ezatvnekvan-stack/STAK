@@ -1,7 +1,6 @@
 package app.stak.nativeapp.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -16,7 +15,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.ui.theme.*
-import app.stak.nativeapp.data.net.text
 
 /**
  * Content-type filters as the app's one glass segment bar: hairline dividers,

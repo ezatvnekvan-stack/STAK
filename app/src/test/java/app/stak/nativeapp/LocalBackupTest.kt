@@ -1,7 +1,6 @@
 package app.stak.nativeapp
 
 import app.stak.nativeapp.data.*
-import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import org.junit.Assert.*
 import org.junit.Test

@@ -5,18 +5,12 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalContext
 import coil.request.ImageRequest
 import coil.request.SuccessResult
 import android.graphics.drawable.BitmapDrawable
-import androidx.compose.ui.unit.dp
 import app.stak.nativeapp.ui.theme.StakSurface2
-import androidx.compose.animation.core.animateFloat
-import androidx.lifecycle.compose.currentStateAsState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.LinkedHashMap
@@ -59,7 +53,6 @@ private val paletteCache=object:LinkedHashMap<String,Int>(48,.75f,true){override
     }
     return animateColorAsState(target,if(LocalReducedMotion.current)snap() else tween(StakMotion.Atmosphere,easing=StakMotion.Ease),label="artwork-atmosphere")
 }
-fun atmosphereBase(tint:Color)=cinemaPalette(tint).background
 
 /**
  * How bright the hero field may ever get. The field is a radial glow over the near-black page, so a
@@ -80,6 +73,3 @@ fun heroFieldTint(tint:Color,maxLuminance:Float=HeroFieldMaxLuminance):Color{
     return Color(tint.red*k,tint.green*k,tint.blue*k,tint.alpha)
 }
 val LocalTitleSurface=staticCompositionLocalOf{StakSurface2}
-@Composable fun ArtworkAtmosphere(tint:State<Color>,modifier:Modifier=Modifier,paused:()->Boolean={false}){
-    CinematicBackground(tint,modifier,paused,intensity=1f)
-}

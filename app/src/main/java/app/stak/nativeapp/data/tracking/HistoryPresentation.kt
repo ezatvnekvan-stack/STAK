@@ -2,7 +2,6 @@ package app.stak.nativeapp.data.tracking
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.library.librarySearchText
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.net.number
@@ -46,4 +45,3 @@ fun historyDateLabel(date: LocalDate?, today: LocalDate = LocalDate.now()): Stri
     today.minusDays(1) -> "Yesterday"
     else -> date.format(DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH))
 }
-fun journalPeriodLabel(period: String): String = when (period) { "week" -> "Last 7 days"; "month" -> "Last 30 days"; "this_month" -> "This month"; else -> "All time" }

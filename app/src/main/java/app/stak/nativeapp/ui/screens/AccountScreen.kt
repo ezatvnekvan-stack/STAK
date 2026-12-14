@@ -16,13 +16,9 @@ import androidx.compose.foundation.verticalScroll
 
 import androidx.compose.foundation.layout.imePadding
 
-import androidx.compose.foundation.layout.navigationBarsPadding
 
-import androidx.compose.runtime.LaunchedEffect
 
-import androidx.compose.ui.platform.LocalFocusManager
 
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 
 import androidx.compose.foundation.background
 
@@ -88,7 +84,6 @@ import androidx.compose.foundation.layout.width
 
 
 
-import androidx.compose.foundation.lazy.LazyColumn
 
 
 
@@ -214,7 +209,6 @@ import app.stak.nativeapp.ui.components.StakPageHeader
 
 
 
-import app.stak.nativeapp.ui.components.StakTextField
 
 
 
@@ -248,11 +242,9 @@ import app.stak.nativeapp.ui.theme.StakTextMuted
 import app.stak.nativeapp.data.catalog.Appearance
 import app.stak.nativeapp.data.net.text
 import app.stak.nativeapp.data.settings.summary
-import app.stak.nativeapp.data.tracking.Reminder
 import app.stak.nativeapp.data.acquisition.sourcesReady
 import app.stak.nativeapp.data.acquisition.sourcesSummary
 import app.stak.nativeapp.data.acquisition.StoredSourceSettings
-import app.stak.nativeapp.data.catalog.HomeSections
 import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.settings.NavigationPreferences
 
@@ -1663,30 +1655,6 @@ private fun SettingsDetail(
 
 
 
-private fun monoStyle() = androidx.compose.ui.text.TextStyle(
-
-
-
-    fontFamily = TextFont,
-
-
-
-    fontSize = 12.sp,
-
-
-
-    color = StakText
-
-
-
-)
-
-
-
-
-
-
-
 @Composable
 
 
@@ -1836,130 +1804,6 @@ private fun AppearancePreview(accent: Long) {
 
 
         Text("ACCENT", fontFamily = TextFont, fontSize = 9.sp, letterSpacing = 0.8.sp, color = StakTextMuted)
-
-
-
-    }
-
-
-
-}
-
-
-
-
-
-
-
-@Composable
-
-
-
-private fun ProviderRow(title: String, subtitle: String, active: Boolean) {
-
-
-
-    Row(
-
-
-
-        modifier = Modifier
-
-
-
-            .fillMaxWidth()
-
-
-
-            .padding(vertical = 12.dp)
-
-
-
-            .drawBehind {
-
-
-
-                val hair = 1.dp.toPx()
-
-
-
-                drawLine(
-
-
-
-                    color = Color(0x1FFFFFFF),
-
-
-
-                    start = androidx.compose.ui.geometry.Offset(0f, hair / 2f),
-
-
-
-                    end = androidx.compose.ui.geometry.Offset(size.width, hair / 2f),
-
-
-
-                    strokeWidth = hair
-
-
-
-                )
-
-
-
-            },
-
-
-
-        verticalAlignment = Alignment.CenterVertically
-
-
-
-    ) {
-
-
-
-        Column(modifier = Modifier.weight(1f)) {
-
-
-
-            Text(title, fontFamily = TextFont, fontWeight = FontWeight.SemiBold, fontSize=12.5.sp, color = StakText)
-
-
-
-            Spacer(Modifier.height(2.dp))
-
-
-
-            Text(subtitle, fontFamily = TextFont, fontSize=10.5.sp, color = StakTextMuted)
-
-
-
-        }
-
-
-
-        Box(
-
-
-
-            Modifier
-
-
-
-                .size(6.dp)
-
-
-
-                .clip(CircleShape)
-
-
-
-                .background(if (active) StakSuccess else Color(0xFF909090))
-
-
-
-        )
 
 
 

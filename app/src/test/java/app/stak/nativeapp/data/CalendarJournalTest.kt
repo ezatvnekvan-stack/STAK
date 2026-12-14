@@ -16,7 +16,6 @@ import app.stak.nativeapp.data.tracking.JournalPreferences
 import app.stak.nativeapp.data.tracking.mergeJournal
 import app.stak.nativeapp.data.tracking.watchedOn
 import app.stak.nativeapp.data.tracking.WatchlistPreferences
-import app.stak.nativeapp.data.db.TrackingEntity
 import app.stak.nativeapp.data.tracking.trackingEntity
 
 class CalendarJournalTest {

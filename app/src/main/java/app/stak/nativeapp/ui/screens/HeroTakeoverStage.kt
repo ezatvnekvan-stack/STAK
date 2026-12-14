@@ -1,4 +1,4 @@
-﻿package app.stak.nativeapp.ui.screens
+package app.stak.nativeapp.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState

@@ -4,7 +4,6 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.time.LocalDate
 import app.stak.nativeapp.data.catalog.DiscoveryFilters
-import app.stak.nativeapp.data.catalog.DiscoveryRequest
 import app.stak.nativeapp.data.catalog.discoveryRequest
 
 class DiscoveryRequestTest {

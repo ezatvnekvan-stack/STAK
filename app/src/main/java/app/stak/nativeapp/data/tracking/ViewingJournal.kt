@@ -2,7 +2,6 @@ package app.stak.nativeapp.data.tracking
 import app.stak.nativeapp.data.db.TrackingEntity
 import com.google.gson.Gson
 import java.time.*
-import java.time.temporal.ChronoUnit
 import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.library.librarySearchText
 import app.stak.nativeapp.data.MediaItem
@@ -11,6 +10,14 @@ data class JournalEntry(val media:MediaItem,val watchedAt:Long?,val played:Boole
     val key:String get()=eventId ?: "${media.type}:${media.mediaKey}:${media.season ?: 0}:${media.episode ?: 0}"
     val isEpisode:Boolean get()=media.isSeries&&media.season!=null&&media.episode!=null
 }
+/**
+ * The aliases a row is suppressed by. Writes (removal) and reads (the History list, the remote
+ * observer) must use the same scheme, or a removed entry comes back after the next sync.
+ */
+fun JournalEntry.aliases():List<String> = listOf(
+    "jellyfin:${credentialScope(media.jellyfinId ?: watchIdentity(media))}:${watchedAt ?: "unknown"}",
+    "watch:${watchIdentity(media)}:${watchedAt ?: "unknown"}",
+)
 data class JournalPreferences(val view:String="watching",val period:String="all",val type:String="all",val query:String="",val date:String=LocalDate.now().toString(),val calendarType:String="all",val weekStart:Int=1,val artwork:Boolean=false,val trackerVersion:Int=2)
 data class WatchlistPreferences(val query:String="",val type:String="all",val sort:String="added",val layout:String="grid",val hideWatched:Boolean=false,val cachedOnly:Boolean=false)
 fun trackingEntity(media:MediaItem,episode:Episode?,played:Boolean,watchedAt:Long=System.currentTimeMillis(),scope:String="local"):TrackingEntity {

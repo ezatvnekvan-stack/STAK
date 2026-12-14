@@ -15,9 +15,7 @@ import app.stak.nativeapp.data.db.PreferenceEntity
 import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.NativeRuntime
-import app.stak.nativeapp.data.net.TorboxAccount
 import app.stak.nativeapp.data.settings.SettingsStore
-import app.stak.nativeapp.data.db.PreferenceDao
 
 data class ZurgConnection(val endpoint:String="",val username:String="",val password:String="",val libraryId:String="",val mountPath:String="",val jellyfinAccount:String="",val scanWhenVisible:Boolean=false){override fun toString()="ZurgConnection(credentials hidden)"}
 data class PlaybackDevice(val enabled:Boolean=false,val name:String="Apple TV + Samsung TV",val hdr10:String="Unknown",val hdr10Plus:String="Unknown",val dolbyVision:String="Unknown",val hevc:String="Unknown",val av1:String="Unknown",val atmos:String="Unknown",val dts:String="Unknown")

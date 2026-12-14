@@ -5,12 +5,10 @@ import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.*
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import app.stak.nativeapp.data.acquisition.parseSourceRelease
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.settings.normalized
 import app.stak.nativeapp.data.settings.SettingsStore
 import app.stak.nativeapp.data.settings.warnings

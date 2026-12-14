@@ -1,7 +1,6 @@
 package app.stak.nativeapp.data.db
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
 
 @Entity(tableName = "watchlist",primaryKeys=["imdbId","type"])
 data class WatchlistEntity(

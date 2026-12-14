@@ -3,7 +3,6 @@ package app.stak.nativeapp.data
 import android.content.Context
 import androidx.room.Room
 import app.stak.nativeapp.data.db.AppDatabase
-import app.stak.nativeapp.data.net.text
 
 object DatabaseProvider {
     @Volatile

@@ -12,7 +12,6 @@ import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
-import app.stak.nativeapp.data.net.text
 
 /** Portable ciphertext, not a copy of device-bound EncryptedSharedPreferences. */
 class CloudInputException(message:String):IllegalArgumentException(message)

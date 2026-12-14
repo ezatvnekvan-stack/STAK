@@ -29,7 +29,6 @@ import app.stak.nativeapp.data.catalog.DiscoveryOption
 import app.stak.nativeapp.data.catalog.PublicTraktList
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.net.text
-import app.stak.nativeapp.data.catalog.ImdbRating
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext

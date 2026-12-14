@@ -15,7 +15,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.ui.theme.*
-import app.stak.nativeapp.data.net.text
 
 /**
  * One shared hierarchy for setup, connections and settings. Details language:

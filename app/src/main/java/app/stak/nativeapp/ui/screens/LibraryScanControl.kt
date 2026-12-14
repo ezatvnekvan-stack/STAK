@@ -19,7 +19,6 @@ import app.stak.nativeapp.data.library.DirectLibraryScanGateway
 import app.stak.nativeapp.data.library.LibraryScanGateway
 import app.stak.nativeapp.data.library.LibraryScanState
 import app.stak.nativeapp.data.library.reduceLibraryScan
-import app.stak.nativeapp.data.net.text
 import app.stak.nativeapp.data.tracking.jellyfinScope
 
 class LibraryScanViewModel(private val gateway:LibraryScanGateway=DirectLibraryScanGateway):ViewModel(){

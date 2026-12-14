@@ -18,9 +18,6 @@ interface WatchlistDao {
     @Query("DELETE FROM watchlist")
     suspend fun clearForRestore()
 
-    @Query("DELETE FROM watchlist WHERE imdbId = :id")
-    suspend fun deleteById(id: String)
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(item: WatchlistEntity)
 

@@ -8,7 +8,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
-import app.stak.nativeapp.data.catalog.ImdbScore
 import app.stak.nativeapp.data.catalog.PublicMetadataCache
 import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.ParentalCategory

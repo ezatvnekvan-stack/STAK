@@ -2,7 +2,6 @@ package app.stak.nativeapp.data.catalog
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 import com.google.gson.JsonObject
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.net.number
 import app.stak.nativeapp.data.net.objects
@@ -64,9 +63,6 @@ internal object CinematicArtwork {
         val id = imdbId?.trim()?.takeIf { it.matches(Regex("tt\\d{6,}")) } ?: return null
         return "https://images.metahub.space/logo/medium/$id/img"
     }
-
-    fun englishBackdrop(images: JsonObject?): String? = image(best(
-        images?.objects("backdrops").orEmpty().filter { it.text("iso_639_1") == "en" }))
 
     /** Prefer a compact horizontal title over a stacked studio/title lockup when available.
      * Dimensions are a layout hint, not a guarantee that an image has no provider branding. */

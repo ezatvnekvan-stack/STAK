@@ -7,7 +7,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import app.stak.nativeapp.data.catalog.jellyfinIdentityKeys
 import app.stak.nativeapp.data.catalog.PosterIdentityIndex
-import app.stak.nativeapp.data.tracking.trackingEntity
 
 /**
  * Locks the indexed poster lookups to the original inline logic that used to

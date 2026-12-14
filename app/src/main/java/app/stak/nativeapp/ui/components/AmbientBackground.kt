@@ -1,43 +1,5 @@
 package app.stak.nativeapp.ui.components
 
-import android.graphics.Bitmap
-import android.graphics.Paint
-import android.graphics.RadialGradient
-import android.graphics.Shader
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
-
-/** Shared cinematic light; blur utility retained for existing regression coverage. */
-@Composable
-fun AmbientBackground() {
-    val palette=LocalCinematicPalette.current
-    val tint=rememberArtworkTint(palette?.value)
-    CinematicBackground(tint,intensity=if(LocalCinematicHome.current)1f else .48f)
-}
-
-/**
- * Downsamples, blurs and keeps the small bitmap: it is drawn stretched to the
- * full size, so the upscale finishes the smoothing for free.
- */
-private fun softenAmbient(source: Bitmap, radiusPx: Float): Bitmap {
-    val factor = 3
-    val w = (source.width / factor).coerceAtLeast(1)
-    val h = (source.height / factor).coerceAtLeast(1)
-    val small = if (w == source.width && h == source.height) source
-    else Bitmap.createScaledBitmap(source, w, h, true)
-    val pixels = IntArray(w * h)
-    small.getPixels(pixels, 0, w, 0, 0, w, h)
-    boxBlurArgb(pixels, w, h, (radiusPx / factor).toInt().coerceAtLeast(1))
-    small.setPixels(pixels, 0, w, 0, 0, w, h)
-    if (small !== source) source.recycle()
-    return small
-}
 
 /** Separable box blur, three passes, straight ARGB channels. */
 internal fun boxBlurArgb(pixels: IntArray, width: Int, height: Int, radius: Int, passes: Int = 3) {

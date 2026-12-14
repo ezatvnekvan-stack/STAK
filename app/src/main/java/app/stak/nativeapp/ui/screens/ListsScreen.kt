@@ -10,7 +10,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import kotlinx.coroutines.launch
@@ -28,7 +27,6 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import app.stak.nativeapp.data.catalog.PublicTraktList
 import app.stak.nativeapp.data.MediaItem
-import app.stak.nativeapp.data.net.text
 
 @Composable
 fun ListsScreen(onOpenTitle:(MediaItem,String)->Unit,sharedScope:SharedTransitionScope?,animatedScope:AnimatedVisibilityScope?,watchIds:Set<String>,viewModel:ListsViewModel=androidx.lifecycle.viewmodel.compose.viewModel()){

@@ -5,11 +5,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
-import java.util.concurrent.TimeUnit
 import app.stak.nativeapp.data.library.jellyfinMediaItem
 import app.stak.nativeapp.data.library.jellyfinQuery
 import app.stak.nativeapp.data.library.legacyJellyfinRoute

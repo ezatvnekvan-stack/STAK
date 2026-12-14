@@ -5,9 +5,6 @@ import app.stak.nativeapp.data.cloud.cloudBackupKey
 import app.stak.nativeapp.data.cloud.decodeBackupPreferences
 import app.stak.nativeapp.data.cloud.encodeBackupPreferences
 import app.stak.nativeapp.data.net.ApiClient
-import app.stak.nativeapp.data.tracking.JournalPreferences
-import app.stak.nativeapp.data.tracking.Reminder
-import app.stak.nativeapp.data.tracking.WatchlistPreferences
 
 class SettingsStore(context: Context, namespace:String = "") {
     init { require(namespace.length<128&&namespace.matches(Regex("[A-Za-z0-9_-]*"))) }
@@ -55,12 +52,6 @@ class SettingsStore(context: Context, namespace:String = "") {
         get()=secure.getSecret("comet_source_v1")
         set(value)=secure.putSecret("comet_source_v1",value)
     internal fun saveCometSourceChecked(value:String)=secure.putSecretChecked("comet_source_v1",value)
-    internal fun removeLegacySources(){
-        runCatching{secure.removeSecretChecked("unit3d_trackers_v1")}
-        runCatching{secure.removeSecretChecked("aio_streams_v1")}
-        runCatching{secure.removeSecretChecked("zilean_source_v1")}
-        prefs.edit().remove("aio_provision_attempt").apply()
-    }
     var streamAddonsJson:String?
         get()=secure.getSecret("stream_addons")
         set(value)=secure.putSecret("stream_addons",value)

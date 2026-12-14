@@ -1,11 +1,8 @@
 package app.stak.nativeapp.data.library
 import com.google.gson.JsonObject
-import com.google.gson.JsonParser
 import kotlinx.coroutines.*
-import okhttp3.HttpUrl.Companion.toHttpUrl
 import java.io.IOException
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.artwork.withArtworkOverrides
@@ -52,7 +49,6 @@ object JellyfinPlayback {
     private val settings get() = NativeRuntime.settings
     private val user get() = settings.jellyfinUserId.orEmpty()
     // Compatibility entry points are inert: STAK observes Jellyfin and never writes playback state.
-    fun queueWatched(media:MediaItem,episode:Episode?,played:Boolean,watchedAt:Long?=null) = Unit
     suspend fun resume(): List<MediaItem> {
         if (!settings.jellyfinConnected) return emptyList()
         val server = DirectJellyfin.normalizeServer(settings.jellyfinUrl.orEmpty())
@@ -98,5 +94,4 @@ object JellyfinPlayback {
         return DirectJellyfin.sessionRequest("/Shows/$id/Episodes",mapOf("UserId" to user,"Fields" to "UserData")).objects("Items").associate { ep -> "${media.mediaKey}:${ep.number("ParentIndexNumber")?.toInt()}:${ep.number("IndexNumber")?.toInt()}" to (ep.objectOrNull("UserData")?.get("Played")?.asBoolean == true) }
     }
     suspend fun sync(record:PlaybackRecord) = Unit
-    suspend fun flushPending():Int = 0
 }

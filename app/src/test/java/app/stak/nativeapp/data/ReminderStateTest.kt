@@ -6,7 +6,6 @@ import java.time.*
 import app.stak.nativeapp.data.tracking.nextReminderRun
 import app.stak.nativeapp.data.tracking.reminderAlreadySentToday
 import app.stak.nativeapp.data.tracking.reminderJournal
-import app.stak.nativeapp.data.db.TrackingEntity
 import app.stak.nativeapp.data.tracking.trackingEntity
 
 class ReminderStateTest {

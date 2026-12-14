@@ -29,8 +29,7 @@ import app.stak.nativeapp.data.tracking.SeriesPlan
 import app.stak.nativeapp.data.tracking.TrackerState
 import app.stak.nativeapp.data.tracking.TrackerStore
 import app.stak.nativeapp.data.tracking.WatchEvent
-import app.stak.nativeapp.data.WatchingRow
-import app.stak.nativeapp.data.tracking.trackingEntity
+import app.stak.nativeapp.data.tracking.aliases
 
 class TrackingViewModel(private val historyLoader:suspend()->List<JournalEntry> = {JellyfinJournal.load()},private val episodeLoader:suspend(MediaItem)->SeriesPlan = ::loadTrackingSeries):ViewModel() {
     private val _remote=MutableStateFlow<List<JournalEntry>>(emptyList());val remote:StateFlow<List<JournalEntry>> = _remote
@@ -58,7 +57,7 @@ class TrackingViewModel(private val historyLoader:suspend()->List<JournalEntry> 
         val storage=store?:return
         viewModelScope.launch{
             try{
-                storage.remove(WatchEvent(id=entry.eventId ?: "remote:${entry.scope}:${entry.watchedAt}",media=entry.media,watchedAt=entry.watchedAt,source=entry.source,scope=entry.scope))
+                storage.remove(WatchEvent(id=entry.eventId ?: entry.aliases().first(),media=entry.media,watchedAt=entry.watchedAt,source=entry.source,scope=entry.scope))
                 _operation.value="Removed from history."
             }catch(cancelled:CancellationException){throw cancelled}
             catch(_:Exception){_operation.value="Could not remove this entry. Your records are kept."}
@@ -88,16 +87,8 @@ class TrackingViewModel(private val historyLoader:suspend()->List<JournalEntry> 
             if(attachedScope==null||attachedScope==active)store?.savePlan(active,failed)?:run{_plans.value=_plans.value.filterNot{sameSeries(it.media,media)}+failed}
         }finally{loadingSeries.remove(id)}
     }
-    fun retrySeries(media:MediaItem){viewModelScope.launch{loadSeries(media,true)}}
     fun status(media:MediaItem,value:String) = Unit
-    fun startWatching(media:MediaItem) = Unit
-    fun stopWatching(media:MediaItem) = Unit
-    fun markMovie(row:WatchingRow,date:java.time.LocalDate,wasWatched:Boolean,onDone:()->Unit)= Unit
     fun rate(media:MediaItem,value:Int?){mutate{storage,active->storage.rate(active,media,value)}}
-    fun logAgain(media:MediaItem,date:java.time.LocalDate,onDone:()->Unit={}) = Unit
-    fun editEvent(entry:JournalEntry,date:java.time.LocalDate)= Unit
-    fun deleteEvent(entry:JournalEntry)= Unit
-    fun clearOperation(){_operation.value=null}
     private fun mutate(action:suspend(TrackerStore,String)->Unit){val storage=store?:return;val active=attachedScope?:"local";viewModelScope.launch{try{action(storage,active)}catch(c:CancellationException){throw c}catch(_:Exception){_operation.value="Could not save this tracking change. Retry."}}}
     fun refresh() {
         val active=if(NativeRuntime.settings.jellyfinConnected)jellyfinScope() else "local"

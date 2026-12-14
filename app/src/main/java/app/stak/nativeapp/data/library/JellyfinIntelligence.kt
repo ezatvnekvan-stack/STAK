@@ -2,7 +2,6 @@ package app.stak.nativeapp.data.library
 import com.google.gson.JsonObject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.net.DirectJellyfin
@@ -76,25 +75,8 @@ object JellyfinIntelligence {
         val scan=async{if(!policy.flag("IsAdministrator"))"Requires administrator permission" else try{DirectJellyfin.sessionValue("/ScheduledTasks",expectedScope=jellyfinScope()).asJsonArray.mapNotNull{it.takeIf{it.isJsonObject}?.asJsonObject}.firstOrNull{it.text("Key")=="RefreshLibrary"}?.let{task->listOfNotNull(task.text("State"),task.number("CurrentProgressPercentage")?.let{"${it.toInt()}%"}).joinToString(" · ")} ?: "Not reported"}catch(cancelled:CancellationException){throw cancelled}catch(_:Exception){"Scan status unavailable"}}
         val server=info.await();val devices=sessions.await();val views=libraries.await();val scanStatus=scan.await();require(account==jellyfinScope()){ "Jellyfin account changed. Retry this check." };JellyfinDashboard(server.text("ServerName") ?: "Jellyfin",server.text("Version").orEmpty(),policy.flag("IsAdministrator"),devices,views,scanStatus,issues.toList())
     }
-    suspend fun favorite(id:String,enabled:Boolean)=mutations.withLock{val user=safeJellyfinId(settings.jellyfinUserId.orEmpty());val target=safeJellyfinId(id);DirectJellyfin.compatible("/Users/$user/FavoriteItems/$target","/UserFavoriteItems/$target",mapOf("UserId" to user),if(enabled)"POST" else "DELETE");MediaLiveSync.trigger("favorites")}
     suspend fun watched(id:String,played:Boolean) = Unit
     suspend fun scanLibraries(){require(policy().flag("IsAdministrator")){"Administrator permission is required for a library scan."};DirectJellyfin.sessionValue("/Library/Refresh",method="POST",expectedScope=jellyfinScope());MediaLiveSync.trigger("scan")}
-
-    /**
-     * Targeted refresh: Jellyfin rescans only one folder instead of the whole library. This is what
-     * makes a fresh Find Sources add appear in seconds; the full refresh stays the fallback.
-     */
-    suspend fun refreshPath(path:String){
-        require(path.startsWith("/")){"A Jellyfin library path is required."}
-        require(policy().flag("IsAdministrator")){"Administrator permission is required for a library scan."}
-        val body=JsonObject().apply{
-            add("Updates",com.google.gson.JsonArray().apply{
-                add(JsonObject().apply{addProperty("Path",path);addProperty("UpdateType","Created")})
-            })
-        }
-        DirectJellyfin.sessionValue("/Library/Media/Updated",body=body,method="POST",expectedScope=jellyfinScope())
-        MediaLiveSync.trigger("scan")
-    }
     suspend fun command(session:ServerSession,command:String,value:Long?=null){
         require(session.canControl){"This client does not support remote control."};val scope=jellyfinScope();val id=safeJellyfinId(session.id)
         require(command in setOf("PlayPause","Stop","Seek","NextTrack","PreviousTrack","SetVolume"))

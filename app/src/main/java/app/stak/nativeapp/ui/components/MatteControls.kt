@@ -18,10 +18,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import app.stak.nativeapp.ui.theme.*
 import app.stak.nativeapp.data.net.text
-
-@Composable fun MatteSurface(modifier:Modifier=Modifier,source:GlassSource?=null,content:@Composable BoxScope.()->Unit){
-    Box(modifier.clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha=.12f)).border(1.dp,Color.White.copy(alpha=.24f),RoundedCornerShape(12.dp)),content=content)
-}
 @Composable fun StakButton(label:String,onClick:()->Unit,modifier:Modifier=Modifier,variant:StakButtonVariant=StakButtonVariant.Outlined,icon:androidx.compose.ui.graphics.vector.ImageVector?=null,enabled:Boolean=true,compact:Boolean=false,iconTint:Color?=null){
     val press=rememberPressMotion(enabled)
     val bg=if(variant==StakButtonVariant.Primary)Color(0xF0101114) else Color.Transparent

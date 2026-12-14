@@ -15,9 +15,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,20 +24,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.animation.animateColorAsState
@@ -58,7 +50,6 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -66,54 +57,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.ui.theme.DisplayFont
 import app.stak.nativeapp.ui.theme.TextFont
 import app.stak.nativeapp.ui.theme.StakAccent
-import app.stak.nativeapp.ui.theme.StakAccentSoft
 import app.stak.nativeapp.ui.theme.StakBorder
-import app.stak.nativeapp.ui.theme.StakBorderSoft
-import app.stak.nativeapp.ui.theme.StakGlass
-import app.stak.nativeapp.ui.theme.StakGlassStrong
-import app.stak.nativeapp.ui.theme.StakGold
 import app.stak.nativeapp.ui.theme.StakSurface
-import app.stak.nativeapp.ui.theme.StakSurface2
 import app.stak.nativeapp.ui.theme.StakSurface3
 import app.stak.nativeapp.ui.theme.StakSuccess
 import app.stak.nativeapp.ui.theme.StakText
 import app.stak.nativeapp.ui.theme.StakTextFaint
 import app.stak.nativeapp.ui.theme.StakTextMuted
-import app.stak.nativeapp.ui.theme.StakTextSoft
 import app.stak.nativeapp.data.net.text
 
 enum class StakButtonVariant { Primary, Outlined, Ghost, Destructive }
-
-
-
-@Composable
-fun StakBackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    StakIconButton(onClick = onClick, modifier = modifier) {
-        Icon(Icons.Filled.ArrowBack, contentDescription = "Back", tint = StakText, modifier = Modifier.size(18.dp))
-    }
-}
-
-
-@Composable
-fun StakToast(text: String, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .clip(CircleShape)
-            .background(StakGlassStrong)
-            .border(1.dp, StakBorder, CircleShape)
-            .padding(horizontal = 14.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(Modifier.size(6.dp).clip(CircleShape).background(StakAccent))
-        Spacer(Modifier.width(8.dp))
-        Text(text, fontFamily = TextFont, fontSize = 10.sp, color = StakTextSoft)
-    }
-}
 
 
 @Composable
@@ -177,20 +134,6 @@ fun StakSectionHeader(
             }
         }
     }
-}
-
-@Composable
-fun GlassCard(
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit
-) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(StakGlass)
-            .border(1.dp, StakBorder, RoundedCornerShape(12.dp)),
-        content = content
-    )
 }
 
 @Composable
@@ -454,35 +397,7 @@ private fun PosterGlyphChip(
 }
 
 @Composable
-fun StakEmpty(
-    title: String,
-    text: String,
-    modifier: Modifier = Modifier,
-    actionLabel: String? = null,
-    onAction: (() -> Unit)? = null
-) {
-    Column(
-        modifier = modifier.fillMaxWidth().padding(vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .08f)))
-        Text(title, fontFamily = DisplayFont, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 22.sp, color = StakText)
-        Text(text, fontFamily = TextFont, fontSize = 11.5.sp, lineHeight = 19.sp, color = StakTextMuted)
-        if (actionLabel != null && onAction != null) {
-            StakButton(actionLabel, onAction, variant = StakButtonVariant.Outlined, compact = true)
-        }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .08f)))
-    }
-}
-
-@Composable
 fun ShimmerBox(modifier: Modifier = Modifier, corner: Int = 16) {
     val alpha=if(!nothingLoopEnabled())androidx.compose.runtime.rememberUpdatedState(.4f) else rememberInfiniteTransition(label="shimmer").animateFloat(.25f,.55f,infiniteRepeatable(tween(StakMotion.Loop,easing=LinearEasing),RepeatMode.Reverse),label="alpha")
     Box(modifier.clip(RoundedCornerShape(corner.dp)).drawBehind{drawRect(StakSurface3.copy(alpha=alpha.value))})
-}
-
-
-@Composable
-fun StakDivider(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxWidth().height(1.dp).background(StakBorderSoft))
 }

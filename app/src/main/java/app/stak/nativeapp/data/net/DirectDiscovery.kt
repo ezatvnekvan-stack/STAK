@@ -8,13 +8,10 @@ import java.time.LocalDate
 import java.util.concurrent.ConcurrentHashMap
 import app.stak.nativeapp.data.catalog.DiscoveryFilters
 import app.stak.nativeapp.data.catalog.DiscoveryOption
-import app.stak.nativeapp.data.catalog.DiscoveryRequest
-import app.stak.nativeapp.data.catalog.ImdbRating
 import app.stak.nativeapp.data.catalog.ImdbRatingsCache
 import app.stak.nativeapp.data.DiscoverResult
 import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.settings.normalized
-import app.stak.nativeapp.data.catalog.ImdbScore
 import app.stak.nativeapp.data.catalog.discoveryRequest
 
 class DirectDiscovery(

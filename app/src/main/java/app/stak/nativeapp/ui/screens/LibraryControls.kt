@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -15,14 +14,6 @@ import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.data.library.LibraryFilters
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
-import app.stak.nativeapp.data.net.text
-
-@Composable internal fun LibrarySearch(query:String,onQuery:(String) -> Unit,onFilters:()->Unit,torbox:Boolean=false) {
-    Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
-        StakTextField(query,onQuery,if(torbox)"Search names, files or hash" else "Search titles or IMDb ID",Modifier.weight(1f),height=46,leading={Icon(Lucide.Search,null,tint=StakTextMuted,modifier=Modifier.size(16.dp))})
-        IconButton(onClick=onFilters,modifier=Modifier.size(44.dp)){Icon(Lucide.Sliders,"Library filters",tint=StakText)}
-    }
-}
 
 /** The filter sheet as the app's popup card: same surface and entrance as the trailer and Auto-add cards. */
 @Composable internal fun LibraryFilterDialog(filters:LibraryFilters,onChange:(LibraryFilters)->Unit,onDismiss:()->Unit,torbox:Boolean=false,libraryName:String?=null,onChooseLibrary:(()->Unit)?=null) {

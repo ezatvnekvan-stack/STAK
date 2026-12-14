@@ -15,14 +15,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.R
@@ -30,9 +28,7 @@ import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.TitleDetails
 import app.stak.nativeapp.ui.theme.*
 import java.util.Locale
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.net.text
-import app.stak.nativeapp.data.catalog.ImdbRating
 
 /**
  * The ratings line: the real brand marks, followed by their score, separated by
@@ -166,6 +162,3 @@ private const val METACRITIC_PATH =
     if (!NativeRuntime.settings.ratingImdbEnabled) return
     RatingItem("IMDb ${String.format(Locale.US, "%.1f", score)}", { ImdbMark() }, String.format(Locale.US, "%.1f", score))
 }
-
-/** Legacy signature retained; only IMDb call sites remain. */
-@Composable fun RatingStrip(imdb: Double?, rt: String?, mc: String?) { RatingBadge(imdb) }

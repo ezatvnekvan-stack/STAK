@@ -1,12 +1,7 @@
 package app.stak.nativeapp.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.border
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -24,43 +19,17 @@ import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.data.*
 import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
-import java.util.Locale
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.journalSeriesTitle
 import app.stak.nativeapp.data.MediaItem
-import app.stak.nativeapp.data.net.text
-import app.stak.nativeapp.data.SeriesActivity
-import app.stak.nativeapp.data.tracking.GenreShare
 import app.stak.nativeapp.data.tracking.HistoryGroup
 import app.stak.nativeapp.data.tracking.HistorySeason
 import app.stak.nativeapp.data.tracking.JournalEntry
 import app.stak.nativeapp.data.tracking.journalSeriesIdentity
-import app.stak.nativeapp.data.tracking.ViewingInsights
-import app.stak.nativeapp.data.trackingGenres
 import app.stak.nativeapp.data.net.number
-
-@Composable internal fun JournalSummary(insights:ViewingInsights){
-    val runtime=when{
-        insights.knownRuntimeTitles==0&&insights.movies+insights.episodes>0->"—"
-        else->"%.1fh".format(Locale.ENGLISH,insights.knownHours)+(if(insights.runtimeIncomplete)"+" else "")
-    }
-    Row(Modifier.fillMaxWidth().padding(vertical=12.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)){
-        SummaryValue(insights.movies.toString(),"Movies",Modifier.weight(1f))
-        SummaryValue(insights.episodes.toString(),"Episodes",Modifier.weight(1f))
-        SummaryValue(runtime,"Estimated runtime",Modifier.weight(1.3f))
-    }
-}
-@Composable internal fun SummaryValue(value:String,label:String,modifier:Modifier){
-    Column(modifier,verticalArrangement=Arrangement.spacedBy(6.dp)){
-        NothingNumber(value,style=androidx.compose.ui.text.TextStyle(fontFamily=DisplayFont,fontWeight=FontWeight.Black,fontSize=27.sp,color=StakText))
-        Text(label,fontFamily=TextFont,fontSize=11.sp,color=StakTextSoft)
-    }
-}
 @Composable internal fun TrackingNote(title:String,body:String){Column(verticalArrangement=Arrangement.spacedBy(4.dp)){
     Text(title,fontFamily=TextFont,fontWeight=FontWeight.SemiBold,color=StakText)
     Text(body,fontFamily=TextFont,fontSize=11.5.sp,color=StakTextSoft)
 }}
-@Composable internal fun TrackingSection(title:String){Text(title,fontFamily=DisplayFont,fontWeight=FontWeight.Bold,fontSize=17.sp,color=StakText,modifier=Modifier.padding(top=16.dp,bottom=2.dp))}
 
 @Composable internal fun HistoryCard(group:HistoryGroup,onOpen:(MediaItem)->Unit,onEdit:(JournalEntry)->Unit,modifier:Modifier){
     var expanded by rememberSaveable(group.id){mutableStateOf(false)}
@@ -97,26 +66,5 @@ import app.stak.nativeapp.data.net.number
                 IconButton(onClick={onEdit(entry)}){Icon(Icons.Default.Info,"Viewing details for ${entry.media.name} S${entry.media.season} E${entry.media.episode}",tint=StakTextMuted,modifier=Modifier.size(16.dp))}
             }
         }}}
-    }
-}
-
-@Composable internal fun TopSeriesRow(row:SeriesActivity,onOpen:(MediaItem)->Unit){
-    Column{
-        Row(Modifier.fillMaxWidth().clickable{onOpen(journalSeriesTitle(row.media))}.padding(vertical=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-            LibraryArtwork(row.media.poster,row.media.name,Modifier.width(30.dp).height(45.dp))
-            Text(row.media.name,fontFamily=TextFont,fontSize=12.5.sp,color=StakText,modifier=Modifier.weight(1f),maxLines=1,overflow=TextOverflow.Ellipsis)
-            Text("${row.episodes} ${if(row.episodes==1)"episode"else "episodes"}",fontFamily=TextFont,fontSize=10.5.sp,color=StakTextMuted)
-        }
-        HorizontalDivider(color=Color(0x13FFFFFF))
-    }
-}
-@Composable internal fun TrackingGenres(genres:List<GenreShare>){
-    Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(16.dp)){
-        TrackingSection("Top genres")
-        val peak=genres.maxOf{it.count}.coerceAtLeast(1)
-        genres.forEach{genre->Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){Text(genre.genre,fontFamily=TextFont,fontSize=11.5.sp,color=StakTextSoft);Text(genre.count.toString(),fontFamily=TextFont,fontSize=11.5.sp,color=StakTextMuted)}
-            Box(Modifier.fillMaxWidth().height(3.dp).background(Color(0x15FFFFFF),RoundedCornerShape(2.dp))){Box(Modifier.fillMaxWidth(genre.count.toFloat()/peak).fillMaxHeight().background(Color(0xB3FFFFFF),RoundedCornerShape(2.dp)))}
-        }}
     }
 }

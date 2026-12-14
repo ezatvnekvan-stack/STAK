@@ -8,8 +8,6 @@ import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.tracking.jellyfinScope
 import app.stak.nativeapp.data.tracking.JournalEntry
 import app.stak.nativeapp.data.tracking.TrackerStore
-import app.stak.nativeapp.data.db.TrackingDao
-import app.stak.nativeapp.data.Episode
 
 suspend fun observeJellyfin(scope:String,items:List<MediaItem>,fetchedAt:Long){
     val settings=NativeRuntime.settings

@@ -3,7 +3,6 @@ package app.stak.nativeapp.ui.screens
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import app.stak.nativeapp.data.net.ApiClient
 import app.stak.nativeapp.data.settings.SettingsStore
 import app.stak.nativeapp.ui.theme.StakAccent
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,10 +43,6 @@ class AccountViewModel(private val settings: SettingsStore, private val onDailyR
     val haptics: StateFlow<Boolean> = _haptics
     private val _backgroundStyle = MutableStateFlow(settings.backgroundStyle)
     val backgroundStyle: StateFlow<app.stak.nativeapp.data.settings.BackgroundStyle> = _backgroundStyle
-    fun setBackgroundStyle(value: app.stak.nativeapp.data.settings.BackgroundStyle) {
-        settings.backgroundStyle = value
-        _backgroundStyle.value = value
-    }
     private val _ambient = MutableStateFlow(settings.ambientEnabled)
     val ambient: StateFlow<Boolean> = _ambient
     private val _dailyReminder = MutableStateFlow(settings.dailyReminder)
@@ -107,12 +102,6 @@ class AccountViewModel(private val settings: SettingsStore, private val onDailyR
     }
 
     init { applyAccent(settings.accentColor); testConnection() }
-
-    fun setServerUrl(value: String) { _serverUrl.value = value }
-    fun setTorboxKey(value: String) { _torboxKey.value = value }
-    fun setTmdbKey(value: String) { _tmdbKey.value = value }
-    
-    fun setJellyfinUrl(value: String) { _jellyfinUrl.value = value }
 
     fun setReducedMotion(value: Boolean) {
         _reducedMotion.value = value

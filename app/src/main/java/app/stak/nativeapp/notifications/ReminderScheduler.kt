@@ -6,7 +6,6 @@ import app.stak.nativeapp.data.settings.SettingsStore
 import app.stak.nativeapp.data.tracking.nextReminderRun
 import java.time.*
 import java.util.concurrent.TimeUnit
-import app.stak.nativeapp.data.tracking.Reminder
 
 /** One local-evening request at a time; delivery is best effort, not an exact alarm. */
 object ReminderScheduler {

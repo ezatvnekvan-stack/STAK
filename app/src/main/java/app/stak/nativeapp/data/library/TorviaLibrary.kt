@@ -118,16 +118,6 @@ internal object TorviaLibrary {
         start()
     }
 
-    /**
-     * Manual path (Library header, Settings): hands the chain to the background and waits for
-     * it. Returns false when Jellyfin is not configured or the sync was refused.
-     */
-    suspend fun syncAndScan(): Boolean {
-        val job = start()
-        job.join()
-        return lastOk
-    }
-
     private fun start(): Job = synchronized(lock) {
         val active = running
         if (active != null && active.isActive) {

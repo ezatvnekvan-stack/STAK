@@ -231,8 +231,6 @@ object ImdbRatingsCache {
         _revision.value = _revision.value + 1
     }
 
-    fun lastUpdated(now: Long = System.currentTimeMillis()): Long? = snapshot(now)?.updated
-
     fun title(imdb: String?): ImdbScore? {
         if (imdb.isNullOrBlank()) return null
         return snapshot()?.title(imdb)

@@ -1,6 +1,4 @@
 package app.stak.nativeapp.data.tracking
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import app.stak.nativeapp.data.catalog.MediaRepository
 import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.journalSeriesTitle

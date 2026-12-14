@@ -13,9 +13,6 @@ import app.stak.nativeapp.data.tracking.planReminder
 import app.stak.nativeapp.data.tracking.Reminder
 import app.stak.nativeapp.data.tracking.reminderAlreadySentToday
 import app.stak.nativeapp.data.tracking.reminderJournal
-import app.stak.nativeapp.data.tracking.ViewingInsights
-import app.stak.nativeapp.data.db.TrackingDao
-import app.stak.nativeapp.data.db.WatchlistDao
 import app.stak.nativeapp.data.tracking.viewingInsights
 
 class ReminderWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params) {

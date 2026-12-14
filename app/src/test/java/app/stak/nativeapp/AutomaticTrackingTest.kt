@@ -3,7 +3,6 @@ import app.stak.nativeapp.data.*
 import org.junit.Assert.*
 import org.junit.Test
 import java.time.LocalDate
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.journalSeriesTitle
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.tracking.automaticWatchingRows

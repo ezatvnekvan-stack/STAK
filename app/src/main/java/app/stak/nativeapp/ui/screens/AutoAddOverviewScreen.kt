@@ -19,7 +19,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -47,7 +46,6 @@ import app.stak.nativeapp.data.rules.watchRuleError
 import app.stak.nativeapp.data.rules.WatchRuleModel
 import app.stak.nativeapp.data.rules.WatchRules
 import app.stak.nativeapp.data.rules.WatchRuleStatus
-import app.stak.nativeapp.data.rules.watchStatusLabel
 
 @Composable fun AutoAddOverviewScreen(onLibrary:()->Unit,onTorBox:()->Unit,onSettings:()->Unit,
                                       onOpenTitle:(MediaItem)->Unit={},refreshEnabled:Boolean=true,

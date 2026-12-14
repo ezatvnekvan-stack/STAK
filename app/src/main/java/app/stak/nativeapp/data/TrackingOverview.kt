@@ -1,14 +1,11 @@
 package app.stak.nativeapp.data
 
 import java.time.*
-import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
-import java.util.Locale
 import app.stak.nativeapp.data.tracking.GenreShare
 import app.stak.nativeapp.data.tracking.journalDay
 import app.stak.nativeapp.data.tracking.JournalEntry
 import app.stak.nativeapp.data.tracking.journalSeriesIdentity
-import app.stak.nativeapp.data.tracking.weekLabel
 
 data class ActivitySlice(val start:LocalDate,val end:LocalDate,val count:Int){val key:String get()=start.toString()}
 data class SeriesActivity(val media:MediaItem,val episodes:Int)
@@ -43,7 +40,6 @@ fun datedWeeklyAverage(entries:List<JournalEntry>,period:String,today:LocalDate=
     val weeks=((ChronoUnit.DAYS.between(start,today)+1)/7.0).coerceAtLeast(1.0)
     return dates.size/weeks
 }
-fun activityLabel(slice:ActivitySlice,monthly:Boolean):String=if(monthly)slice.start.format(DateTimeFormatter.ofPattern("MMM yyyy",Locale.ENGLISH))else "${weekLabel(slice.start)}–${weekLabel(slice.end)}"
 
 /** Navigate to the known parent series, not an episode with its selection merely cleared. */
 fun journalSeriesTitle(media:MediaItem):MediaItem {

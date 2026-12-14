@@ -11,9 +11,7 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import app.stak.nativeapp.data.tracking.JournalEntry
 import app.stak.nativeapp.data.tracking.planReminder
-import app.stak.nativeapp.data.tracking.Reminder
 import app.stak.nativeapp.data.tracking.streak
-import app.stak.nativeapp.data.tracking.ViewingInsights
 import app.stak.nativeapp.data.tracking.viewingInsights
 
 class ReminderPlannerTest {

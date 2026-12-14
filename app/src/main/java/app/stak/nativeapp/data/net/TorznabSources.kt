@@ -16,7 +16,6 @@ import app.stak.nativeapp.data.acquisition.parseMagnetInput
 import app.stak.nativeapp.data.acquisition.parseSourceRelease
 import app.stak.nativeapp.data.acquisition.readTorrentUpload
 import app.stak.nativeapp.data.acquisition.TorrentUpload
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.settings.normalized
 import app.stak.nativeapp.data.settings.SettingsStore
 import app.stak.nativeapp.data.SourceRelease

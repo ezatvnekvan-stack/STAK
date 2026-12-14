@@ -8,7 +8,6 @@ import app.stak.nativeapp.data.catalog.CinematicArtwork
 import app.stak.nativeapp.data.library.filterJellyfinLibrary
 import app.stak.nativeapp.data.library.LibraryFilters
 import app.stak.nativeapp.data.net.DirectCatalog
-import app.stak.nativeapp.data.catalog.ContinueArtwork
 import app.stak.nativeapp.data.catalog.continueImageFallback
 
 class ContinueArtworkTest {

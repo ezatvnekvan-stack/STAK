@@ -49,8 +49,8 @@ android {
         applicationId = "app.stak.nativeapp"
         minSdk = 26
         targetSdk = 35
-        versionCode = 160
-        versionName = "1.23.3"
+        versionCode = 161
+        versionName = "1.0"
         buildConfigField("String", "STAK_CLOUD_URL", configString(stakCloudUrl))
         buildConfigField("String", "STAK_CLOUD_PUBLIC_KEY", configString(stakCloudKey))
         buildConfigField("String", "MDBLIST_KEY", configString(mdbListKey))
@@ -101,7 +101,6 @@ dependencies {
     implementation("dev.chrisbanes.haze:haze:1.1.1")
     implementation("com.materialkolor:material-kolor:2.0.0")
     implementation("com.airbnb.android:lottie-compose:6.6.2")
-    implementation("com.github.skydoves:flexible-bottomsheet-material3:0.1.5")
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.compose.ui:ui")

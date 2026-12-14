@@ -1,6 +1,6 @@
 # STAK development
 
-Current Android version: **`app/build.gradle.kts`** owns `versionName`/`versionCode` and is the single source of truth; the top `CHANGELOG.md` entry and the exported APK filename must match it (`verify.ps1` warns when they drift). Current optional backend: **STAK Server 1.3.2**.
+Current Android version: **1.0 (code 161)** - `app/build.gradle.kts` owns `versionName`/`versionCode` and is the single source of truth; the top `CHANGELOG.md` entry and the exported APK filename (`STAK-1.0.apk`) must match it. The full pre-1.0 changelog is archived in `docs/HISTORY.md`. Current optional backend: **STAK Server 1.3.2**.
 
 Read `README.md`, `CONTRIBUTING.md`, `docs/ARCHITECTURE.md` and `docs/SERIES-CENTER-1.4.0.md` first. This repository is the native Kotlin / Jetpack Compose project. Do not restore the retired web app or separate legacy watcher/filter implementations.
 
@@ -325,3 +325,6 @@ The takeover hero must not paint any opaque layer under the picture: the 1.23.1 
 
 1.23.3 restructured the takeover: the pager holds **only** the artwork; one scrim and the mask live on a wrapper with `CompositingStrategy.Offscreen` (a `DstIn` mask without that layer erases the whole canvas - that was the hard band); the wordmark and facts are an `AnimatedContent` on the settled title above that wrapper. Never draw a scrim per page (two scrims during a swipe double-darken) and never put the copy inside the pager.
 
+## 1.0 cleanup baseline
+
+Before 1.0 the tree was cleaned: dead files and unused functions were deleted (SampleData, the old repository stubs, the experimental Tracking/Watching components, QualityProfilePicker, DirectorsPanel, MediaIntelligenceInsights, TitleManagementPanel, the HeroCard/HeroCarousel/HeroTypeFirst heroes, the debug-only HeroPreviewActivity harness), ~490 unused imports were dropped, the unused `flexible-bottomsheet` dependency and its licence were removed, and the old APK/build outputs were deleted. Historical sections above that name a removed file or function are context, not instructions; when in doubt `git log` is the record. The retired-hero component (`HeroEditorialStage`) stays behind `SettingsStore.posterHero`; `FrostedSurface` stays behind `SettingsStore.frostedGlass` (off by default).

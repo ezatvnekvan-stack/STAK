@@ -1,5 +1,4 @@
 package app.stak.nativeapp.data.net
-import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +14,6 @@ import app.stak.nativeapp.data.catalog.personNameMatches
 import app.stak.nativeapp.data.catalog.PersonPage
 import app.stak.nativeapp.data.catalog.PersonProfile
 import app.stak.nativeapp.data.catalog.PersonSummary
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.library.LibraryPage
 import app.stak.nativeapp.data.library.libraryTimestamp
 import app.stak.nativeapp.data.library.loadLibraryPages

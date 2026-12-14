@@ -6,13 +6,10 @@ import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
-import java.util.concurrent.TimeUnit
 import app.stak.nativeapp.data.catalog.CinematicArtwork
 import app.stak.nativeapp.data.catalog.ContinueArtwork
-import app.stak.nativeapp.data.catalog.ImdbRating
 import app.stak.nativeapp.data.catalog.MetadataResponseCache
 import app.stak.nativeapp.data.catalog.PublicMetadataCache
 import app.stak.nativeapp.data.catalog.releaseDate

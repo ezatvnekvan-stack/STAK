@@ -3,7 +3,6 @@ import com.google.gson.JsonObject
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import app.stak.nativeapp.data.settings.summary
-import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.net.number
 import app.stak.nativeapp.data.net.objectOrNull
 import app.stak.nativeapp.data.net.objects
