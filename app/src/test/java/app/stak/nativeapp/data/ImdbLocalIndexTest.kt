@@ -87,4 +87,32 @@ class ImdbLocalIndexTest {
         assertFalse(directory.resolve(ImdbRatingsCache.RATINGS_FILE).exists())
         assertFalse(directory.resolve(ImdbRatingsCache.EPISODES_FILE).exists())
     }
+
+    @Test fun aPartialSnapshotIsRefreshedWhenTheDatasetFilesAreNewer() {
+        val now = System.currentTimeMillis()
+        ImdbRatingsCache.save(ImdbRatingsSnapshot(
+            now,
+            episodes = mapOf("tt0903747:S01E02" to ImdbScore(7.0, 5))
+        ))
+        // A new download replaced the files after the snapshot was written.
+        directory.resolve(ImdbRatingsCache.RATINGS_FILE).setLastModified(now + 5_000)
+        directory.resolve(ImdbRatingsCache.EPISODES_FILE).setLastModified(now + 5_000)
+        assertFalse(ImdbLocalIndex.seriesKnown("tt0903747"))
+        val episodes = ImdbLocalIndex.seriesEpisodes("tt0903747")
+        assertNotNull(episodes)
+        assertEquals(setOf("tt0903747:S01E02", "tt0903747:S01E03"), episodes!!.keys)
+        assertEquals(9.0, episodes.getValue("tt0903747:S01E02").rating, 0.0)
+        assertEquals(9.0, ImdbRatingsCache.episode("tt0903747", 1, 2)!!.rating, 0.0)
+        assertTrue(ImdbLocalIndex.seriesKnown("tt0903747"))
+    }
+
+    @Test fun aSeriesMissingFromTheRatingsFileIsCheckedOnlyOnce() {
+        freshSnapshot()
+        // tt7654321 has an episode row but no rating row in the current files.
+        assertTrue(ImdbLocalIndex.seriesEpisodes("tt7654321").isNullOrEmpty())
+        assertTrue(ImdbLocalIndex.seriesKnown("tt7654321"))
+        val revision = ImdbRatingsCache.revision.value
+        assertTrue(ImdbLocalIndex.seriesEpisodes("tt7654321").isNullOrEmpty())
+        assertEquals(revision, ImdbRatingsCache.revision.value)
+    }
 }

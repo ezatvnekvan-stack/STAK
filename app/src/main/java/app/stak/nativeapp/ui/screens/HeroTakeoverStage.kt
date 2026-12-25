@@ -1,13 +1,14 @@
 package app.stak.nativeapp.ui.screens
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,10 +25,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -53,9 +58,13 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.min
 
+/** The wordmark sheen has no resting position: `-1f` means it is not drawn. */
+private const val HeroShineIdle = -1f
+
 /**
  * The poster takeover hero: the featured poster fills the width (cropped from the top), its wordmark
- * sits on the lower third, two tiers of facts under it, and a tick ladder at the bottom.
+ * sits on the lower third as a left-aligned credit block over a drawn hairline, then two tiers of
+ * facts and the tick ladder with the counter in one line.
  *
  * The picture and the single scrim live in one offscreen layer, so the `DstIn` mask fades *that*
  * layer into the page: the artwork dissolves into the feed's own colour instead of ending on an
@@ -180,26 +189,6 @@ internal fun HeroTakeoverStage(
             )
         }
 
-        // The copy belongs to the settled title, not to a page: it rises once per change and never
-        // slides with the swipe (which is what made the text flicker).
-        AnimatedContent(
-            targetState = current.mediaKey,
-            transitionSpec = {
-                (fadeIn(tween(if (reduced) 0 else StakMotion.Standard, easing = StakMotion.Ease)) +
-                    slideInVertically(tween(if (reduced) 0 else StakMotion.Standard, easing = StakMotion.Ease)) { it / 9 }) togetherWith
-                    fadeOut(tween(if (reduced) 0 else StakMotion.Quick))
-            },
-            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 92.dp),
-            label = "hero-copy"
-        ) { key ->
-            val title = items.firstOrNull { it.mediaKey == key } ?: current
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Wordmark(title, reduced)
-                Spacer(Modifier.height(14.dp))
-                HeroFacts(title)
-            }
-        }
-
         Column(Modifier.fillMaxSize()) {
             Spacer(Modifier.height(topInset + 10.dp))
             Row(
@@ -213,9 +202,28 @@ internal fun HeroTakeoverStage(
                 HeroIcon(Lucide.Settings, "Settings", onAccount)
             }
             Spacer(Modifier.weight(1f))
+            // The copy belongs to the settled title, not to a page: it rises once per change and
+            // never slides with the swipe. Each element carries its own entrance beat (logo rise,
+            // hairline draw, facts stagger, one sheen), all on the shared motion scale.
+            AnimatedContent(
+                targetState = current.mediaKey,
+                transitionSpec = {
+                    (fadeIn(tween(if (reduced) 0 else StakMotion.Quick, easing = StakMotion.Ease)) togetherWith
+                        fadeOut(tween(if (reduced) 0 else StakMotion.Quick)))
+                        .using(SizeTransform(clip = false))
+                },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                label = "hero-copy"
+            ) { key ->
+                val title = items.firstOrNull { it.mediaKey == key } ?: current
+                HeroCopy(title, reduced)
+            }
+            Spacer(Modifier.height(10.dp))
             HeroTickRail(
                 count = count,
                 index = index,
+                reduced = reduced,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                 onJump = { target ->
                     scope.launch {
                         pager.animateScrollToPage(
@@ -225,43 +233,128 @@ internal fun HeroTakeoverStage(
                     }
                 }
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(14.dp))
         }
     }
 }
 
 /**
- * The wordmark: one image, one animation (the copy's rise), and a single shine that crosses it after
- * it has settled. Coil's own crossfade is off, because two fades at once read as a flash.
+ * The left-aligned credit block of one title: wordmark, a hairline that draws itself open, the two
+ * fact tiers, then nothing else. Every beat reads its [Animatable] only in a layer or draw lambda,
+ * so the entrance invalidates layers instead of recomposing the block on each frame.
  */
 @Composable
-private fun Wordmark(title: MediaItem, reduced: Boolean) {
+private fun HeroCopy(title: MediaItem, reduced: Boolean) {
+    val logo = remember { Animatable(if (reduced) 1f else 0f) }
+    val rule = remember { Animatable(if (reduced) 1f else 0f) }
+    val spine = remember { Animatable(if (reduced) 1f else 0f) }
+    val detail = remember { Animatable(if (reduced) 1f else 0f) }
+    val shine = remember { Animatable(HeroShineIdle) }
+    LaunchedEffect(reduced) {
+        if (reduced) {
+            logo.snapTo(1f)
+            rule.snapTo(1f)
+            spine.snapTo(1f)
+            detail.snapTo(1f)
+            shine.snapTo(HeroShineIdle)
+            return@LaunchedEffect
+        }
+        logo.snapTo(0f)
+        rule.snapTo(0f)
+        spine.snapTo(0f)
+        detail.snapTo(0f)
+        shine.snapTo(HeroShineIdle)
+        // One choreography: the wordmark rises first, the hairline opens under it while the facts
+        // settle in a quick stagger, and one soft sheen crosses the wordmark once it has landed.
+        launch { logo.animateTo(1f, tween(StakMotion.Hero, easing = StakMotion.Ease)) }
+        launch {
+            delay((StakMotion.Quick / 2).toLong())
+            rule.animateTo(1f, tween(StakMotion.Slow, easing = StakMotion.Ease))
+        }
+        launch {
+            delay(StakMotion.Quick.toLong())
+            spine.animateTo(1f, tween(StakMotion.Standard, easing = StakMotion.Ease))
+        }
+        launch {
+            delay((StakMotion.Quick + StakMotion.Quick / 2).toLong())
+            detail.animateTo(1f, tween(StakMotion.Standard, easing = StakMotion.Ease))
+        }
+        launch {
+            delay((StakMotion.Quick * 2).toLong())
+            shine.snapTo(0f)
+            shine.animateTo(1f, tween(StakMotion.Loop, easing = LinearEasing))
+            shine.snapTo(HeroShineIdle)
+        }
+    }
+    Column(Modifier.fillMaxWidth()) {
+        Wordmark(
+            title = title,
+            enter = { logo.value },
+            shine = { shine.value },
+            modifier = Modifier.fillMaxWidth(.78f).height(64.dp)
+        )
+        Spacer(Modifier.height(12.dp))
+        Box(
+            Modifier.fillMaxWidth().height(1.dp)
+                .graphicsLayer {
+                    scaleX = rule.value
+                    transformOrigin = TransformOrigin(0f, .5f)
+                }
+                .background(
+                    Brush.horizontalGradient(
+                        0f to Color.White.copy(alpha = .34f),
+                        .55f to Color.White.copy(alpha = .12f),
+                        1f to Color.Transparent
+                    )
+                )
+        )
+        Spacer(Modifier.height(12.dp))
+        HeroFacts(title, spineEnter = { spine.value }, detailEnter = { detail.value })
+    }
+}
+
+/**
+ * The wordmark: one image, the shared rise, and one soft diagonal sheen that crosses it once after
+ * the logo lands. Coil's own crossfade is off, because two fades at once read as a flash.
+ */
+@Composable
+private fun Wordmark(
+    title: MediaItem,
+    enter: () -> Float,
+    shine: () -> Float,
+    modifier: Modifier = Modifier
+) {
     val logo = artworkLogo(title.mediaKey, title.logo ?: CinematicArtwork.metahubLogo(title.imdbId))
     var failed by remember(logo) { mutableStateOf(false) }
     val context = LocalContext.current
-    val shine = remember { Animatable(1.4f) }
-    LaunchedEffect(logo) {
-        if (reduced) shine.snapTo(1.4f)
-        else {
-            delay(StakMotion.Standard.toLong())
-            shine.snapTo(-.35f)
-            shine.animateTo(1.35f, tween(StakMotion.Loop, easing = LinearEasing))
+    val mark = modifier
+        .graphicsLayer {
+            val e = enter()
+            alpha = e
+            translationY = (1f - e) * 24f * density
+            val s = .90f + .10f * e
+            scaleX = s
+            scaleY = s
+            compositingStrategy = CompositingStrategy.Offscreen
         }
-    }
-    val mark = Modifier.fillMaxWidth(.78f).height(72.dp)
-        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
         .drawWithContent {
             drawContent()
-            val p = shine.value
-            if (p in -.35f..1.35f) {
-                drawRect(
-                    Brush.horizontalGradient(
-                        colors = listOf(Color.Transparent, Color.White.copy(alpha = .22f), Color.Transparent),
-                        startX = size.width * p,
-                        endX = size.width * (p + .22f)
-                    ),
-                    blendMode = BlendMode.SrcAtop
-                )
+            val p = shine()
+            if (p in 0f..1f) {
+                val band = size.width * .26f
+                val x = -band + (size.width + band * 2f) * p
+                rotate(14f, pivot = Offset(size.width / 2f, size.height / 2f)) {
+                    drawRect(
+                        brush = Brush.horizontalGradient(
+                            colors = listOf(Color.Transparent, Color.White.copy(alpha = .26f), Color.Transparent),
+                            startX = x,
+                            endX = x + band
+                        ),
+                        topLeft = Offset(-size.width, -size.height),
+                        size = Size(size.width * 3f, size.height * 3f),
+                        blendMode = BlendMode.SrcAtop
+                    )
+                }
             }
         }
     if (logo != null && !failed) {
@@ -272,16 +365,16 @@ private fun Wordmark(title: MediaItem, reduced: Boolean) {
             model = request,
             contentDescription = title.name,
             contentScale = ContentScale.Fit,
-            alignment = Alignment.Center,
+            alignment = Alignment.CenterStart,
             onError = { failed = true },
             modifier = mark
         )
     } else {
-        Box(mark, contentAlignment = Alignment.Center) {
+        Box(mark, contentAlignment = Alignment.CenterStart) {
             Text(
                 title.name.uppercase(), fontFamily = DisplayFont, fontWeight = FontWeight.ExtraBold,
-                fontSize = 26.sp, lineHeight = 29.sp, color = StakText, maxLines = 2,
-                overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
+                fontSize = 24.sp, lineHeight = 26.sp, color = StakText, maxLines = 2,
+                overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Start
             )
         }
     }
@@ -289,68 +382,98 @@ private fun Wordmark(title: MediaItem, reduced: Boolean) {
 
 /** The two fact tiers: year/genre, then length/seasons with the rating mark. */
 @Composable
-private fun HeroFacts(title: MediaItem) {
-    val spine = listOfNotNull(
-        title.year?.takeIf { it.isNotBlank() },
-        title.genres.firstOrNull()?.uppercase()?.takeIf { it.isNotBlank() }
-    ).joinToString(" · ")
-    val detail = listOfNotNull(
-        heroTakeoverRuntime(title.runtime),
-        title.seasonCount?.takeIf { it > 0 }?.let { "$it ${if (it == 1) "SEASON" else "SEASONS"}" }
-    ).joinToString(" · ")
+private fun HeroFacts(title: MediaItem, spineEnter: () -> Float, detailEnter: () -> Float) {
+    val spine = heroSpine(title)
+    val detail = heroDetail(title)
     val cert = title.certification?.takeIf { it.isNotBlank() }
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        if (spine.isNotBlank()) {
+    if (spine.isEmpty() && detail.isEmpty() && cert == null) return
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (spine.isNotEmpty()) {
             Text(
-                spine, fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = 1.3.sp,
+                spine,
+                Modifier.graphicsLayer {
+                    val a = spineEnter()
+                    alpha = a
+                    translationY = (1f - a) * 10f * density
+                },
+                fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = 1.4.sp,
                 color = StakTextSoft, maxLines = 1, overflow = TextOverflow.Ellipsis
             )
         }
-        if (detail.isNotBlank() || cert != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                if (detail.isNotBlank()) {
+        if (detail.isNotEmpty() || cert != null) {
+            Row(
+                Modifier.graphicsLayer {
+                    val a = detailEnter()
+                    alpha = a
+                    translationY = (1f - a) * 10f * density
+                },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
+            ) {
+                if (detail.isNotEmpty()) {
                     Text(
-                        detail, fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.1.sp,
+                        detail, Modifier.weight(1f, fill = false),
+                        fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.2.sp,
                         color = StakTextMuted, maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
-                StakRatingBadge(cert, size = 7.5.sp, scrim = true)
+                StakRatingBadge(cert, size = 8.sp, scrim = true)
             }
         }
     }
 }
 
 /**
- * The tick ladder: one tick per featured title, the current one white and taller. Each tick is an
- * 8 dp wide, 26 dp tall target; the counter sits underneath, so nothing else counts pages.
+ * The tick ladder: one tick per featured title, the current one white and taller, drawn on the left
+ * and the `NN / NN` counter on the same line at the right. Each tick is an 8 dp wide, 26 dp tall
+ * target (narrower only when the featured set is very long); nothing else counts pages.
  */
 @Composable
-private fun HeroTickRail(count: Int, index: Int, onJump: (Int) -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(9.dp)
-    ) {
-        Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+private fun HeroTickRail(
+    count: Int,
+    index: Int,
+    reduced: Boolean,
+    onJump: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val targetWidth = when {
+        count <= 30 -> 8.dp
+        count <= 50 -> 6.dp
+        count <= 80 -> 4.dp
+        else -> 2.dp
+    }
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
             repeat(count) { i ->
                 val active = i == index
+                val tickHeight by animateDpAsState(
+                    targetValue = if (active) 9.dp else 5.dp,
+                    animationSpec = tween(if (reduced) 0 else StakMotion.Standard, easing = StakMotion.Ease),
+                    label = "hero-tick-height"
+                )
+                val tickColor by animateColorAsState(
+                    targetValue = if (active) Color.White else Color.White.copy(alpha = .24f),
+                    animationSpec = tween(if (reduced) 0 else StakMotion.Standard, easing = StakMotion.Ease),
+                    label = "hero-tick-color"
+                )
                 Box(
-                    Modifier.width(8.dp).height(26.dp)
+                    Modifier.width(targetWidth).height(26.dp)
                         .clickable(role = Role.Button) { onJump(i) }
                         .semantics { contentDescription = "Featured title ${i + 1} of $count" },
                     contentAlignment = Alignment.Center
                 ) {
                     Box(
-                        Modifier.width(2.dp).height(if (active) 9.dp else 5.dp).background(
-                            if (active) Color.White else Color.White.copy(alpha = .24f)
-                        )
+                        Modifier.width(2.dp).height(tickHeight).background(tickColor)
                     )
                 }
             }
         }
+        Spacer(Modifier.weight(1f))
         Text(
             "${(index + 1).toString().padStart(2, '0')} / ${heroTakeoverCount(count)}",
-            fontFamily = TextFont, fontSize = 7.sp, letterSpacing = 1.6.sp, color = StakTextMuted
+            Modifier.padding(start = 10.dp).testTag("hero-counter"),
+            fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.5.sp, color = StakTextMuted,
+            maxLines = 1
         )
     }
 }
@@ -365,10 +488,27 @@ private fun HeroIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
     }
 }
 
-/** "51 min" -> "51M"; a series runtime is the episode length, which is what the line wants. */
-private fun heroTakeoverRuntime(raw: String?): String? {
+/** "2021 · SCIENCE FICTION" - year then the first genre; missing parts are omitted, never a dash. */
+internal fun heroSpine(title: MediaItem): String = listOfNotNull(
+    title.year?.trim()?.takeIf { it.isNotEmpty() },
+    title.genres.firstOrNull { it.isNotBlank() }?.trim()?.uppercase()
+).joinToString(" · ")
+
+/** "2H 35M · 2 SEASONS" - runtime then the season count, each omitted when unknown. */
+internal fun heroDetail(title: MediaItem): String = listOfNotNull(
+    heroTakeoverRuntime(title.runtime),
+    title.seasonCount?.takeIf { it > 0 }?.let { "$it ${if (it == 1) "SEASON" else "SEASONS"}" }
+).joinToString(" · ")
+
+/** "51 min" -> "51M", "2h 35m" -> "2H 35M"; a series runtime is the episode length. */
+internal fun heroTakeoverRuntime(raw: String?): String? {
     val value = raw?.trim()?.takeIf { it.isNotBlank() } ?: return null
-    val minutes = Regex("(\\d+)").find(value)?.groupValues?.get(1)?.toIntOrNull() ?: return value.uppercase()
+    val hoursPart = Regex("(\\d+)\\s*h", RegexOption.IGNORE_CASE).find(value)?.groupValues?.get(1)?.toIntOrNull()
+    val minutes = if (hoursPart != null) {
+        hoursPart * 60 + (Regex("(\\d+)\\s*m", RegexOption.IGNORE_CASE).find(value)?.groupValues?.get(1)?.toIntOrNull() ?: 0)
+    } else {
+        Regex("(\\d+)").find(value)?.groupValues?.get(1)?.toIntOrNull() ?: return value.uppercase()
+    }
     if (minutes <= 0 || minutes > 600) return value.uppercase()
     val hours = minutes / 60
     val rest = minutes % 60
@@ -379,5 +519,5 @@ private fun heroTakeoverRuntime(raw: String?): String? {
     }
 }
 
-private fun heroTakeoverCount(count: Int): String =
+internal fun heroTakeoverCount(count: Int): String =
     String.format(java.util.Locale.ENGLISH, "%,d", count).replace(',', ' ')

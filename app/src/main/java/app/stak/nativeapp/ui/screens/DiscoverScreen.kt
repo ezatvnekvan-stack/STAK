@@ -129,9 +129,9 @@ import kotlinx.coroutines.withContext
     LaunchedEffect(queryText){if(tab!="titles")tab="titles"}
     val reduced=LocalReducedMotion.current
     fun open(media:MediaItem){ if(searching) vm.rememberSearch(queryText); onOpen(media, if(searching)"search-${media.type}-${media.mediaKey}" else "discover-${media.type}-${media.mediaKey}") }
-    LazyColumn(Modifier.fillMaxSize().testTag("discover-results"),contentPadding=PaddingValues(16.dp,4.dp,16.dp,120.dp),verticalArrangement=Arrangement.spacedBy(0.dp)){
-        item(key="results-head"){Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
-            if(searching){
+    if(searching){
+        LazyColumn(Modifier.fillMaxSize().testTag("discover-results"),contentPadding=PaddingValues(16.dp,4.dp,16.dp,120.dp),verticalArrangement=Arrangement.spacedBy(0.dp)){
+            item(key="results-head"){Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
                 val thisYear=remember{java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)}
                 val yearOptions=remember(thisYear){listOf("" to "Any year")+(0..9).map{(thisYear-it).toString() to (thisYear-it).toString()}}
                 val genreOptions=remember(genres){listOf("" to "All genres")+genres.map{it.name to it.name}}
@@ -142,45 +142,86 @@ import kotlinx.coroutines.withContext
                     StakSortAction(genreLabel,genreOptions,"Genre"){vm.applyFilters(filters.copy(genre=it))}
                     Spacer(Modifier.weight(1f))
                 }
-            }else{
-                Row(verticalAlignment=Alignment.CenterVertically){DiscoverCategoryPicker(category,vm::setCategory);Spacer(Modifier.weight(1f));DiscoverSortMenu(filters.sort){vm.applyFilters(filters.copy(sort=it))}}
-            }
-            androidx.compose.animation.AnimatedVisibility(
-                chips.isNotEmpty(),
-                enter=if(reduced)EnterTransition.None else fadeIn(tween(StakMotion.Quick))+expandVertically(tween(StakMotion.Quick)),
-                exit=if(reduced)ExitTransition.None else fadeOut(tween(StakMotion.Quick))+shrinkVertically(tween(StakMotion.Quick))
-            ){
-                LazyRow(horizontalArrangement=Arrangement.spacedBy(6.dp)){items(chips,key={it.first}){(id,label)->if(id=="certification")CertificationFilterChip(label){vm.clearFilter(id)}else Text("$label ×",fontFamily=TextFont,fontSize=9.5.sp,letterSpacing=.4.sp,color=StakAccentInk,modifier=Modifier.heightIn(min=40.dp).border(1.dp,StakAccent.copy(alpha=.35f),RoundedCornerShape(7.dp)).clickable{vm.clearFilter(id)}.padding(horizontal=9.dp,vertical=6.dp))};item{StakButton("Reset",onReset,compact=true,variant=StakButtonVariant.Ghost)}}
-            }
-            if(searching){
-                StakSegments(listOf("titles" to "TITLES ${titles.size}","people" to "PEOPLE ${people.size}"),tab,{tab=it})
-            }else{
-                Text("${titles.size} TITLES",fontFamily=TextFont,fontSize=8.5.sp,letterSpacing=1.2.sp,color=StakTextMuted)
-            }
-        }}
-        if(searching&&tab=="people"){
-            if(people.isEmpty()){
-                if(loading)items(4){SearchSkeleton()}
-                else item(key="people-empty"){StakState("No people found","Try a full name or a different spelling.","Clear search",onAction=onReset)}
-            }else{
-                item(key="people"){SearchPeopleRows(people.take(12)){onOpenPerson(it.id)}}
-            }
-        }else{
-            if(error!=null)item(key="err"){InlineRetry(error.orEmpty()){if(titles.isEmpty())vm.load()else vm.loadMore()}}
-            if(partial.isNotEmpty())item(key="partial"){InlineRetry("Some titles could not load."){vm.load()}}
-            if(first!=null){
-                item(key="top"){SearchTopResult(first){open(first)}}
-                if(titles.size>1){
-                    item(key="titles-head"){SearchLabel("TITLES ${titles.size}")}
-                    items(titles.drop(1),key={"${it.type}:${it.mediaKey}"}){media->SearchResultRow(media,stakItemMotion()){open(media)}}
+                AnimatedVisibility(
+                    chips.isNotEmpty(),
+                    enter=if(reduced)EnterTransition.None else fadeIn(tween(StakMotion.Quick))+expandVertically(tween(StakMotion.Quick)),
+                    exit=if(reduced)ExitTransition.None else fadeOut(tween(StakMotion.Quick))+shrinkVertically(tween(StakMotion.Quick))
+                ){
+                    LazyRow(horizontalArrangement=Arrangement.spacedBy(6.dp)){items(chips,key={it.first}){(id,label)->if(id=="certification")CertificationFilterChip(label){vm.clearFilter(id)}else Text("$label ×",fontFamily=TextFont,fontSize=9.5.sp,letterSpacing=.4.sp,color=StakAccentInk,modifier=Modifier.heightIn(min=40.dp).border(1.dp,StakAccent.copy(alpha=.35f),RoundedCornerShape(7.dp)).clickable{vm.clearFilter(id)}.padding(horizontal=9.dp,vertical=6.dp))};item{StakButton("Reset",onReset,compact=true,variant=StakButtonVariant.Ghost)}}
                 }
-            }else if(loading)items(6){SearchSkeleton()}
-            if(!searching&&people.isNotEmpty()){
-                item(key="people-head"){SearchLabel("PEOPLE ${people.size}")}
-                item(key="people"){SearchPeopleRows(people.take(8)){onOpenPerson(it.id)}}
+                StakSegments(listOf("titles" to "TITLES ${titles.size}","people" to "PEOPLE ${people.size}"),tab,{tab=it})
+            }}
+            if(tab=="people"){
+                if(people.isEmpty()){
+                    if(loading)items(4){SearchSkeleton()}
+                    else item(key="people-empty"){StakState("No people found","Try a full name or a different spelling.","Clear search",onAction=onReset)}
+                }else{
+                    item(key="people"){SearchPeopleRows(people.take(12)){onOpenPerson(it.id)}}
+                }
+            }else{
+                if(error!=null)item(key="err"){InlineRetry(error.orEmpty()){if(titles.isEmpty())vm.load()else vm.loadMore()}}
+                if(partial.isNotEmpty())item(key="partial"){InlineRetry("Some titles could not load."){vm.load()}}
+                if(first!=null){
+                    item(key="top"){SearchTopResult(first){open(first)}}
+                    if(titles.size>1){
+                        item(key="titles-head"){SearchLabel("TITLES ${titles.size}")}
+                        items(titles.drop(1),key={"${it.type}:${it.mediaKey}"}){media->SearchResultRow(media,stakItemMotion()){open(media)}}
+                    }
+                }else if(loading)items(6){SearchSkeleton()}
+                if(!loading&&titles.isEmpty()&&error==null)item(key="empty"){StakState("No matching titles","Try another search or fewer filters.","Clear filters",onAction={vm.resetFilters()})}
+                if(page<pages&&titles.isNotEmpty())item(key="more"){StakButton(if(more)"Loading…"else "Load more",vm::loadMore,Modifier.fillMaxWidth().padding(top=12.dp),enabled=!loading&&!more)}
             }
-            if(!loading&&titles.isEmpty()&&error==null)item(key="empty"){StakState("No matching titles","Try another search or fewer filters.","Clear filters",onAction={vm.resetFilters()})}
-            if(page<pages&&titles.isNotEmpty())item(key="more"){StakButton(if(more)"Loading…"else "Load more",vm::loadMore,Modifier.fillMaxWidth().padding(top=12.dp),enabled=!loading&&!more)}
+        }
+    } else {
+        // Service / filter browsing stays a poster grid: the Search-style result
+        // list (top result, rows) is reserved for a typed query.
+        LazyVerticalGrid(
+            columns=GridCells.Fixed(3),
+            modifier=Modifier.fillMaxSize().testTag("discover-results"),
+            contentPadding=PaddingValues(16.dp,4.dp,16.dp,120.dp),
+            horizontalArrangement=Arrangement.spacedBy(8.dp),
+            verticalArrangement=Arrangement.spacedBy(14.dp)
+        ){
+            item(key="browse-head",span={GridItemSpan(maxLineSpan)}){
+                Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+                    Row(verticalAlignment=Alignment.CenterVertically){
+                        DiscoverCategoryPicker(category,vm::setCategory)
+                        Spacer(Modifier.weight(1f))
+                        DiscoverSortMenu(filters.sort){vm.applyFilters(filters.copy(sort=it))}
+                    }
+                    AnimatedVisibility(
+                        chips.isNotEmpty(),
+                        enter=if(reduced)EnterTransition.None else fadeIn(tween(StakMotion.Quick))+expandVertically(tween(StakMotion.Quick)),
+                        exit=if(reduced)ExitTransition.None else fadeOut(tween(StakMotion.Quick))+shrinkVertically(tween(StakMotion.Quick))
+                    ){
+                        LazyRow(horizontalArrangement=Arrangement.spacedBy(6.dp)){items(chips,key={it.first}){(id,label)->if(id=="certification")CertificationFilterChip(label){vm.clearFilter(id)}else Text("$label ×",fontFamily=TextFont,fontSize=9.5.sp,letterSpacing=.4.sp,color=StakAccentInk,modifier=Modifier.heightIn(min=40.dp).border(1.dp,StakAccent.copy(alpha=.35f),RoundedCornerShape(7.dp)).clickable{vm.clearFilter(id)}.padding(horizontal=9.dp,vertical=6.dp))};item{StakButton("Reset",onReset,compact=true,variant=StakButtonVariant.Ghost)}}
+                    }
+                    Text("${titles.size} TITLES",fontFamily=TextFont,fontSize=8.5.sp,letterSpacing=1.2.sp,color=StakTextMuted)
+                }
+            }
+            if(error!=null)item(key="err",span={GridItemSpan(maxLineSpan)}){InlineRetry(error.orEmpty()){if(titles.isEmpty())vm.load()else vm.loadMore()}}
+            if(partial.isNotEmpty())item(key="partial",span={GridItemSpan(maxLineSpan)}){InlineRetry("Some titles could not load."){vm.load()}}
+            if(titles.isNotEmpty()){
+                items(titles,key={"${it.type}:${it.mediaKey}"}){media->
+                    StakPosterTile(
+                        poster=media.poster,
+                        title=media.name,
+                        meta=listOfNotNull(media.year?.takeIf{it.isNotBlank()},if(media.isSeries)"Series" else "Movie").joinToString(" · "),
+                        watched=media.mediaKey in watchIds,
+                        progress=0f,
+                        onClick={open(media)},
+                        modifier=stakItemMotion()
+                    )
+                }
+            }else if(loading){
+                items(9){ShimmerBox(Modifier.fillMaxWidth().aspectRatio(2f/3f),corner=3)}
+            }
+            if(!loading&&titles.isEmpty()&&error==null)item(key="empty",span={GridItemSpan(maxLineSpan)}){
+                StakState("No matching titles","Try another service or fewer filters.","Clear filters",onAction={vm.resetFilters()})
+            }
+            if(page<pages&&titles.isNotEmpty())item(key="more",span={GridItemSpan(maxLineSpan)}){
+                StakButton(if(more)"Loading…"else "Load more",vm::loadMore,Modifier.fillMaxWidth().padding(top=12.dp),enabled=!loading&&!more)
+            }
         }
     }
 }

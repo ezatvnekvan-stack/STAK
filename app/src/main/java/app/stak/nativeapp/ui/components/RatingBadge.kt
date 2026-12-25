@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
 import app.stak.nativeapp.ui.theme.DisplayFont
+import app.stak.nativeapp.ui.theme.StakStamp
+import app.stak.nativeapp.ui.theme.StakStampInk
 import app.stak.nativeapp.ui.theme.StakText
 
 /**
@@ -45,8 +47,9 @@ private fun ratingFontFamily(): FontFamily {
 }
 
 /**
- * The one age-rating mark of the product: a hairline box around near-white letters, not a filled
- * plate — over a poster the outline reads as a classification without becoming a white sticker.
+ * The one age-rating mark of the product. The default is a hairline box around near-white
+ * letters: over a poster the outline reads as a classification without becoming a white sticker.
+ * `filled` switches to the solid off-white plate with dark ink, used by the Details ticker card.
  * `scrim` adds a faint dark backing for the hero, where the artwork behind it can be bright.
  *
  * The mark is deliberately not the accent: a rating is information, not state.
@@ -56,6 +59,7 @@ fun StakRatingBadge(
     value: String?,
     size: TextUnit = 9.sp,
     scrim: Boolean = false,
+    filled: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val label = value?.trim()?.takeIf { it.isNotEmpty() }?.uppercase(Locale.ROOT) ?: return
@@ -65,9 +69,18 @@ fun StakRatingBadge(
             .testTag("rating-badge")
             .semantics(mergeDescendants = true) { contentDescription = "Age rating $label" }
             .clip(shape)
-            .background(if (scrim) Color.Black.copy(alpha = .22f) else Color.Transparent)
-            .border(1.dp, Color.White.copy(alpha = .45f), shape)
-            .padding(horizontal = 5.dp, vertical = 1.5.dp),
+            .background(
+                when {
+                    filled -> StakStamp
+                    scrim -> Color.Black.copy(alpha = .22f)
+                    else -> Color.Transparent
+                }
+            )
+            .then(
+                if (filled) Modifier
+                else Modifier.border(1.dp, Color.White.copy(alpha = .45f), shape)
+            )
+            .padding(horizontal = if (filled) 6.dp else 5.dp, vertical = if (filled) 2.dp else 1.5.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -79,7 +92,7 @@ fun StakRatingBadge(
             // would leave an empty band inside the outline.
             lineHeight = size * 1.06f,
             letterSpacing = .8.sp,
-            color = StakText,
+            color = if (filled) StakStampInk else StakText,
             maxLines = 1,
             softWrap = false
         )

@@ -205,6 +205,19 @@ class MainActivity : ComponentActivity() {
         }
         app.stak.nativeapp.data.catalog.PublicMetadataCache.directory = java.io.File(cacheDir, "public-metadata")
         app.stak.nativeapp.data.catalog.ImdbRatingsCache.directory = java.io.File(cacheDir, "imdb-ratings")
+        // Post-start background work: keep the daily ratings job registered and refresh a
+        // stale snapshot even if the periodic run was skipped while the app was closed.
+        lifecycleScope.launch {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    val ratings = NativeRuntime.settings
+                    if (ratings.imdbDailyRatingsEnabled) {
+                        app.stak.nativeapp.data.catalog.ImdbRatingsScheduler.apply(applicationContext, true, ratings.imdbRatingsWifiOnly)
+                        app.stak.nativeapp.data.catalog.ImdbRatingsCoordinator.ensureFreshSync(ratings)
+                    }
+                }
+            }
+        }
         if (BuildConfig.DEBUG) installDebugDiagnostics()
         coil.Coil.setImageLoader(coil.ImageLoader.Builder(this).okHttpClient {
             okhttp3.OkHttpClient.Builder().addNetworkInterceptor { chain ->

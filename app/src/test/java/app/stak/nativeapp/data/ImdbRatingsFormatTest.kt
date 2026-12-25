@@ -99,7 +99,8 @@ class ImdbRatingsFormatTest {
         val snapshot = ImdbRatingsSnapshot(
             updated = 1_795_450_000_000,
             titles = mapOf("tt0111161" to ImdbScore(9.3, 3_100_000)),
-            episodes = mapOf("tt0903747:S01E02" to ImdbScore(8.4, 12_345))
+            episodes = mapOf("tt0903747:S01E02" to ImdbScore(8.4, 12_345)),
+            episodeStamps = mapOf("tt0903747" to 1_795_450_000_000)
         )
         assertEquals(snapshot, ImdbRatingsFormat.decode(ImdbRatingsFormat.encode(snapshot)))
         assertNull(ImdbRatingsFormat.decode(null))

@@ -42,6 +42,22 @@ fun titleSourceFingerprint(
 fun sourceSearchInterrupted(running: Boolean, fingerprint: String, requested: String): Boolean =
     running && fingerprint != requested
 
+/** What the compact Jellyfin mark on the Details status bar communicates. */
+enum class JellyfinLibraryState { InLibrary, NotInLibrary, Disconnected }
+
+fun jellyfinLibraryState(available: Boolean, connected: Boolean): JellyfinLibraryState = when {
+    available -> JellyfinLibraryState.InLibrary
+    connected -> JellyfinLibraryState.NotInLibrary
+    else -> JellyfinLibraryState.Disconnected
+}
+
+/** Screen-reader text for the icon-only Jellyfin status indicator. */
+fun jellyfinLibraryDescription(state: JellyfinLibraryState): String = when (state) {
+    JellyfinLibraryState.InLibrary -> "In library on Jellyfin"
+    JellyfinLibraryState.NotInLibrary -> "Not in library on Jellyfin"
+    JellyfinLibraryState.Disconnected -> "Jellyfin not connected. Open settings"
+}
+
 /** True when a new source search has to start (force, different request, stale result or an error). */
 fun sourceRefreshDue(
     current: String,

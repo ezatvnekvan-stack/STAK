@@ -117,6 +117,7 @@ class MediaRepository(private val catalog: DirectCatalog = DirectCatalog(preferC
         }
         val newTitle=ImdbRatingsWanted.rememberTitle(imdb)
         val newSeries=base.item.isSeries&&ImdbRatingsWanted.rememberSeries(imdb)
+        ImdbRatingsCoordinator.ensureFreshSync()
         if(newTitle||newSeries)ImdbRatingsScheduler.maybeSyncForNewWanted()
         // The local dataset answers instantly when it knows the title; MDBList then confirms
         // the score (it also carries the critic sources, Letterboxd, awards and the parental guide).

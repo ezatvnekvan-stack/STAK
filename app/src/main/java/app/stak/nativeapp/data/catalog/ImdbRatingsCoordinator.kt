@@ -5,6 +5,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import app.stak.nativeapp.data.NativeRuntime
+import app.stak.nativeapp.data.settings.SettingsStore
 
 /**
  * Keeps the "instant" paths off the UI thread and off the network: snapshot
@@ -42,5 +44,19 @@ object ImdbRatingsCoordinator {
                 synchronized(inFlight) { inFlight.remove(key) }
             }
         }
+    }
+
+    /** No manual refresh: a stale snapshot (or missing files) pulls a new daily copy on its own. */
+    fun ensureFreshSync(settings: SettingsStore = NativeRuntime.settings) {
+        if (!settings.imdbDailyRatingsEnabled) return
+        if (settings.storageNamespace.isNotEmpty()) return
+        val now = System.currentTimeMillis()
+        val snapshot = ImdbRatingsCache.snapshot(now)
+        val stale = snapshot == null || now - snapshot.updated > 20L * 3600 * 1000
+        val missingFiles = settings.imdbRatingsKeepFiles && !ImdbRatingsCache.hasFiles(now)
+        if (!stale && !missingFiles) return
+        if (ImdbRatingsWanted.read(settings).isEmpty) return
+        if (settings.imdbRatingsLastSync > 0L && now - settings.imdbRatingsLastSync < 5L * 60 * 1000) return
+        ImdbRatingsScheduler.syncNow(settings.applicationContext, settings.imdbRatingsWifiOnly)
     }
 }

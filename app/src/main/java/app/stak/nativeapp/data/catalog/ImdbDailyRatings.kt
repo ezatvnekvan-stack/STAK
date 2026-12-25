@@ -26,7 +26,9 @@ data class ImdbScore(val rating: Double, val votes: Int = 0) {
 data class ImdbRatingsSnapshot(
     val updated: Long,
     val titles: Map<String, ImdbScore> = emptyMap(),
-    val episodes: Map<String, ImdbScore> = emptyMap()
+    val episodes: Map<String, ImdbScore> = emptyMap(),
+    /** Dataset timestamp each series' cached episode rows were extracted from. */
+    val episodeStamps: Map<String, Long> = emptyMap()
 ) {
     companion object {
         const val TTL_MS = 48L * 60 * 60 * 1000
@@ -140,6 +142,9 @@ object ImdbRatingsFormat {
         val episodes = JsonObject()
         snapshot.episodes.forEach { (key, score) -> episodes.add(key, scoreJson(score)) }
         root.add("episodes", episodes)
+        val stamps = JsonObject()
+        snapshot.episodeStamps.forEach { (series, stamp) -> stamps.addProperty(series, stamp) }
+        root.add("episodeStamps", stamps)
         return root.toString()
     }
 
@@ -160,7 +165,13 @@ object ImdbRatingsFormat {
                 }
                 return out
             }
-            ImdbRatingsSnapshot(updated, map("titles"), map("episodes"))
+            fun stamps(): Map<String, Long> {
+                val objectValue = root.getAsJsonObject("episodeStamps") ?: return emptyMap()
+                val out = HashMap<String, Long>(objectValue.size())
+                objectValue.entrySet().forEach { entry -> runCatching { out[entry.key] = entry.value.asLong }.getOrNull() }
+                return out
+            }
+            ImdbRatingsSnapshot(updated, map("titles"), map("episodes"), stamps())
         } catch (_: Exception) {
             null
         }
@@ -207,22 +218,58 @@ object ImdbRatingsCache {
     }
 
     fun save(value: ImdbRatingsSnapshot) = synchronized(lock) {
-        writeFile(value)
-        memory = value
+        val stamp = datasetStamp()
+        val stamped = if (stamp > 0L && value.episodes.isNotEmpty()) {
+            value.copy(episodeStamps = value.episodes.keys
+                .mapNotNull { it.substringBefore(':', "").takeIf(String::isNotEmpty) }
+                .distinct()
+                .associateWith { stamp })
+        } else value
+        writeFile(stamped)
+        memory = stamped
         loaded = true
         bump()
     }
 
     /** Adds freshly extracted rows (from the local dataset files) to the snapshot. */
-    fun merge(titles: Map<String, ImdbScore>, episodes: Map<String, ImdbScore>, now: Long = System.currentTimeMillis()): ImdbRatingsSnapshot? = synchronized(lock) {
+    fun merge(
+        titles: Map<String, ImdbScore>,
+        episodes: Map<String, ImdbScore>,
+        now: Long = System.currentTimeMillis(),
+        refreshSeries: String? = null
+    ): ImdbRatingsSnapshot? = synchronized(lock) {
         val current = memory ?: readFile()
-        if (current == null || titles.isEmpty() && episodes.isEmpty()) return current
-        val merged = current.copy(titles = current.titles + titles, episodes = current.episodes + episodes, updated = now)
+        if (current == null || titles.isEmpty() && episodes.isEmpty() && refreshSeries == null) return current
+        val prefix = refreshSeries?.let { "$it:" }
+        val baseEpisodes = if (prefix == null) current.episodes else current.episodes.filterKeys { !it.startsWith(prefix) }
+        val baseStamps = if (refreshSeries == null) current.episodeStamps else current.episodeStamps - refreshSeries
+        val stamp = if (refreshSeries != null) datasetStamp() else 0L
+        val stamps = if (refreshSeries != null && stamp > 0L) baseStamps + (refreshSeries to stamp) else baseStamps
+        val merged = current.copy(titles = current.titles + titles, episodes = baseEpisodes + episodes, updated = now, episodeStamps = stamps)
         writeFile(merged)
         memory = merged
         loaded = true
         bump()
         merged
+    }
+
+    /**
+     * The raw dataset files' timestamp: the identity of the data the cached
+     * episode rows were extracted from. A newer download changes it, so rows
+     * extracted from the previous files are never mistaken for current ones.
+     */
+    fun datasetStamp(): Long {
+        val ratings = ratingsFile()?.takeIf { it.exists() && it.length() > 0 }?.lastModified() ?: 0L
+        val episodes = episodesFile()?.takeIf { it.exists() && it.length() > 0 }?.lastModified() ?: 0L
+        return maxOf(ratings, episodes)
+    }
+
+    /** Resolves the cache directory even when a background worker starts a cold process. */
+    fun ensureDirectory(context: android.content.Context): File {
+        directory?.let { return it }
+        return synchronized(lock) {
+            directory ?: File(context.applicationContext.cacheDir, "imdb-ratings").also { directory = it }
+        }
     }
 
     fun clear() = synchronized(lock) { clearLocked(); bump() }

@@ -12,6 +12,15 @@ class TitleStateTest {
     private fun episode(season: Int, number: Int) = Episode(season, number, "Episode $number")
     private fun release(name: String) = SourceRelease(name = name, resolution = "1080p")
 
+    @Test fun jellyfinLibraryStateDistinguishesPresentAbsentAndDisconnected() {
+        assertEquals(JellyfinLibraryState.InLibrary, jellyfinLibraryState(available = true, connected = true))
+        assertEquals(JellyfinLibraryState.NotInLibrary, jellyfinLibraryState(available = false, connected = true))
+        assertEquals(JellyfinLibraryState.Disconnected, jellyfinLibraryState(available = false, connected = false))
+        assertEquals("In library on Jellyfin", jellyfinLibraryDescription(JellyfinLibraryState.InLibrary))
+        assertEquals("Not in library on Jellyfin", jellyfinLibraryDescription(JellyfinLibraryState.NotInLibrary))
+        assertTrue(jellyfinLibraryDescription(JellyfinLibraryState.Disconnected).contains("not connected"))
+    }
+
     @Test fun seasonFallsBackToTheFirstOneTheTitleHas() {
         assertEquals(2, titleInitialSeason(2, listOf(1, 2, 3)))
         assertEquals(1, titleInitialSeason(null, listOf(1, 2, 3)))

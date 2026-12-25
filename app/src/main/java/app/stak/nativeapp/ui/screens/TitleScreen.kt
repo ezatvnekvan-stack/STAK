@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
 import app.stak.nativeapp.data.TitleDetails
 import app.stak.nativeapp.data.Episode
@@ -112,8 +113,6 @@ fun TitleScreen(
     var synopsisExpanded by androidx.compose.runtime.saveable.rememberSaveable(item.mediaKey) { mutableStateOf(false) }
     var showSources by remember { mutableStateOf(false) }
     var showParental by remember { mutableStateOf(false) }
-    // Which season is unfolded under the rail; null means every season is collapsed.
-    var expandedSeason by androidx.compose.runtime.saveable.rememberSaveable(item.mediaKey){ mutableStateOf<Int?>(null) }
     // Which image the artwork picker is editing: the title, one season, or one episode still.
     var artworkRequest by remember(item.mediaKey){ mutableStateOf<ArtworkRequest?>(null) }
     var showAutoAdd by remember { mutableStateOf(false) }
@@ -197,9 +196,43 @@ fun TitleScreen(
                     image = heroImage,
                     onArtworkLongPress = { artworkRequest = ArtworkRequest() },
                     metadataLoading = viewModel.loading.collectAsState().value,
-                    ratingsLoading = viewModel.ratingsLoaded.collectAsState().value.not(),
                     scrollState = scroll
                 )
+            }
+            item(key="facts",contentType="facts") {
+                val ratingsLoading = viewModel.ratingsLoaded.collectAsState().value.not()
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                        .offset(y = (-18).dp)
+                        .zIndex(2f)
+                ) {
+                    TitleFactsCard(
+                        media = media,
+                        details = data,
+                        ratingsLoading = ratingsLoading,
+                        watched = watchedTotal,
+                        total = episodeTotal,
+                        gridOpen = gridOpen,
+                        onToggleGrid = { gridOpen = !gridOpen },
+                        modifier = Modifier.nothingReveal("title-copy:${media.mediaKey}", 3)
+                    )
+                    if (media.isSeries) {
+                        // The grid opens right under the card that triggered it.
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = gridOpen,
+                            enter = if (reducedMotion) androidx.compose.animation.EnterTransition.None else
+                                androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(StakMotion.Standard)) +
+                                androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(StakMotion.Standard)),
+                            exit = if (reducedMotion) androidx.compose.animation.ExitTransition.None else
+                                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(StakMotion.Quick)) +
+                                androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(StakMotion.Standard))
+                        ) {
+                            Box(Modifier.padding(top = 12.dp)) {
+                                EpisodeRatingPanel(episodes, data?.item?.imdbId ?: media.imdbId, gridLoading, onOpenSettings)
+                            }
+                        }
+                    }
+                }
             }
             item(key="management",contentType="management") {
                 Column(Modifier.padding(horizontal=16.dp).padding(top=8.dp).nothingReveal("title-actions:${media.mediaKey}",2).animateContentSize(),verticalArrangement=Arrangement.spacedBy(10.dp)){
@@ -229,26 +262,6 @@ fun TitleScreen(
                         onLibrary=if(connected)null else onOpenSettings
                     )
                     data?.parental?.let { guide -> ParentalGuideEntry(guide) { showParental = true } }
-                    if(media.isSeries){
-                        DetailWatchedBlock(
-                            watched=watchedTotal,
-                            total=episodeTotal,
-                            gridOpen=gridOpen,
-                            onToggleGrid={gridOpen=!gridOpen}
-                        )
-                        // The grid opens right under the block that triggered it.
-                        androidx.compose.animation.AnimatedVisibility(
-                            visible=gridOpen,
-                            enter=if(reducedMotion)androidx.compose.animation.EnterTransition.None else
-                                androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(StakMotion.Standard))+
-                                androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(StakMotion.Standard)),
-                            exit=if(reducedMotion)androidx.compose.animation.ExitTransition.None else
-                                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(StakMotion.Quick))+
-                                androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(StakMotion.Standard))
-                        ){
-                            EpisodeRatingPanel(episodes,data?.item?.imdbId?:media.imdbId,gridLoading,onOpenSettings)
-                        }
-                    }
                     if(!media.isSeries){
                         val minutesLeft=if(media.durationMs>media.positionMs) ((media.durationMs-media.positionMs+59999)/60000).toInt() else null
                         DetailMovieProgressBlock(progress=media.progress,watched=titleWatched,minutesLeft=minutesLeft)
@@ -265,26 +278,25 @@ fun TitleScreen(
                     Column(Modifier.fillMaxWidth().padding(top=26.dp)){
                         Box(Modifier.padding(horizontal=16.dp)){ExtrasHeadingRow("Seasons",null,null)}
                         Spacer(Modifier.height(12.dp))
-                        SeasonRail(
+                        SeasonSelector(
                             cards = data?.seasonCards.orEmpty(),
-                            showPoster = media.poster,
                             selectedSeason = selectedSeason,
-                            expandedSeason = expandedSeason,
-                            onSelect = { season->
-                                expandedSeason=if(expandedSeason==season)null else season
-                                if(season!=selectedSeason){restoredSeason=season;viewModel.selectSeason(season)}
+                            onSelect = { season ->
+                                restoredSeason = season
+                                if (season != selectedSeason) viewModel.selectSeason(season)
                             },
-                            onArtwork = { season -> artworkRequest = ArtworkRequest(season = season) }
+                            onArtwork = { season -> artworkRequest = ArtworkRequest(season = season) },
+                            modifier = Modifier.padding(horizontal = 16.dp)
                         )
-                        SeasonEpisodesInline(
-                            visible = expandedSeason!=null,
-                            season = data?.seasonCards?.firstOrNull{it.number==expandedSeason},
+                        SeasonEpisodesSection(
+                            season = data?.seasonCards?.firstOrNull { it.number == selectedSeason },
                             episodes = seasonEpisodes,
                             loading = seasonLoading,
-                            failed = seasonError!=null,
-                            onRetry = { expandedSeason?.let{viewModel.selectSeason(it)} },
+                            failed = seasonError != null,
+                            onRetry = { viewModel.selectSeason(selectedSeason) },
                             onEpisodeArtwork = { episode -> artworkRequest = ArtworkRequest(season = episode.season, episode = episode) },
-                            onEpisode = { episode-> viewModel.selectEpisode(episode);episodeDialog=episode }
+                            onEpisode = { episode -> viewModel.selectEpisode(episode); episodeDialog = episode },
+                            onArtwork = { season -> artworkRequest = ArtworkRequest(season = season) }
                         )
                     }
                 }
@@ -344,13 +356,15 @@ fun TitleScreen(
 @Composable
 private fun TitleHero(
     media:MediaItem,details:TitleDetails?,onBack:()->Unit,topInset:androidx.compose.ui.unit.Dp,image:String?,
-    metadataLoading:Boolean=false,ratingsLoading:Boolean=false,
+    metadataLoading:Boolean=false,
     scrollState:androidx.compose.foundation.lazy.LazyListState?=null,
     onArtworkLongPress:()->Unit={}
 ){
     val imageHeight=app.stak.nativeapp.ui.components.detailArtworkHeight(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp).dp
     val reduced=LocalReducedMotion.current
-    Box(Modifier.fillMaxWidth().testTag("detail-hero")){
+    // The item is only as tall as the artwork box; the extra 108 dp of fading art paints below it
+    // (requiredHeight escapes the fixed parent height) so the facts card can tuck under the edge.
+    Box(Modifier.fillMaxWidth().height(imageHeight).testTag("detail-hero")){
         // A single, stable image: the textless artwork only. Until it arrives the hero
         // stays on the poster-derived atmosphere, so no card picture ever flashes in.
         // The artwork runs past the logo, behind genres/facts/ratings, and dissolves just below
@@ -365,7 +379,7 @@ private fun TitleHero(
             StakArtwork(
                 image,
                 null,
-                Modifier.fillMaxWidth().height(artHeight)
+                Modifier.fillMaxWidth().requiredHeight(artHeight)
                     .graphicsLayer{
                         compositingStrategy=CompositingStrategy.Offscreen
                         val limit=artHeight.toPx().coerceAtLeast(1f)
@@ -400,7 +414,7 @@ private fun TitleHero(
             )
         }
         // Vignette over the same height; it ends at zero, so it cannot draw an edge.
-        Box(Modifier.fillMaxWidth().height(artHeight).background(Brush.verticalGradient(0f to Color.Black.copy(alpha=.10f),.4f to Color.Transparent,1f to Color.Transparent)))
+        Box(Modifier.fillMaxWidth().requiredHeight(artHeight).background(Brush.verticalGradient(0f to Color.Black.copy(alpha=.10f),.4f to Color.Transparent,1f to Color.Transparent)))
         Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally){
             Box(
                 Modifier.fillMaxWidth().height(imageHeight)
@@ -420,7 +434,7 @@ private fun TitleHero(
                 val logoAlpha by androidx.compose.animation.core.animateFloatAsState(
                     if(logoReady)1f else 0f,
                     androidx.compose.animation.core.tween(if(reduced)0 else StakMotion.Standard),label="title-logo-fade")
-                val brandLayer=Modifier.align(Alignment.BottomCenter).padding(horizontal=28.dp).padding(bottom=14.dp)
+                val brandLayer=Modifier.align(Alignment.BottomCenter).padding(horizontal=28.dp).padding(bottom=40.dp)
                     .fillMaxWidth().heightIn(min=72.dp).nothingReveal("title-brand:${media.mediaKey}",2).testTag("detail-title-brand")
                     .graphicsLayer{
                         val limit=imageHeight.toPx().coerceAtLeast(1f)
@@ -443,7 +457,6 @@ private fun TitleHero(
                     else if(details!=null&&!metadataLoading)Text(media.name,fontFamily=DisplayFont,fontWeight=FontWeight.Black,fontSize=30.sp,lineHeight=36.sp,color=StakText,maxLines=3,overflow=TextOverflow.Ellipsis,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
-            TitleMetadata(media,details,Modifier.padding(horizontal=20.dp).padding(top=2.dp,bottom=18.dp).nothingReveal("title-copy:${media.mediaKey}",3),ratingsLoading=ratingsLoading)
         }
     }
 }

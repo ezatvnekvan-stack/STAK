@@ -76,7 +76,7 @@ internal fun TitleMetadata(
                             textAlign = TextAlign.Center
                         )
                     }
-                    StakRatingBadge(certification, size = 10.sp)
+                    StakRatingBadge(certification, size = 10.sp, filled = true)
                 }
             }
             // The rating slot keeps its height before the scores arrive, so the hero

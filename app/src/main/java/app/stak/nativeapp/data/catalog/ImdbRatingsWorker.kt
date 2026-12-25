@@ -26,10 +26,9 @@ class ImdbRatingsWorker(context: Context, params: WorkerParameters) : CoroutineW
         if (!settings.imdbDailyRatingsEnabled) return Result.success()
         return try {
             val wanted = ImdbRatingsWanted.read(settings)
-            val directory = ImdbRatingsCache.directory
+            val directory = ImdbRatingsCache.ensureDirectory(applicationContext)
             val snapshot = withContext(Dispatchers.IO) {
-                if (directory == null) ImdbRatingsSnapshot(0L)
-                else ImdbRatingsSync().run(wanted, settings.imdbEpisodeRatingsEnabled, System.currentTimeMillis(), directory)
+                ImdbRatingsSync().run(wanted, settings.imdbEpisodeRatingsEnabled, System.currentTimeMillis(), directory)
             }
             // An empty result is not an error: nothing is followed or watched yet.
             if (!snapshot.isEmpty) ImdbRatingsCache.save(snapshot)
@@ -76,6 +75,7 @@ object ImdbRatingsScheduler {
     /** A newly opened title should not wait a whole day for its first scores. */
     fun maybeSyncForNewWanted(settings: SettingsStore = NativeRuntime.settings) {
         if (!settings.imdbDailyRatingsEnabled) return
+        if (settings.storageNamespace.isNotEmpty()) return
         // Without local files an on-demand download could not answer locally anyway.
         if (!settings.imdbRatingsKeepFiles) return
         // The stored files already answer locally, so no download is needed.

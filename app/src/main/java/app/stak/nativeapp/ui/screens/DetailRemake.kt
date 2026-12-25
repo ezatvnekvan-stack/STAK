@@ -33,7 +33,7 @@ import app.stak.nativeapp.data.net.text
     onWatchlist:()->Unit,
     modifier:Modifier=Modifier
 ){
-    FrostedBarSurface(modifier.fillMaxWidth()){
+    GlassBarSurface(modifier.fillMaxWidth()){
         GlassBarItem("FIND",Lucide.Plus,true,onSources,Modifier.weight(1f),StakAccent)
         GlassBarDivider()
         GlassBarItem("TRAILER",Lucide.Play,trailer,onTrailer,Modifier.weight(1f),StakAccent)
@@ -57,7 +57,7 @@ import app.stak.nativeapp.data.net.text
     }
 }
 
-/** Library and Auto-add as one glass bar with two cells instead of pills. */
+/** Library and Auto-add as one compact content-width bar, left aligned on the page. */
 @Composable internal fun DetailStatusChips(
     libraryAvailable:Boolean,
     libraryConnected:Boolean,
@@ -66,48 +66,66 @@ import app.stak.nativeapp.data.net.text
     onLibrary:(()->Unit)?=null,
     modifier:Modifier=Modifier
 ){
-    FrostedBarSurface(modifier.fillMaxWidth()){
-        StatusCell(
-            text=when{
-                libraryAvailable->"IN LIBRARY"
-                libraryConnected->"NOT IN LIBRARY"
-                else->"JELLYFIN NOT CONNECTED"
-            },
-            dot=if(libraryAvailable)Color(0xFF2ECC71) else StakTextFaint,
-            onClick=onLibrary,
-            modifier=Modifier.weight(1f)
-        )
+    val libraryState=jellyfinLibraryState(libraryAvailable,libraryConnected)
+    Row(modifier.height(40.dp).glassSurface(GlassBarShape),verticalAlignment=Alignment.CenterVertically){
+        LibraryStatusCell(libraryState,onLibrary)
         GlassBarDivider()
-        StatusCell(
-            text="AUTO-ADD · ${(autoLabel ?: "Set up").uppercase()}",
-            dot=when{
-                autoLabel==null->StakTextFaint
-                autoLabel=="Active"->StakText
-                else->StakTextSoft
-            },
-            onClick=onAuto,
-            modifier=Modifier.weight(1f)
-        )
+        AutoAddCell(autoLabel,onAuto)
     }
 }
 
-@Composable private fun StatusCell(
-    text:String,
-    dot:Color,
-    onClick:(()->Unit)?,
-    modifier:Modifier
-){
+/**
+ * Icon-only library state: the Jellyfin mark plus one restrained indicator -
+ * a small solid green dot when present, a hollow ring when absent, and a faded
+ * ring (with the settings chevron) when Jellyfin is not connected.
+ */
+@Composable private fun LibraryStatusCell(state:JellyfinLibraryState,onClick:(()->Unit)?){
+    val ink=when(state){
+        JellyfinLibraryState.InLibrary->StakTextSoft
+        JellyfinLibraryState.NotInLibrary->StakTextMuted
+        JellyfinLibraryState.Disconnected->StakTextFaint
+    }
+    val ring=androidx.compose.foundation.shape.CircleShape
+    Row(
+        Modifier.height(40.dp)
+            .then(if(onClick!=null)Modifier.clickable(role=Role.Button,onClick=onClick)else Modifier)
+            .semantics(mergeDescendants=true){contentDescription=jellyfinLibraryDescription(state)}
+            .testTag("detail-library-status")
+            .padding(horizontal=11.dp),
+        verticalAlignment=Alignment.CenterVertically,
+        horizontalArrangement=Arrangement.spacedBy(6.dp)
+    ){
+        JellyfinLogo(Modifier.size(15.dp),ink,description=null)
+        Box(
+            Modifier.size(5.dp).clip(ring).then(
+                when(state){
+                    JellyfinLibraryState.InLibrary->Modifier.background(StakSuccess)
+                    JellyfinLibraryState.NotInLibrary->Modifier.border(1.dp,StakTextMuted.copy(alpha=.7f),ring)
+                    JellyfinLibraryState.Disconnected->Modifier.border(1.dp,StakTextFaint.copy(alpha=.75f),ring)
+                }
+            )
+        )
+        if(onClick!=null)Icon(Lucide.ChevronRight,null,tint=StakTextMuted,modifier=Modifier.size(12.dp))
+    }
+}
+
+@Composable private fun AutoAddCell(label:String?,onClick:()->Unit){
+    val text="AUTO-ADD · ${(label ?: "Set up").uppercase()}"
+    val dot=when{
+        label==null->StakTextFaint
+        label=="Active"->StakText
+        else->StakTextSoft
+    }
     val dotColor by androidx.compose.animation.animateColorAsState(dot,androidx.compose.animation.core.tween(StakMotion.Standard),label="chip-dot")
     Row(
-        modifier.heightIn(min=40.dp)
-            .then(if(onClick!=null)Modifier.clickable(role=Role.Button,onClick=onClick)else Modifier)
-            .semantics{if(onClick!=null)contentDescription=text.lowercase()}
-            .padding(horizontal=10.dp),
+        Modifier.height(40.dp)
+            .clickable(role=Role.Button,onClick=onClick)
+            .semantics{contentDescription=text.lowercase()}
+            .padding(horizontal=11.dp),
         verticalAlignment=Alignment.CenterVertically,
-        horizontalArrangement=Arrangement.Center
+        horizontalArrangement=Arrangement.spacedBy(6.dp)
     ){
-        Box(Modifier.size(6.dp).clip(androidx.compose.foundation.shape.CircleShape).background(dotColor))
-        Spacer(Modifier.width(7.dp))
+        Box(Modifier.size(5.dp).clip(androidx.compose.foundation.shape.CircleShape).background(dotColor))
         androidx.compose.animation.AnimatedContent(
             targetState=text,
             transitionSpec={
@@ -118,10 +136,7 @@ import app.stak.nativeapp.data.net.text
         ){value->
             Text(value,fontFamily=TextFont,fontSize=8.5.sp,letterSpacing=.6.sp,color=StakText.copy(alpha=.9f),maxLines=1)
         }
-        if(onClick!=null){
-            Spacer(Modifier.width(4.dp))
-            Icon(Lucide.ChevronRight,null,tint=StakTextMuted,modifier=Modifier.size(12.dp))
-        }
+        Icon(Lucide.ChevronRight,null,tint=StakTextMuted,modifier=Modifier.size(12.dp))
     }
 }
 
