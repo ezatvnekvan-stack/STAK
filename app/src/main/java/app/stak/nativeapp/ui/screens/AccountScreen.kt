@@ -178,6 +178,7 @@ import androidx.compose.ui.graphics.Color
 
 
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 
 
 
@@ -229,6 +230,9 @@ import app.stak.nativeapp.ui.theme.Lucide
 
 import app.stak.nativeapp.ui.theme.StakAccent
 import app.stak.nativeapp.ui.theme.StakAccentInk
+import app.stak.nativeapp.ui.theme.StakAccentChoices
+import androidx.compose.ui.platform.LocalView
+import app.stak.nativeapp.ui.components.stakHaptic
 import app.stak.nativeapp.ui.theme.StakBackground
 import app.stak.nativeapp.ui.theme.StakSuccess
 
@@ -302,6 +306,8 @@ private val settingsCards = listOf(
 
     SettingsCard("jellyfin", Lucide.MonitorPlay, "Jellyfin", "Server · playback · sync"),
 
+    SettingsCard("simkl", Lucide.Radio, "Simkl", "Account · sync · watch history"),
+
     SettingsCard("tracking", Lucide.Radio, "STAK Server", "Auto-add · Jellyfin library · connection"),
 
     SettingsCard("quality", Lucide.Layers, "Quality profiles", "Auto-add · 4K · HDR/DV · defaults"),
@@ -336,7 +342,7 @@ private val settingsCards = listOf(
 
 
 
-fun AccountScreen(viewModel: AccountViewModel, initialSection: String? = null, onSetup:()->Unit={},onOpenAutoAdd:()->Unit={}) {
+fun AccountScreen(viewModel: AccountViewModel, initialSection: String? = null, onSetup:()->Unit={},onOpenAutoAdd:()->Unit={},onOpenSimklLists:()->Unit={}) {
 
 
 
@@ -429,6 +435,8 @@ fun AccountScreen(viewModel: AccountViewModel, initialSection: String? = null, o
     if(section=="stak-account"){CloudAccountScreen(onBack={section=null});return}
 
     if(section=="sources"){SourcesSettings(onBack={section=null});return}
+
+    if(section=="simkl"){SimklSettingsSection(onBack={section=null},onOpenLists={onOpenSimklLists()});return}
 
     if(section=="tracking"){TrackingSettings(onBack={section=null},onOpenOverview=onOpenAutoAdd);return}
 
@@ -1304,8 +1312,6 @@ private fun SettingsDetail(
                         AppearancePreview(accent)
 
                         Spacer(Modifier.height(18.dp))
-                        HomeStyleSetting()
-                        Spacer(Modifier.height(12.dp))
                         ProjectorHeroSetting()
                         Spacer(Modifier.height(18.dp))
 
@@ -1315,105 +1321,7 @@ private fun SettingsDetail(
 
 
 
-                        FieldLabel("Accent")
-
-
-
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-
-
-
-                            listOf(
-
-
-
-                                0xFFD71921 to "Red",
-
-
-
-                                0xFFE9B949 to "Amber",
-
-
-
-                                0xFF4ADE80 to "Green",
-
-
-
-                                0xFF5A78FF to "Blue",
-
-                                0xFFFFFFFF to "White"
-
-
-
-                            ).forEach { (color, label) ->
-
-
-
-                                val selected = color == accent
-
-
-
-                                Box(
-
-
-
-                                    modifier = Modifier
-
-
-
-                                        .size(38.dp)
-
-
-
-                                        .clip(CircleShape)
-
-
-
-                                        .background(Color(color))
-
-
-
-                                        .border(if (selected) 2.dp else 1.dp, if (selected) StakText else Color(0x33FFFFFF), CircleShape)
-
-
-
-                                        .clickable { viewModel.setAccent(color) }
-
-
-
-                                        .semantics { contentDescription = "Accent $label" },
-
-
-
-                                    contentAlignment = Alignment.Center
-
-
-
-                                ) {
-
-
-
-                                    if (selected) {
-
-
-
-                                        Icon(Icons.Filled.Check, contentDescription = label, tint = if(color==0xFFFFFFFFL)Color.Black else Color.White, modifier = Modifier.size(16.dp))
-
-
-
-                                    }
-
-
-
-                                }
-
-
-
-                            }
-
-
-
-                        }
+                        AccentPicker(accent, viewModel::setAccent)
 
 
 
@@ -1818,6 +1726,60 @@ private fun AppearancePreview(accent: Long) {
 
 
 
+
+@Composable
+private fun AccentPicker(accent: Long, onPick: (Long) -> Unit) {
+    val view = LocalView.current
+    val current = StakAccentChoices.firstOrNull { it.argb == accent } ?: StakAccentChoices.first()
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            FieldLabel("Accent")
+            Spacer(Modifier.weight(1f))
+            Text(current.label.uppercase(), fontFamily = TextFont, fontSize = 9.5.sp, letterSpacing = .8.sp, color = StakText)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            StakAccentChoices.chunked(5).forEach { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { choice ->
+                        val selected = choice.argb == current.argb
+                        Column(
+                            Modifier.width(56.dp)
+                                .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) {
+                                    view.stakHaptic(app.stak.nativeapp.ui.components.Haptic.Toggle)
+                                    onPick(choice.argb)
+                                }
+                                .semantics {
+                                    contentDescription = "Accent ${choice.label}"
+                                    stateDescription = if (selected) "Selected" else "Not selected"
+                                },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Box(
+                                Modifier.size(40.dp).clip(CircleShape).background(choice.color)
+                                    .border(if (selected) 2.dp else 1.dp, if (selected) StakText else Color.White.copy(alpha = .22f), CircleShape),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (selected) {
+                                    Icon(
+                                        Icons.Filled.Check, contentDescription = null,
+                                        tint = if (choice.color.red * .299f + choice.color.green * .587f + choice.color.blue * .114f > .56f) Color.Black else Color.White,
+                                        modifier = Modifier.size(17.dp),
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(5.dp))
+                            Text(
+                                choice.label.uppercase(), fontFamily = TextFont, fontSize = 8.sp, letterSpacing = .5.sp,
+                                color = if (selected) StakText else StakTextMuted, maxLines = 1,
+                            )
+                        }
+                    }
+                    repeat(5 - row.size) { Spacer(Modifier.width(56.dp)) }
+                }
+            }
+        }
+    }
+}
 
 @Composable
 

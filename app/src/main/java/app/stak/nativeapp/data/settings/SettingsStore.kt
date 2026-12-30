@@ -264,10 +264,10 @@ class SettingsStore(context: Context, namespace:String = "") {
         get() = prefs.getBoolean("projector_hero_v1", true)
         set(value) = prefs.edit().putBoolean("projector_hero_v1", value).apply()
 
-    /** Home layout: "wall" (library wall) or "classic" (hero + shelves). */
-    var homeStyle: String
-        get() = prefs.getString("home_style_v1", "wall") ?: "wall"
-        set(value) = prefs.edit().putString("home_style_v1", value).apply()
+    /** Removed Home Wall style key; kept out of the UI and cleaned on start. */
+    fun removeRetiredHomeStyle() {
+        if (prefs.contains("home_style_v1")) prefs.edit().remove("home_style_v1").apply()
+    }
 
     /** Daily reminder; off until the owner enables it (needs the notification permission). */
     var dailyReminder: Boolean
@@ -283,6 +283,41 @@ class SettingsStore(context: Context, namespace:String = "") {
     var watchlistSeeded: Boolean
         get() = prefs.getBoolean("watchlist_seeded", false)
         set(value) = prefs.edit().putBoolean("watchlist_seeded", value).apply()
+
+    // Simkl AUTH V2 tokens live in the encrypted store and are excluded from backups (see cloudBackupKey).
+    internal fun simklAccessToken(): String? = secure.getSecret("simkl_access_token")
+    internal fun simklRefreshToken(): String? = secure.getSecret("simkl_refresh_token")
+    internal fun simklTokenExpiresAt(): Long = secure.getSecret("simkl_token_expires_at")?.toLongOrNull() ?: 0L
+    internal fun simklTokenScope(): String? = secure.getSecret("simkl_token_scope")
+    internal fun saveSimklTokens(accessToken: String, refreshToken: String, expiresAt: Long, scope: String) {
+        secure.putSecretChecked("simkl_access_token", accessToken)
+        secure.putSecretChecked("simkl_refresh_token", refreshToken)
+        secure.putSecretChecked("simkl_token_expires_at", expiresAt.toString())
+        secure.putSecretChecked("simkl_token_scope", scope)
+    }
+    internal fun clearSimklTokens() {
+        listOf("simkl_access_token", "simkl_refresh_token", "simkl_token_expires_at", "simkl_token_scope").forEach { secure.putSecret(it, null) }
+    }
+
+    var simklRewatchEnabled: Boolean
+        get() = prefs.getBoolean("simkl_rewatch_enabled", false)
+        set(value) = prefs.edit().putBoolean("simkl_rewatch_enabled", value).apply()
+
+    var simklLastSyncAttempt: Long
+        get() = prefs.getLong("simkl_last_sync_attempt", 0L)
+        set(value) = prefs.edit().putLong("simkl_last_sync_attempt", value).apply()
+
+    var simklBackfillState: String?
+        get() = prefs.getString("simkl_backfill_state", null)
+        set(value) = prefs.edit().putString("simkl_backfill_state", value).apply()
+
+    var simklJellyfinMirrorCheckpoint: Long
+        get() = prefs.getLong("simkl_jellyfin_mirror_checkpoint", 0L)
+        set(value) = prefs.edit().putLong("simkl_jellyfin_mirror_checkpoint", value).apply()
+
+    var simklUnwatchTombstones: String?
+        get() = prefs.getString("simkl_unwatch_tombstones", null)
+        set(value) = prefs.edit().putString("simkl_unwatch_tombstones", value).apply()
 
     companion object {
         const val DEFAULT_SERVER = "http://10.0.2.2:8000/api/"

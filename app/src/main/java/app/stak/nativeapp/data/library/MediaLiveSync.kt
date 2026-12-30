@@ -27,7 +27,8 @@ fun syncMessage(text:String,user:String):SyncSignal? {
     return when(type){
         "UserDataChanged"->SyncSignal(setOf("userdata"),data?.objects("UserDataList")?.mapNotNull{it.text("ItemId")?.takeIf{id->id.matches(Regex("[A-Za-z0-9-]{1,128}"))}}?.take(100)?.toSet().orEmpty())
         "LibraryChanged"->SyncSignal(setOf("library"))
-        "Sessions","Playstate","RefreshProgress","ScheduledTasksInfo","ScheduledTaskEnded"->SyncSignal(setOf("session"))
+        "PlaybackStart","PlaybackProgress","PlaybackStopped"->SyncSignal(setOf("playback"))
+        "Sessions","Playstate","SessionEnded","RefreshProgress","ScheduledTasksInfo","ScheduledTaskEnded"->SyncSignal(setOf("session"))
         "UserUpdated","UserDeleted"->SyncSignal(setOf("permissions"))
         "ServerRestarting","ServerShuttingDown"->SyncSignal(setOf("restart"))
         else->null
@@ -43,10 +44,10 @@ object MediaLiveSync {
     fun trigger(reason:String,ids:Set<String> = emptySet()){synchronized(this){pending=SyncSignal(pending.reasons+reason,(pending.ids+ids).take(100).toSet())};pulse.tryEmit(Unit)}
     fun consume():SyncSignal=synchronized(this){pending.also{pending=SyncSignal()}}
     fun success(scope:String){if(mutable.value.scope==scope)mutable.update{it.copy(lastSuccessAt=System.currentTimeMillis())}}
-    fun stop(){generation++;job?.cancel();job=null;socket?.cancel();socket=null;callback?.let{runCatching{network?.unregisterNetworkCallback(it)}};callback=null;network=null;mutable.update{it.copy(status=if(it.scope.isBlank())"Not connected" else "Paused in background",connected=false)}}
+    fun stop(){generation++;job?.cancel();job=null;socket?.cancel();socket=null;callback?.let{runCatching{network?.unregisterNetworkCallback(it)}};callback=null;network=null;NowPlayingTracker.clear();mutable.update{it.copy(status=if(it.scope.isBlank())"Not connected" else "Paused in background",connected=false)}}
     fun start(context:Context){
         stop();val epoch=generation;val settings=NativeRuntime.settings
-        if(!settings.jellyfinConnected){mutable.value=LiveSyncState();return}
+        if(!settings.jellyfinConnected){mutable.value=LiveSyncState();NowPlayingTracker.clear();return}
         val scope=jellyfinScope(settings);val server=settings.jellyfinUrl.orEmpty();val token=settings.jellyfinToken.orEmpty();val user=settings.jellyfinUserId.orEmpty();val device=settings.jellyfinDeviceId
         mutable.value=LiveSyncState(status="Connecting",scope=scope,lastSuccessAt=mutable.value.lastSuccessAt.takeIf{mutable.value.scope==scope} ?: 0)
         val changes=Channel<Unit>(Channel.CONFLATED)
@@ -67,6 +68,7 @@ object MediaLiveSync {
                             if(text.length>1_000_000){trigger("library");return}
                             val type=runCatching{JsonParser.parseString(text).asJsonObject.text("MessageType")}.getOrNull()
                             if(type=="ForceKeepAlive")ws.send("""{"MessageType":"KeepAlive"}""")
+                            NowPlayingTracker.onMessage(text,user,DirectJellyfin.normalizeServer(server))
                             mutable.update{it.copy(lastMessageAt=System.currentTimeMillis(),revision=it.revision+1)}
                             syncMessage(text,user)?.let{signal->signal.reasons.forEach{trigger(it,signal.ids)}}
                         }

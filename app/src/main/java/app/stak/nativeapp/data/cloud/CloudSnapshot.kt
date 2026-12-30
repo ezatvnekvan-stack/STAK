@@ -11,7 +11,7 @@ import app.stak.nativeapp.data.net.text
 import app.stak.nativeapp.data.settings.SettingsStore
 import app.stak.nativeapp.data.db.TrackingEntity
 
-internal fun cloudBackupKey(key:String)=key.isNotBlank()&&key.length<=200&&!key.startsWith("cloud_")&&!key.startsWith("__androidx_security_crypto_")&&key !in setOf("jellyfin_device_id","last_reminder_at","watch_status_cache")
+internal fun cloudBackupKey(key:String)=key.isNotBlank()&&key.length<=200&&!key.startsWith("cloud_")&&!key.startsWith("__androidx_security_crypto_")&&!key.startsWith("simkl_access_token")&&!key.startsWith("simkl_refresh_token")&&!key.startsWith("simkl_token_")&&key !in setOf("jellyfin_device_id","last_reminder_at","watch_status_cache")
 internal fun encodeBackupPreferences(values:Map<String,*>):JsonObject=JsonObject().apply{
     values.toSortedMap().forEach{(key,value)->require(cloudBackupKey(key));add(key,JsonObject().apply{
         val type=when(value){is String->"string";is Boolean->"boolean";is Int->"int";is Long->"long";is Float->"float";is Set<*>->"strings";else->error("Unsupported setting")}

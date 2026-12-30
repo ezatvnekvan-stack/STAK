@@ -80,7 +80,7 @@ private fun AnticipatedCard(release: UpcomingRelease, isToday: Boolean, onClick:
                 .clip(RoundedCornerShape(3.dp)).background(StakSurface)
                 .border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(3.dp))
         ) {
-            StakArtwork(media.poster, media.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            TintedStakArtwork(media.poster, media.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Box(
                 Modifier.matchParentSize().background(
                     Brush.verticalGradient(
@@ -139,7 +139,7 @@ internal fun RecentlyAddedRow(
             items(items, key = { it.mediaKey }) { media ->
                 Column(Modifier.width(120.dp)) {
                     Box(Modifier.width(120.dp).height(180.dp).clip(RoundedCornerShape(3.dp)).background(StakSurface)) {
-                        StakArtwork(media.poster, media.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        TintedStakArtwork(media.poster, media.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                         Box(Modifier.fillMaxSize().clickable { onOpen(media) })
                     }
                     Spacer(Modifier.height(6.dp))

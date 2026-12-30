@@ -371,6 +371,7 @@ private fun AboutBlock(page: PersonPage, biographyOpen: Boolean, onToggleBiograp
         SearchLabel(
             "ABOUT",
             if (!profile.biography.isNullOrBlank()) if (biographyOpen) "LESS" else "MORE" else null,
+            number = 1,
         ) { onToggleBiography() }
         if (!profile.biography.isNullOrBlank()) {
             Text(
@@ -402,7 +403,7 @@ private fun PersonFact(label: String, value: String) {
 @Composable
 private fun CareerBlock(stats: PersonStats) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        SearchLabel("CAREER", stats.firstYear?.let { "SINCE $it" })
+        SearchLabel("CAREER", stats.firstYear?.let { "SINCE $it" }, number = 2)
         if (stats.decades.size >= 2) {
             val max = stats.decades.maxOf { it.second }.coerceAtLeast(1)
             Row(
@@ -449,7 +450,7 @@ private fun CareerStat(label: String, value: String) {
 @Composable
 private fun KnownForRail(knownFor: List<PersonCredit>, onOpenTitle: (MediaItem) -> Unit) {
     Column {
-        Box(Modifier.padding(horizontal = 16.dp)) { SearchLabel("KNOWN FOR", "BY POPULARITY") }
+        Box(Modifier.padding(horizontal = 16.dp)) { SearchLabel("KNOWN FOR", "BY POPULARITY", number = 3) }
         LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -474,7 +475,7 @@ private fun KnownForCard(credit: PersonCredit, modifier: Modifier = Modifier, on
                 .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(3.dp))
         ) {
             if (!credit.item.poster.isNullOrBlank()) {
-                AsyncImage(
+                TintedStakArtwork(
                     model = credit.item.poster, contentDescription = null,
                     contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
                 )
@@ -524,6 +525,10 @@ private fun PersonFilters(
             Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Text("04", fontFamily = TextFont, fontSize = 8.sp, letterSpacing = .8.sp, color = StakTextMuted)
+            Spacer(Modifier.width(7.dp))
+            Box(Modifier.width(14.dp).height(1.dp).background(Color.White.copy(alpha = .22f)))
+            Spacer(Modifier.width(9.dp))
             Text("FILMOGRAPHY", Modifier.weight(1f), fontFamily = TextFont, fontSize = 9.sp, letterSpacing = 1.3.sp, color = StakTextMuted)
             Text(
                 "POPULAR", fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = 1.sp,

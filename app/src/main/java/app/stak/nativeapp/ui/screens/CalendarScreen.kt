@@ -69,7 +69,7 @@ import app.stak.nativeapp.data.tracking.JournalPreferences
                 week.forEach{date->
                     val events=counts[date].orEmpty();val active=date==selected
                     Box(Modifier.weight(1f).height(48.dp).padding(2.dp).clip(RoundedCornerShape(8.dp)).then(if(date==today&&!active)Modifier.border(1.dp,StakAccent.copy(alpha=.6f),RoundedCornerShape(8.dp))else Modifier).semantics{contentDescription="${date.format(DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy",Locale.ENGLISH))}, ${events.size} releases";this.selected=active}.clickable{onSelect(date)},contentAlignment=Alignment.Center){
-                        if(artwork&&events.isNotEmpty()&&!active){StakArtwork(events.first().media.poster,null,Modifier.fillMaxSize());Box(Modifier.fillMaxSize().background(Color(0x99000000)))}
+                        if(artwork&&events.isNotEmpty()&&!active){TintedStakArtwork(events.first().media.poster,null,Modifier.fillMaxSize());Box(Modifier.fillMaxSize().background(Color(0x99000000)))}
                         Text(date.dayOfMonth.toString(),fontFamily=TextFont,fontWeight=if(active||date==today)FontWeight.Bold else FontWeight.Normal,fontSize=13.sp,color=if(active)StakText else if(date.month==month.month)StakTextSoft else StakTextFaint)
                         if(events.isNotEmpty())Row(Modifier.align(Alignment.BottomCenter).padding(bottom=3.dp),horizontalArrangement=Arrangement.spacedBy(2.dp)){repeat(events.size.coerceAtMost(3)){Box(Modifier.size(3.dp).background(StakAccent,CircleShape))}}
                     }

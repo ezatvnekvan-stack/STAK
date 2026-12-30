@@ -16,6 +16,8 @@ val localSecrets = Properties().apply {
     rootProject.file("local.properties").takeIf { it.isFile }?.inputStream()?.use { load(it) }
 }
 val mdbListKey = providers.environmentVariable("MDBLIST_KEY").orElse(localSecrets.getProperty("MDBLIST_KEY") ?: "").get()
+// Simkl public OAuth client id (not a secret): env wins, otherwise local.properties.
+val simklClientId = providers.environmentVariable("SIMKL_CLIENT_ID").orElse(localSecrets.getProperty("SIMKL_CLIENT_ID") ?: "").get()
 require(stakCloudKey.isEmpty() || stakCloudKey.startsWith("sb_publishable_")) { "Use a Supabase publishable key, never an admin/service key." }
 fun configString(value:String)="\""+value.replace("\\","\\\\").replace("\"","\\\"").replace("\n","").replace("\r","")+"\""
 android {
@@ -49,11 +51,12 @@ android {
         applicationId = "app.stak.nativeapp"
         minSdk = 26
         targetSdk = 35
-        versionCode = 161
-        versionName = "1.0"
+        versionCode = 162
+        versionName = "1.1.0"
         buildConfigField("String", "STAK_CLOUD_URL", configString(stakCloudUrl))
         buildConfigField("String", "STAK_CLOUD_PUBLIC_KEY", configString(stakCloudKey))
         buildConfigField("String", "MDBLIST_KEY", configString(mdbListKey))
+        buildConfigField("String", "SIMKL_CLIENT_ID", configString(simklClientId))
         manifestPlaceholders["appLabel"] = "STAK"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

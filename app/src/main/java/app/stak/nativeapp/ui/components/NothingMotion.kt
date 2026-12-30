@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -50,7 +51,7 @@ import app.stak.nativeapp.data.StakLog
 }
 
 /** Coil skips the crossfade for memory-cache hits; no per-poster animation coroutine. */
-@Composable fun StakArtwork(model:Any?,contentDescription:String?,modifier:Modifier=Modifier,contentScale:ContentScale=ContentScale.Crop,onSuccess:()->Unit={},alignment:androidx.compose.ui.Alignment=androidx.compose.ui.Alignment.Center,fallbackModel:Any?=null,onLoadFailure:()->Unit={}) {
+@Composable fun StakArtwork(model:Any?,contentDescription:String?,modifier:Modifier=Modifier,contentScale:ContentScale=ContentScale.Crop,onSuccess:()->Unit={},alignment:androidx.compose.ui.Alignment=androidx.compose.ui.Alignment.Center,fallbackModel:Any?=null,onLoadFailure:()->Unit={},placeholderTint:Color?=null) {
     val context=LocalContext.current;val reduced=LocalReducedMotion.current
     var useFallback by remember(model,fallbackModel){mutableStateOf(false)}
     val active=if(useFallback)fallbackModel else model
@@ -69,7 +70,10 @@ import app.stak.nativeapp.data.StakLog
     }
     var failed by remember(model,fallbackModel){mutableStateOf(false)}
     Box(modifier){
-        if(model==null||failed)Box(Modifier.fillMaxSize().background(app.stak.nativeapp.ui.theme.StakSurface),contentAlignment=androidx.compose.ui.Alignment.Center){
+        if(placeholderTint!=null){
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(placeholderTint.copy(alpha=.58f),app.stak.nativeapp.ui.theme.StakSurface2))))
+        }
+        if(model==null||failed)Box(Modifier.fillMaxSize().then(if(placeholderTint==null)Modifier.background(app.stak.nativeapp.ui.theme.StakSurface)else Modifier),contentAlignment=androidx.compose.ui.Alignment.Center){
             androidx.compose.material3.Icon(app.stak.nativeapp.ui.theme.Lucide.Film,null,tint=app.stak.nativeapp.ui.theme.StakTextFaint,modifier=Modifier.size(22.dp))
         }
         // Dispose the failed painter before mounting its replacement: late events from
@@ -82,6 +86,12 @@ import app.stak.nativeapp.data.StakLog
             },onSuccess={failed=false;previous=active;onSuccess()})
         }
     }
+}
+
+/** Poster artwork with the dominant colour behind it while the image loads. */
+@Composable fun TintedStakArtwork(model:Any?,contentDescription:String?,modifier:Modifier=Modifier,contentScale:ContentScale=ContentScale.Crop,fallbackModel:Any?=null) {
+    val tint=rememberPosterTint((model as? String) ?: (fallbackModel as? String))
+    StakArtwork(model,contentDescription,modifier,contentScale,fallbackModel=fallbackModel,placeholderTint=tint)
 }
 
 @Composable fun nothingLoopEnabled():Boolean {

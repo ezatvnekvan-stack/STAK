@@ -19,11 +19,11 @@ fun JournalEntry.aliases():List<String> = listOf(
     "watch:${watchIdentity(media)}:${watchedAt ?: "unknown"}",
 )
 data class JournalPreferences(val view:String="watching",val period:String="all",val type:String="all",val query:String="",val date:String=LocalDate.now().toString(),val calendarType:String="all",val weekStart:Int=1,val artwork:Boolean=false,val trackerVersion:Int=2)
-data class WatchlistPreferences(val query:String="",val type:String="all",val sort:String="added",val layout:String="grid",val hideWatched:Boolean=false,val cachedOnly:Boolean=false)
-fun trackingEntity(media:MediaItem,episode:Episode?,played:Boolean,watchedAt:Long=System.currentTimeMillis(),scope:String="local"):TrackingEntity {
+data class WatchlistPreferences(val query:String="",val type:String="all",val sort:String="added",val layout:String="grid",val hideWatched:Boolean=false,val cachedOnly:Boolean=false,val status:String="all")
+fun trackingEntity(media:MediaItem,episode:Episode?,played:Boolean,watchedAt:Long=System.currentTimeMillis(),scope:String="local",updatedAt:Long=System.currentTimeMillis()):TrackingEntity {
     val target=media.copy(season=episode?.season ?: media.season,episode=episode?.episode ?: media.episode,runtime=episode?.runtime ?: media.runtime,watched=played,progress=if(played)1f else 0f)
     val ep=target.season!=null&&target.episode!=null
-    return TrackingEntity(if(ep)"${media.mediaKey}:${target.season}:${target.episode}" else media.mediaKey,if(ep)"episode" else media.type,if(ep)"${media.name} · S${target.season} E${target.episode}" else media.name,played,if(played)1f else 0f,if(played)watchedAt else null,Gson().toJson(target),scope,System.currentTimeMillis())
+    return TrackingEntity(if(ep)"${media.mediaKey}:${target.season}:${target.episode}" else media.mediaKey,if(ep)"episode" else media.type,if(ep)"${media.name} · S${target.season} E${target.episode}" else media.name,played,if(played)1f else 0f,if(played)watchedAt else null,Gson().toJson(target),scope,updatedAt)
 }
 fun TrackingEntity.toJournal():JournalEntry {
     val coordinates=if(type=="episode")Regex("^(.*):(\\d+):(\\d+)$").matchEntire(id) else null

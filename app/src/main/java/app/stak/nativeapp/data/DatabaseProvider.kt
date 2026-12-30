@@ -3,14 +3,23 @@ package app.stak.nativeapp.data
 import android.content.Context
 import androidx.room.Room
 import app.stak.nativeapp.data.db.AppDatabase
+import app.stak.nativeapp.data.db.SimklDatabase
 
 object DatabaseProvider {
     @Volatile
     private var instance: AppDatabase? = null
+    @Volatile
+    private var simklInstance: SimklDatabase? = null
 
     fun get(context: Context): AppDatabase =
         instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context, AppDatabase::class.java, "stak.db").addMigrations(LIBRARY_JOURNAL_MIGRATION).build().also { instance = it }
+        }
+
+    /** Simkl's cache and write outbox live in their own database; they are rebuildable and never backed up. */
+    fun simkl(context: Context): SimklDatabase =
+        simklInstance ?: synchronized(this) {
+            simklInstance ?: Room.databaseBuilder(context.applicationContext, SimklDatabase::class.java, "simkl.db").build().also { simklInstance = it }
         }
 }
 val LIBRARY_JOURNAL_MIGRATION=object:androidx.room.migration.Migration(3,4) {

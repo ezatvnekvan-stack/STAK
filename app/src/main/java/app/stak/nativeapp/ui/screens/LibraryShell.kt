@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -79,13 +80,22 @@ internal fun StakCountLine(
     }
 }
 
-/** A group heading in the Details section scale, with an optional count. */
+/** A group heading in the Details section scale, with an optional editorial number and count. */
 @Composable
-internal fun StakGroupHeader(label: String, count: Int? = null, accent: Boolean = false) {
+internal fun StakGroupHeader(label: String, count: Int? = null, accent: Boolean = false, number: Int? = null, modifier: Modifier = Modifier) {
     Row(
-        Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 2.dp),
+        modifier.fillMaxWidth().padding(top = 16.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        if (number != null) {
+            Text(
+                number.toString().padStart(2, '0'),
+                fontFamily = TextFont, fontSize = 9.sp, letterSpacing = .8.sp, color = StakTextMuted,
+            )
+            Spacer(Modifier.width(7.dp))
+            Box(Modifier.width(14.dp).height(1.dp).background(Color.White.copy(alpha = .22f)))
+            Spacer(Modifier.width(9.dp))
+        }
         Text(
             label.uppercase(), Modifier.weight(1f),
             style = app.stak.nativeapp.ui.theme.StakType.Group,
@@ -113,14 +123,64 @@ internal fun StakState(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         StakHairline()
+        StakStateMark()
         Text(
             title, style = app.stak.nativeapp.ui.theme.StakType.Section, color = StakText
         )
         Text(body, style = app.stak.nativeapp.ui.theme.StakType.Body, color = StakTextMuted)
         if (action != null && onAction != null) {
-            StakButton(action, onAction, compact = true, variant = StakButtonVariant.Outlined)
+            StakButton(action, onAction, compact = true, variant = StakButtonVariant.Primary)
         }
         StakHairline()
+    }
+}
+
+/** Empty/error states share one quiet dot-matrix mark with a single accent cell. */
+@Composable
+private fun StakStateMark() {
+    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(54.dp)) {
+        val dot = 1.4.dp.toPx()
+        val cell = 12.dp.toPx()
+        val cols = ((size.width - cell) / cell).toInt().coerceIn(6, 28)
+        val rows = 4
+        val startX = 2.dp.toPx()
+        val startY = (size.height - (rows - 1) * cell) / 2f
+        for (r in 0 until rows) for (c in 0 until cols) {
+            val x = startX + c * cell
+            val y = startY + r * cell
+            val alpha = when {
+                r == 1 && c == 3 -> 1f
+                (r + c) % 5 == 0 -> .22f
+                else -> .10f
+            }
+            drawCircle(if (r == 1 && c == 3) StakAccent else Color.White, radius = if (r == 1 && c == 3) dot * 1.25f else dot, center = androidx.compose.ui.geometry.Offset(x, y), alpha = alpha)
+        }
+        drawLine(
+            color = Color.White.copy(alpha = .14f),
+            start = androidx.compose.ui.geometry.Offset(startX + 5 * cell, startY + 1 * cell),
+            end = androidx.compose.ui.geometry.Offset(startX + 11 * cell, startY + 1 * cell),
+            strokeWidth = 1.dp.toPx(),
+        )
+    }
+}
+
+/** A poster-shaped shimmer grid for first loads: keeps the final card geometry. */
+@Composable
+internal fun StakPosterGridSkeleton(count: Int = 9, columns: Int = 3, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        repeat((count + columns - 1) / columns) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                repeat(columns) {
+                    Column(Modifier.weight(1f)) {
+                        ShimmerBox(Modifier.fillMaxWidth().aspectRatio(2f / 3f), 3)
+                        Spacer(Modifier.height(7.dp))
+                        ShimmerBox(Modifier.fillMaxWidth(.82f).height(10.dp), 2)
+                        Spacer(Modifier.height(5.dp))
+                        ShimmerBox(Modifier.fillMaxWidth(.46f).height(8.dp), 2)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -270,10 +330,11 @@ internal fun StakPosterTile(
     modifier: Modifier = Modifier
 ) {
     val press = rememberPressMotion()
+    val view = LocalView.current
     Column(modifier.fillMaxWidth().pressMotion(press).clickable(
         interactionSource = press.source,
         indication = androidx.compose.foundation.LocalIndication.current,
-        onClick = onClick
+        onClick = { view.stakHaptic(Haptic.Tap); onClick() }
     )) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(2f / 3f)
@@ -281,7 +342,7 @@ internal fun StakPosterTile(
                 .clip(androidx.compose.foundation.shape.RoundedCornerShape(3.dp))
                 .background(StakSurface)
         ) {
-            StakArtwork(poster, title, modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            TintedStakArtwork(poster, title, modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
             if (watched) Box(
                 Modifier.align(Alignment.TopEnd).padding(6.dp).size(5.dp)
                     .background(StakText, androidx.compose.foundation.shape.CircleShape)

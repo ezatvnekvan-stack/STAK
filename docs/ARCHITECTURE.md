@@ -9,19 +9,20 @@ STAK is a standalone Kotlin/Jetpack Compose Android application. Keep the naviga
 | Package | Holds |
 | --- | --- |
 | `data` (root) | shared models (`Models`, `WatchingModels`), the composition root (`AppServices`), `StakLog`, `DatabaseProvider`, sample data and two leftovers (`Presentation15`, `TrackingOverview`) that collide by name with UI declarations |
-| `data/net` | transport and provider clients: `HttpNetwork`, `DirectServices`, `DirectCatalog`, `DirectJellyfin`, `AddonSources`, `TorznabSources`, `MdbListRatings`, `WebDav`, the `JsonObject` helpers (`text`/`number`/`objects`) |
+| `data/net` | transport and provider clients: `HttpNetwork`, `DirectServices`, `DirectCatalog`, `DirectJellyfin`, `AddonSources`, `TorznabSources`, `MdbListRatings`, `WebDav`, `SimklClient` (transport + endpoint calls), the `JsonObject` helpers (`text`/`number`/`objects`) |
 | `data/settings` | `SettingsStore`, `SecureStorage`, `QualitySettings`, source settings, navigation/background preferences |
 | `data/cloud` | account sessions, snapshots, backup codec and local backup |
 | `data/catalog` | metadata, artwork, ratings, discovery, search ranking, home sections, calendar |
 | `data/library` | Jellyfin clients and sync, Torvia library, collections, delivery tracking, intelligence |
 | `data/acquisition` | Find Sources: cached session, source search, release parsing/specs, TorBox mutations |
 | `data/tracking` | journal, insights, stats, playback state, reminder planning |
+| `data/simkl` | optional Simkl tracking: auth/gateway, parser, repository, two-phase sync, persistent write outbox, mapper, Jellyfin backfill, calendar, settings seam |
 | `data/rules` | Auto-add rules, series center, watchlist |
 | `data/db` | Room entities, DAOs, the database and migrations |
 
 ## Data and services
 
-- Jellyfin is authoritative for playback progress and current watched state. Tracking is passive: do not introduce watched/unwatched UI or replay legacy pending playback writes. Historical observations stay account-scoped and are not erased merely because an item leaves the library. Do not infer exact watch duration from a watched flag.
+- Jellyfin is authoritative for playback progress and current watched state **from the app**: never write watched state to Jellyfin or replay legacy pending playback writes. Since 1.1.0 an optional Simkl connection is the writable tracking authority (Settings -> Simkl): the app reads and writes watch history, ratings, watchlist statuses, lists and playback through Simkl while Jellyfin remains the library/playback source. Without a Simkl connection tracking stays passive Jellyfin/local. Historical observations stay account-scoped and are not erased merely because an item leaves the library. Do not infer exact watch duration from a watched flag. See `docs/SIMKL.md`.
 - Find Sources searches **Torrentio plus Torznab indexers only**. Torrentio is the single built-in public source; private trackers are reached through a Torznab indexer (Prowlarr/Jackett). The AIOStreams integration and the native UNIT3D adapter were removed in 1.8.0 — do not restore them. Results require TorBox cache verification. Preserve exact private `.torrent` metadata, hash-first resolution, progressive bounded checks, account-scoped memory caches, fresh confirmation checks and `add_only_if_cached=true`. Do not treat playback URLs as torrent metadata, and never log tracker API/RSS keys.
 - TorBox management supports explicit user operations with account guards, no blind retries and named delete confirmations. Search, sorting, refresh and selection must not perform mutations.
 - Zurg is an existing external service. Use WebDAV for browsing; reachability does not prove Linux mount health. Do not invent control endpoints or download media to the phone/server.

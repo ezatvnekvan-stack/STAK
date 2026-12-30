@@ -32,6 +32,7 @@ import kotlin.math.roundToInt
 import app.stak.nativeapp.data.catalog.CinematicArtwork
 import app.stak.nativeapp.data.catalog.ContinueArtwork
 import app.stak.nativeapp.data.library.jellyfinMediaItem
+import app.stak.nativeapp.data.library.NowPlayingProgress
 import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.net.DirectCatalog
@@ -107,19 +108,20 @@ private suspend fun continueSeriesMetadata(id: String): MediaItem? {
 ) {
     var menu by remember(item.mediaKey) { mutableStateOf(false) }
     var logoFailed by remember(art.logo) { mutableStateOf(false) }
+    val live = rememberNowPlayingProgress(item)
+    val info = rememberContinueInfo(item, enabled = live == null)
     val press = rememberPressMotion()
-    val status = continueStatus(item)
-    val percent = (item.progress.coerceIn(0f, 1f) * 100).roundToInt()
+    val status = if (live != null) { if (live.paused) "PAUSED" else "NOW PLAYING" } else continueStatus(item)
+    val percent = ((live?.progress ?: item.progress).coerceIn(0f, 1f) * 100).roundToInt()
     val nextCode = next?.let(::continueCode)
-    val episodeTitle = continueEpisodeTitle(item)
+    val metaText = continueMeta(item, live, info)
+    val titleLine = continueTitleLine(item, info)
     val description = buildString {
-        if (item.nextUp) append("Next up ") else append("Continue ")
-        append(item.name)
-        val meta = continueMeta(item)
-        if (meta.isNotBlank()) append(", ").append(meta)
-        episodeTitle?.let { append(", ").append(it) }
-        if (!item.nextUp && percent > 0) append(", ").append(percent).append("% watched")
-        if (nextCode != null) append(". Next ").append(nextCode)
+        if (live != null) append("Now playing ") else if (item.nextUp) append("Next up ") else append("Continue ")
+        append(titleLine)
+        if (metaText.isNotBlank()) append(", ").append(metaText)
+        if (live != null || !item.nextUp) if (percent > 0) append(", ").append(percent).append("% watched")
+        if (nextCode != null && live == null) append(". Next ").append(nextCode)
     }
     val hasLogo = !art.logo.isNullOrBlank() && !logoFailed
     Column(
@@ -138,7 +140,7 @@ private suspend fun continueSeriesMetadata(id: String): MediaItem? {
                 .clip(RoundedCornerShape(3.dp)).background(StakSurface)
                 .border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(3.dp))
         ) {
-            StakArtwork(art.image, null, Modifier.fillMaxSize().testTag("continue-image"), fallbackModel = item.continueImageFallback)
+            TintedStakArtwork(art.image, null, Modifier.fillMaxSize().testTag("continue-image"), fallbackModel = item.continueImageFallback)
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
@@ -173,7 +175,7 @@ private suspend fun continueSeriesMetadata(id: String): MediaItem? {
                     color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis
                 )
             }
-            ContinueRing(item)
+            ContinueRing(item, live)
         }
         Column(Modifier.padding(top = 6.dp)) {
             Row(
@@ -182,7 +184,7 @@ private suspend fun continueSeriesMetadata(id: String): MediaItem? {
             ) {
                 Box(
                     Modifier.size(4.dp).clip(CircleShape)
-                        .background(if (item.nextUp) Color.White.copy(alpha = .55f) else StakAccent)
+                        .background(if (item.nextUp && live == null) Color.White.copy(alpha = .55f) else StakAccent)
                 )
                 Text(
                     status, fontFamily = TextFont, fontSize = 9.5.sp,
@@ -196,22 +198,26 @@ private suspend fun continueSeriesMetadata(id: String): MediaItem? {
                         .testTag("continue-divider")
                 )
                 Text(
-                    listOfNotNull(
-                        continueMeta(item).takeIf { it.isNotBlank() },
-                        episodeTitle?.uppercase()?.takeIf { it.isNotBlank() }
-                    ).joinToString(" · "),
+                    metaText,
                     Modifier.testTag("continue-info").weight(1f, fill = false),
                     fontFamily = TextFont, fontSize = 9.5.sp, lineHeight = 13.sp,
                     color = StakTextSoft, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
+            Text(
+                titleLine,
+                Modifier.padding(top = 4.dp).testTag("continue-title"),
+                fontFamily = TextFont, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 15.sp,
+                color = StakText, maxLines = 2, overflow = TextOverflow.Ellipsis
+            )
         }
         PosterContextMenu(item, menu, { menu = false }, onOpen)
     }
 }
 
 /** The ring is the only progress shape; the dark plate keeps an empty ring visible on artwork. */
-@Composable private fun BoxScope.ContinueRing(item: MediaItem) {
+@Composable private fun BoxScope.ContinueRing(item: MediaItem, live: NowPlayingProgress?) {
+    val fraction = (live?.progress ?: if (item.nextUp) 0f else item.progress).coerceIn(0f, 1f)
     Box(
         Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 10.dp)
             .size(34.dp).clip(CircleShape)
@@ -220,9 +226,9 @@ private suspend fun continueSeriesMetadata(id: String): MediaItem? {
         contentAlignment = Alignment.Center
     ) {
         StakRing(
-            fraction = if (item.nextUp) 0f else item.progress,
+            fraction = fraction,
             size = 28.dp,
-            track = Color.White.copy(alpha = if (item.nextUp) .30f else .16f),
+            track = Color.White.copy(alpha = if (item.nextUp && live == null) .30f else .16f),
             modifier = Modifier.testTag("continue-ring")
         )
     }

@@ -19,7 +19,8 @@ import app.stak.nativeapp.data.MediaItem
 class PosterIdentityIndex(
     jellyfinItems: List<MediaItem> = emptyList(),
     tracking: List<TrackingEntity> = emptyList(),
-    watchlist: List<MediaItem> = emptyList()
+    watchlist: List<MediaItem> = emptyList(),
+    private val simklAuthority: Boolean = false
 ) {
     private val nonEpisodeTracking: List<TrackingEntity> =
         tracking.filter { it.type != "episode" }
@@ -90,9 +91,10 @@ class PosterIdentityIndex(
                 }
             }
             best?.let { return it.played }
+            if (simklAuthority) return false
             return matchedKeys.any { it in jellyfinWatchedKeys }
         }
-        return media.watched
+        return if (simklAuthority) false else media.watched
     }
 
     /** Media keys of every Jellyfin item sharing an identity key with [media]. */

@@ -27,7 +27,7 @@ import app.stak.nativeapp.data.tracking.WatchlistPreferences
     var filters by remember{mutableStateOf(false)};var remove by remember{mutableStateOf<MediaItem?>(null)}
     val identities=all.map{"${it.type}:${it.mediaKey}"}
     LaunchedEffect(all){if(all.isNotEmpty())kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default){SearchIndex.updateWatchlist(all)}}
-    LaunchedEffect(identities,torboxKey,effective.cachedOnly){viewModel.checkCache(all,torboxKey,effective.cachedOnly)}
+    LaunchedEffect(identities,torboxKey,effective.cachedOnly){if(effective.cachedOnly&&torboxKey.isNotBlank())viewModel.checkCache(all,torboxKey,true)else viewModel.checkCache(emptyList(),"",false)}
     LaunchedEffect(identities,prefs.sort){if(prefs.sort=="rating")viewModel.loadRatings(all)}
     val shown=remember(all,effective,watchedIds,cached){filterSavedTitles(all,effective,watchedIds,cached)}
     val grid=rememberLazyGridState()
@@ -103,3 +103,5 @@ import app.stak.nativeapp.data.tracking.WatchlistPreferences
     }
     remove?.let{item->GlassAlertDialog(onDismissRequest={remove=null},containerColor=StakSurface,title={Text("Remove from watchlist?")},text={Text(item.name)},confirmButton={StakButton("Remove",{viewModel.remove(item);remove=null})},dismissButton={StakButton("Cancel",{remove=null})})}
 }
+
+

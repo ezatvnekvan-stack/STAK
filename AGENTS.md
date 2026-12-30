@@ -1,13 +1,13 @@
 # STAK development
 
-Current Android version: **1.0 (code 161)** - `app/build.gradle.kts` owns `versionName`/`versionCode` and is the single source of truth; the top `CHANGELOG.md` entry and the exported APK filename (`STAK-1.0.apk`) must match it. The full pre-1.0 changelog is archived in `docs/HISTORY.md`. Current optional backend: **STAK Server 1.3.2**.
+Current Android version: **1.1.0 (code 162)** - `app/build.gradle.kts` owns `versionName`/`versionCode` and is the single source of truth; the top `CHANGELOG.md` entry and the exported APK filename (`STAK-1.1.0.apk`) must match it. The full pre-1.0 changelog is archived in `docs/HISTORY.md`. Current optional backend: **STAK Server 1.3.2**.
 
 Read `README.md`, `CONTRIBUTING.md`, `docs/ARCHITECTURE.md` and `docs/SERIES-CENTER-1.4.0.md` first. This repository is the native Kotlin / Jetpack Compose project. Do not restore the retired web app or separate legacy watcher/filter implementations.
 
 - Product UI stays English. Preserve Nothing-style typography: **Azeret Mono is the app-wide text face** and **Unbounded is the display face** for section headings, big numbers and title fallbacks; Hanken Grotesk and the dotted Doto face are retired from the app (no `HankenFont`, no `hanken_grotesk.ttf`, no `doto.ttf` - do not reintroduce any of them). Restrained red accents, rounded outlines, cinematic artwork and reduced-motion behavior stay. Project-local skills and licenses live under `.agents/`.
 - Use `preview` for `app.stak.nativeapp.parity`. Contributor builds use a local debug key when the official key is unavailable. Official updates require the original private key and certificate; never publish signing material. Do not claim a contributor APK is an official update.
 - Preserve encrypted credentials, Room schema4 and migrations, account scopes and cloud encryption/restore/backup behavior. Cloud configuration is optional at build time; never recreate the owner's existing hosted deployment or replace accounts as part of an app update.
-- Jellyfin playback tracking is authoritative and read-only. Never restore manual watched/unwatched writes or queued playback replay.
+- Jellyfin playback tracking is authoritative and read-only **from the app**. Never write watched state to Jellyfin or replay queued playback writes. Since 1.1.0 an optional Simkl connection is the writable tracking authority for the user (see "Simkl integration" at the end of this file); without a Simkl connection the previous passive Jellyfin/local behaviour stays.
 - Find Sources remains cached-only, with original private torrent metadata, fresh confirmation checks and bounded account-scoped requests. Preserve explicit consent, mutation reservations, duplicate-add guards and no blind mutation retries.
 - Auto-add is optional and series-only. Browsing, watchlisting or backup restore must not enable automation. Series Center reuses existing rule management; see `docs/AUTOADD-UX.md` and current release notes.
 - Unified server changes must preserve one process/container, direct internal approval handoff, legacy protocol compatibility, metadata-only identity, stable movie/show/season folders, media read-only behavior and private migration/backup/rollback state. Read its README and VERIFICATION before editing.
@@ -229,13 +229,13 @@ The owner's DMM catalogue comes in through a **self-hosted Comet** on the server
 - **Package layout.** `data/` is grouped by responsibility (`net`, `settings`, `cloud`, `catalog`, `library`, `acquisition`, `tracking`, `rules`, `db`); the root keeps shared models, `AppServices`, `StakLog`, `DatabaseProvider`, `SampleData` and the two collision leftovers. Put new data code in the matching subpackage. Do not create a name that already exists in another package's purpose (that is how `activityDays` and `TrackingOverview` became ambiguous).
 - **Version.** `app/build.gradle.kts` is the single source; the top `CHANGELOG.md` entry and the exported APK name follow it, and `verify.ps1` reports drift.
 
-### 1.19.11 HOME WALL (overrides the "fixed six-block Home" rule)
+### Home Wall removed (owner decision)
 
-`SettingsStore.homeStyle` (`home_style_v1`) chooses the home: **wall** (default) or **classic**. The classic home is the previous six-block page and its `HomeSections` config, untouched; the wall is `ui/screens/HomeWall.kt` with `HomeWallState.kt` behind it.
-
-The wall is one `LazyVerticalGrid` of three columns with a 3 dp gap, 2:3 tiles, a 16:9 continue insert first, the Coming band after the third row and a closing count row. Its order is `wallOrder()`: fresh (14 days) -> unwatched by last played -> watched by last played, stable on ties. Captions are the year plus one fact; the corner stamp only exists when the resolution is known - never "unknown" or a dash. Long press expands a tile to two columns with `MEGNYITÁS` / `BEZÁRÁS`; scrolling or back collapses it; reduced motion is instant.
-
-Rules: do not add a hero, autoplay, section headers, shadows, glass or gradients to the wall; do not invent a fact in a caption; keep the accent for progress, the continue ring and the dock indicator only. The projector hero applies to the continue insert when `projectorHero` is on. New tests for the wall belong in `HomeWallStateTest`.
+The Home Wall and its `homeStyle` switch were removed completely: `HomeWall.kt`, `HomeWallState.kt`,
+`HomeStyleSetting.kt`, the Appearance picker and `SettingsStore.homeStyle` are gone. The app has one
+Home: the classic hero + shelves page driven by `HomeSections`. A legacy `home_style_v1` preference
+is removed on start by `SettingsStore.removeRetiredHomeStyle()`. Do not reintroduce a second Home
+layout.
 ### 1.20.0 built-in Zilean, TRaSH ranking and CACHED / ALL
 
 `Settings -> Search sources` now owns a built-in **Zilean** entry (`SourceSettings.zilean()`, stored in `zilean_source_v1`, default `http://192.168.0.5:8181`, editable, off until the owner enables it). `SourceSearch` runs Torrentio, Zilean and the Torznab indexers in parallel and merges by infohash; `SourceRelease.providers` records every provider that returned a hash and `mergeSourceCandidates` unions them.
@@ -328,3 +328,13 @@ The takeover hero must not paint any opaque layer under the picture: the 1.23.1 
 ## 1.0 cleanup baseline
 
 Before 1.0 the tree was cleaned: dead files and unused functions were deleted (SampleData, the old repository stubs, the experimental Tracking/Watching components, QualityProfilePicker, DirectorsPanel, MediaIntelligenceInsights, TitleManagementPanel, the HeroCard/HeroCarousel/HeroTypeFirst heroes, the debug-only HeroPreviewActivity harness), ~490 unused imports were dropped, the unused `flexible-bottomsheet` dependency and its licence were removed, and the old APK/build outputs were deleted. Historical sections above that name a removed file or function are context, not instructions; when in doubt `git log` is the record. The retired-hero component (`HeroEditorialStage`) stays behind `SettingsStore.posterHero`; `FrostedSurface` stays behind `SettingsStore.frostedGlass` (off by default).
+
+## Simkl integration (1.1.0)
+
+Simkl is the optional writable tracking authority. `SIMKL_CLIENT_ID` is a public OAuth client id read from env or `local.properties` into `BuildConfig` (never commit `local.properties`); when it is empty the Simkl settings section shows a not-configured note and cannot connect. The app signs in with **AUTH V2 device flow** (`POST /oauth2/device` -> `simkl.com/pin`), requests `media:read media:write`, verifies the returned scope and stores the tokens through the existing `SecureStorage`. `cloudBackupKey()` excludes `simkl_access_token`, `simkl_refresh_token` and `simkl_token_*`; never put tokens in backups or `StakLog`. The Simkl cache and write outbox live in their own Room database `simkl.db` (`SimklDatabase`, `DatabaseProvider.simkl`), so they are rebuildable and never part of `CloudSnapshot`.
+
+When connected, `SimklRuntime.get(context)`'s repository feeds tracking state to the UI (`simklTrackingEntities` bridges items/episodes into the existing `TrackingEntity` shape; `WatchlistViewModel` switches to the Simkl watchlist; `SimklTrackingScreen` replaces the Jellyfin tracking screen; Home Continue/Coming up use Simkl playback, watching/next_to_watch and the public v2 calendar files). Without a connection every screen keeps the old Jellyfin/local behaviour. The app never writes watched state to Jellyfin; the Jellyfin Simkl plugin handles playback scrobbling and Jellyfin <-> Simkl sync.
+
+Sync follows Simkl's two-phase model: `/sync/activities` snapshot first, then `/sync/all-items` (initial per type with `extended=full`, `episode_watched_at=yes`, `include_all_episodes=yes`; deltas with `date_from`), plus ratings, playback, settings and list buckets. Triggers are app start, `ON_RESUME`, pull-to-refresh and the manual sync button, throttled to 15 minutes; there is no background polling timer. All writes go through one serialized outbox (`SimklRepository.flushOutbox`) with per-action coalescing keys, optimistic cache patches and rollback on failure; after a successful write a delta sync reconciles server-resolved statuses. Destructive actions (remove from library, clear show, delete list) keep named confirmations. PRO/VIP gates: rewatch tracking, custom lists and favourites; free accounts must not call those endpoints. Backfill (`previewBackfill`/`runBackfill`) only sends Jellyfin played items Simkl does not know as watched yet, never overwrites existing Simkl dates and keeps local-only watchlist titles on Plan to Watch import.
+
+Keep tests network-free: Simkl tests use `SimklHttp` fakes and fixture JSON; `SimklRepositoryTest` uses in-memory Room. Do not add real Simkl calls to automated tests. See `docs/SIMKL.md` for the endpoint map and limitations.

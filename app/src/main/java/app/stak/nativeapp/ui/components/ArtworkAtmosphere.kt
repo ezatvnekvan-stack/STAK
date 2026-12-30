@@ -30,28 +30,44 @@ fun artworkTint(pixels:IntArray):Int {
     val key=bins.maxByOrNull{it.value}?.key ?: return 0xFF566273.toInt()
     return (0xFF000000.toInt() or ((((key shr 6)and 7)*32+16)shl 16) or ((((key shr 3)and 7)*32+16)shl 8) or ((key and 7)*32+16))
 }
-private val paletteCache=object:LinkedHashMap<String,Int>(48,.75f,true){override fun removeEldestEntry(eldest:MutableMap.MutableEntry<String,Int>?)=size>48}
+private val paletteCache=object:LinkedHashMap<String,Int>(160,.75f,true){override fun removeEldestEntry(eldest:MutableMap.MutableEntry<String,Int>?)=size>160}
+
+private suspend fun loadArtworkTint(context:android.content.Context,artwork:String):Int? {
+    if(artwork.isBlank())return null
+    synchronized(paletteCache){paletteCache[artwork]}?.let{return it}
+    return try{
+        val result=coil.Coil.imageLoader(context).execute(ImageRequest.Builder(context).data(artwork).size(48,48).allowHardware(false).build())
+        val bitmap=((result as? SuccessResult)?.drawable as? BitmapDrawable)?.bitmap ?: return null
+        val tint=withContext(Dispatchers.Default){
+            val small=android.graphics.Bitmap.createScaledBitmap(bitmap,48,48,true)
+            val pixels=IntArray(2304);small.getPixels(pixels,0,48,0,0,48,48)
+            val chosen=artworkTint(pixels)
+            if(small!==bitmap)small.recycle()
+            chosen
+        }
+        synchronized(paletteCache){paletteCache[artwork]=tint}
+        tint
+    }catch(cancelled:kotlinx.coroutines.CancellationException){throw cancelled}catch(_:Exception){null}
+}
 
 @Composable fun rememberArtworkTint(artwork:String?):State<Color> {
     val context=LocalContext.current
     val target by produceState(Color(0xFF566273),artwork){
         value=Color(0xFF566273)
-        if(artwork.isNullOrBlank())return@produceState
-        synchronized(paletteCache){paletteCache[artwork]}?.let{value=Color(it);return@produceState}
-        try{
-            val result=coil.Coil.imageLoader(context).execute(ImageRequest.Builder(context).data(artwork).size(64,64).allowHardware(false).build())
-            val bitmap=((result as? SuccessResult)?.drawable as? BitmapDrawable)?.bitmap ?: return@produceState
-            val tint=withContext(Dispatchers.Default){
-                val small=android.graphics.Bitmap.createScaledBitmap(bitmap,64,64,true)
-                val pixels=IntArray(4096);small.getPixels(pixels,0,64,0,0,64,64)
-                val chosen=artworkTint(pixels)
-                if(small!==bitmap)small.recycle()
-                chosen
-            }
-            synchronized(paletteCache){paletteCache[artwork]=tint};value=Color(tint)
-        }catch(cancelled:kotlinx.coroutines.CancellationException){throw cancelled}catch(_:Exception){}
+        loadArtworkTint(context,artwork.orEmpty())?.let{value=Color(it)}
     }
     return animateColorAsState(target,if(LocalReducedMotion.current)snap() else tween(StakMotion.Atmosphere,easing=StakMotion.Ease),label="artwork-atmosphere")
+}
+
+/** Cached dominant colour for a poster/backdrop placeholder: no per-card animation. */
+@Composable fun rememberPosterTint(artwork:String?):Color {
+    val context=LocalContext.current
+    val cached=artwork?.let{key->synchronized(paletteCache){paletteCache[key]}}
+    val target by produceState(cached?.let{Color(it)} ?: StakSurface2,artwork){
+        if(cached!=null){value=Color(cached);return@produceState}
+        loadArtworkTint(context,artwork.orEmpty())?.let{value=Color(it)}
+    }
+    return target
 }
 
 /**

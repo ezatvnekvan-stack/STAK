@@ -28,10 +28,28 @@ var StakAccent by mutableStateOf(Color(0xFFD71921))
 val StakAccentSoft: Color get() = StakAccent.copy(alpha = 0.20f)
 
 /**
- * One accent, everywhere. Small text and icons use the same #D71921 as fills and
- * rings; only `StakAccentSoft` is a tinted background.
+ * One accent, everywhere. The selected accent is the same colour for fills, rings,
+ * small text and icons; only `StakAccentSoft` is a tinted background. The default
+ * stays STAK red.
  */
 val StakAccentInk: Color get() = StakAccent
+
+/** One selectable accent. The palette lives here so the Settings swatches stay tokens. */
+data class StakAccentChoice(val label: String, val argb: Long, val color: Color)
+
+val StakAccentChoices: List<StakAccentChoice> = listOf(
+    StakAccentChoice("Red", 0xFFD71921, Color(0xFFD71921)),
+    StakAccentChoice("Orange", 0xFFFF6B35, Color(0xFFFF6B35)),
+    StakAccentChoice("Amber", 0xFFE9B949, Color(0xFFE9B949)),
+    StakAccentChoice("Lime", 0xFFA3E635, Color(0xFFA3E635)),
+    StakAccentChoice("Green", 0xFF4ADE80, Color(0xFF4ADE80)),
+    StakAccentChoice("Teal", 0xFF2DD4BF, Color(0xFF2DD4BF)),
+    StakAccentChoice("Cyan", 0xFF38BDF8, Color(0xFF38BDF8)),
+    StakAccentChoice("Blue", 0xFF5A78FF, Color(0xFF5A78FF)),
+    StakAccentChoice("Violet", 0xFFA78BFA, Color(0xFFA78BFA)),
+    StakAccentChoice("Pink", 0xFFF472B6, Color(0xFFF472B6)),
+    StakAccentChoice("White", 0xFFFFFFFF, Color(0xFFFFFFFF)),
+)
 
 val StakSuccess = Color(0xFF10B981)
 val StakWarning = Color(0xFFF5A623)
@@ -59,7 +77,7 @@ val StakCardTint = Color(0x600A0C10)
 /** The 14% white hairline that separates panels, rows and the dock. */
 val StakHairline = Color(0x24FFFFFF)
 
-val StakOnAccent:Color get() = if(StakAccent.red*.299f+StakAccent.green*.587f+StakAccent.blue*.114f>.68f)StakSurface else Color.White
+val StakOnAccent:Color get() = if(StakAccent.red*.299f+StakAccent.green*.587f+StakAccent.blue*.114f>.56f)StakSurface else Color.White
 
 // Home wall surfaces and scrims (PROJEKTOR).
 val StakTilePlaceholder = Color(0xFF141519)

@@ -151,6 +151,16 @@ class PosterIdentityIndexTest {
     }
 
     @Test
+    fun simklAuthorityIgnoresJellyfinWatchedFallback() {
+        val jellyfin = listOf(movie("jf-9", imdb = "tt900", watched = true))
+        val probe = movie("tt900", imdb = "tt900")
+        assertTrue(PosterIdentityIndex(jellyfin).isWatched(probe))
+        assertFalse(PosterIdentityIndex(jellyfin, simklAuthority = true).isWatched(probe))
+        assertTrue(PosterIdentityIndex(jellyfin, tracking = listOf(row("tt900", played = true)), simklAuthority = true).isWatched(probe))
+        assertFalse(PosterIdentityIndex(jellyfin, tracking = listOf(row("tt900", played = false)), simklAuthority = true).isWatched(probe))
+    }
+
+    @Test
     fun repeatedLookupsStayCheapAndStable() {
         val index = PosterIdentityIndex(
             jellyfinItems = (1..50).map { movie("tt$it", imdb = "tt$it", watched = it % 3 == 0) },

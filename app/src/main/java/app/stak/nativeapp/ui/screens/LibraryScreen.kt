@@ -30,7 +30,7 @@ import app.stak.nativeapp.data.library.TorviaLibrary
 
 @Composable fun LibraryScreen(
     onOpenTitle:(MediaItem,String)->Unit,onOpenTorBox:()->Unit,connected:Boolean,onOpenAccount:()->Unit,
-    viewModel:JellyfinViewModel,sharedScope:SharedTransitionScope?,animatedScope:AnimatedVisibilityScope?,browser:JellyfinBrowserViewModel=androidx.lifecycle.viewmodel.compose.viewModel(),scanModel:LibraryScanViewModel=androidx.lifecycle.viewmodel.compose.viewModel(),onOpenAutoAdd:()->Unit={}
+    viewModel:JellyfinViewModel,sharedScope:SharedTransitionScope?,animatedScope:AnimatedVisibilityScope?,browser:JellyfinBrowserViewModel=androidx.lifecycle.viewmodel.compose.viewModel(),scanModel:LibraryScanViewModel=androidx.lifecycle.viewmodel.compose.viewModel(),onOpenAutoAdd:()->Unit={},simklConnected:Boolean=false
 ) {
     val items by viewModel.items.collectAsState();val loading by viewModel.loading.collectAsState();val error by viewModel.error.collectAsState();val total by viewModel.total.collectAsState()
     val filters by viewModel.filters.collectAsState();var options by remember{mutableStateOf(false)}
@@ -40,7 +40,13 @@ import app.stak.nativeapp.data.library.TorviaLibrary
     var catalogOpen by remember{mutableStateOf(false)};var versions by remember{mutableStateOf<MediaItem?>(null)}
     val activeScope=if(connected)jellyfinScope() else "disconnected"
     LaunchedEffect(activeScope){browser.account(activeScope);catalogOpen=false;versions=null}
-    val raw=if(parent==null)items else parentItems
+    val posterActions = LocalPosterActions.current
+    val rawSource = if (parent == null) items else parentItems
+    // With Simkl connected the watched badge/filter comes from Simkl, never from Jellyfin's flags.
+    val raw = remember(rawSource, simklConnected, posterActions) {
+        if (simklConnected && posterActions != null) rawSource.map { it.copy(watched = posterActions.isWatched(it)) }
+        else rawSource
+    }
     val grouped=remember(raw){groupJellyfinVersions(raw)}
     val shown=remember(grouped,filters,connected){if(connected)filterJellyfinLibrary(grouped,filters) else emptyList()}
     val displayLoading=if(parent==null)loading else parentBusy;val displayError=if(parent==null)error else parentError
@@ -88,7 +94,7 @@ import app.stak.nativeapp.data.library.TorviaLibrary
                         StakSortAction(filters.sort,librarySortOptions){viewModel.setFilters(filters.copy(sort=it))}
                     }
                     LibraryScanControl(connected,refresh,scanModel)
-                    if(displayLoading && shown.isEmpty()) {Spacer(Modifier.height(8.dp));StakSkeleton()}
+                    if(displayLoading && shown.isEmpty()) {Spacer(Modifier.height(8.dp)); if (filters.layout == "list") StakSkeleton() else StakPosterGridSkeleton(6)}
                     if(displayLoading && shown.isNotEmpty()) {Spacer(Modifier.height(8.dp));StakLoadingProgress(Modifier.fillMaxWidth())}
                     if(displayError!=null){Spacer(Modifier.height(4.dp));StakState("Could not load the library",displayError.orEmpty(),"Retry library",onAction={if(parent==null)viewModel.refresh() else browser.select(parent)})}
                 } else {
@@ -155,6 +161,6 @@ import app.stak.nativeapp.data.library.TorviaLibrary
 @Composable internal fun LibraryArtwork(url:String?,name:String,modifier:Modifier=Modifier) {
     Box(modifier.clip(RoundedCornerShape(7.dp)).background(StakSurface),contentAlignment=Alignment.Center) {
         Icon(Lucide.Film,null,tint=StakTextMuted,modifier=Modifier.size(20.dp))
-        StakArtwork(url,name,contentScale=ContentScale.Crop,modifier=Modifier.fillMaxSize())
+        TintedStakArtwork(url,name,contentScale=ContentScale.Crop,modifier=Modifier.fillMaxSize())
     }
 }

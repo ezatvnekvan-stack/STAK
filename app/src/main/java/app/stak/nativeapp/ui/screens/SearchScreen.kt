@@ -200,8 +200,14 @@ internal fun searchMeta(item: MediaItem): String = listOfNotNull(
     item.runtime?.takeIf { it.isNotBlank() },
 ).joinToString(" · ")
 
-@Composable internal fun SearchLabel(title: String, action: String? = null, onAction: (() -> Unit)? = null) {
+@Composable internal fun SearchLabel(title: String, action: String? = null, number: Int? = null, onAction: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (number != null) {
+            Text(number.toString().padStart(2, '0'), fontFamily = TextFont, fontSize = 8.sp, letterSpacing = .8.sp, color = StakTextMuted)
+            Spacer(Modifier.width(7.dp))
+            Box(Modifier.width(14.dp).height(1.dp).background(Color.White.copy(alpha = .22f)))
+            Spacer(Modifier.width(9.dp))
+        }
         Text(title, fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.3.sp, color = StakTextMuted, modifier = Modifier.weight(1f))
         if (action != null) Text(action, fontFamily = TextFont, fontSize = 8.sp, letterSpacing = 1.2.sp, color = StakTextMuted, modifier = Modifier.clickable { onAction?.invoke() }.padding(4.dp))
     }
@@ -229,7 +235,7 @@ internal fun searchMeta(item: MediaItem): String = listOfNotNull(
     Column(modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
             Box(Modifier.size(44.dp, 66.dp).clip(RoundedCornerShape(3.dp)).background(StakSurface).border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(3.dp))) {
-                StakArtwork(item.poster, item.name, Modifier.fillMaxSize(), fallbackModel = item.background)
+                TintedStakArtwork(item.poster, item.name, Modifier.fillMaxSize(), fallbackModel = item.background)
             }
             Column(Modifier.weight(1f)) {
                 Text(item.name, fontFamily = TextFont, fontSize = 11.5.sp, color = StakText, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -259,7 +265,7 @@ internal fun searchMeta(item: MediaItem): String = listOfNotNull(
             horizontalArrangement = Arrangement.spacedBy(11.dp)
         ) {
             Box(Modifier.size(52.dp, 78.dp).clip(RoundedCornerShape(3.dp)).background(StakSurface).border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(3.dp))) {
-                StakArtwork(item.poster, item.name, Modifier.fillMaxSize(), fallbackModel = item.background)
+                TintedStakArtwork(item.poster, item.name, Modifier.fillMaxSize(), fallbackModel = item.background)
             }
             Column(Modifier.weight(1f)) {
                 Text(item.name, fontFamily = TextFont, fontSize = 13.sp, color = StakText, maxLines = 2, overflow = TextOverflow.Ellipsis)

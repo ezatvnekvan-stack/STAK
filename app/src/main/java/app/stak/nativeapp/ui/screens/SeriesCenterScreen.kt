@@ -12,6 +12,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -160,7 +163,7 @@ class SeriesCenterViewModel(private val loader:suspend(MediaItem)->SeriesCenterS
             }
         }
     }
-    Box(Modifier.testTag("series-row:${entry.key}")){
+    Column(Modifier.fillMaxWidth().testTag("series-row:${entry.key}")) {
         StakRow(
             poster=entry.media.poster,
             title=entry.media.name,
@@ -174,6 +177,86 @@ class SeriesCenterViewModel(private val loader:suspend(MediaItem)->SeriesCenterS
             Spacer(Modifier.width(8.dp))
             Icon(Lucide.ChevronRight,"Open series",tint=StakTextMuted,modifier=Modifier.size(16.dp))
         }
+        if (entry.rule != null) {
+            AutoAddPipelineStrip(status, entry.rule.paused, Modifier.padding(start = 62.dp, top = 6.dp, bottom = 10.dp, end = 4.dp))
+        }
+    }
+}
+
+/** Rule -> search -> cache -> Jellyfin: one quiet four-step strip under an Auto-add row. */
+@Composable internal fun AutoAddPipelineStrip(status: WatchRuleStatus?, paused: Boolean = false, modifier: Modifier = Modifier) {
+    val counts = status?.statuses.orEmpty()
+    val available = counts["available_jellyfin"] ?: 0
+    val waiting = counts["waiting_release"] ?: 0
+    val pending = counts.filterKeys { it != "available_jellyfin" && it != "waiting_release" }.values.sum()
+    val activeStep = when {
+        paused -> 1
+        available > 0 -> 4
+        pending > 0 -> 3
+        waiting > 0 || counts.isNotEmpty() -> 2
+        else -> 1
+    }
+    val labels = listOf("RULE", "SEARCH", "CACHE", "JELLYFIN")
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            labels.forEachIndexed { index, _ ->
+                val step = index + 1
+                val done = step <= activeStep && !paused
+                Box(
+                    Modifier.weight(1f).height(2.dp).clip(RoundedCornerShape(1.dp)).background(
+                        when {
+                            paused && step == 1 -> StakTextMuted
+                            done && step == activeStep && activeStep < 4 -> StakAccent
+                            done -> StakText.copy(alpha = .75f)
+                            else -> Color.White.copy(alpha = .12f)
+                        }
+                    )
+                )
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            labels.forEachIndexed { index, label ->
+                val step = index + 1
+                Text(
+                    label,
+                    Modifier.weight(1f),
+                    fontFamily = TextFont, fontSize = 7.sp, letterSpacing = .7.sp,
+                    color = if (step <= activeStep && !paused) StakTextSoft else StakTextFaint,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+/** First announced episode and its local countdown, shown on the series detail header. */
+@Composable internal fun NextAirCountdown(rows: List<SeriesCenterEpisode>, modifier: Modifier = Modifier) {
+    val today = remember { java.time.LocalDate.now() }
+    val next = remember(rows) {
+        rows.mapNotNull { row ->
+            val raw = row.episode.released?.take(10) ?: return@mapNotNull null
+            val date = runCatching { java.time.LocalDate.parse(raw) }.getOrNull() ?: return@mapNotNull null
+            if (date.isBefore(today)) null else date to row.episode
+        }.minByOrNull { it.first }
+    } ?: return
+    val (date, episode) = next
+    val days = java.time.temporal.ChronoUnit.DAYS.between(today, date).toInt()
+    val whenText = when (days) {
+        0 -> "TODAY"
+        1 -> "TOMORROW"
+        else -> "IN $days DAYS"
+    }
+    val dateText = date.format(java.time.format.DateTimeFormatter.ofPattern("MMM d", java.util.Locale.US)).uppercase(java.util.Locale.US)
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(StakSurface.copy(alpha = .72f)).padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(Modifier.size(5.dp).clip(androidx.compose.foundation.shape.CircleShape).background(StakAccent))
+        Text("NEXT AIR", fontFamily = TextFont, fontSize = 8.sp, letterSpacing = .9.sp, color = StakTextMuted)
+        Text("S%02dE%02d".format(episode.season, episode.episode), fontFamily = TextFont, fontSize = 9.5.sp, color = StakText)
+        Spacer(Modifier.weight(1f))
+        Text("$dateText \u00b7 $whenText", fontFamily = TextFont, fontSize = 9.sp, letterSpacing = .5.sp, color = StakAccentInk)
     }
 }
 
@@ -204,6 +287,7 @@ class SeriesCenterViewModel(private val loader:suspend(MediaItem)->SeriesCenterS
             val notices=listOfNotNull(state.error)+state.snapshot.notices+listOfNotNull(watcherIssue?.let{"Auto-add status may be out of date."})
             notices.distinct().forEach{Text(it,fontFamily=TextFont,fontSize=11.sp,lineHeight=18.sp,color=StakTextMuted,modifier=Modifier.padding(bottom=8.dp))}
             if(state.error!=null||state.snapshot.notices.isNotEmpty())StakButton("Retry availability",onRefresh,compact=true)
+            if(rows.isNotEmpty()){ Spacer(Modifier.height(10.dp)); NextAirCountdown(rows) }
             Spacer(Modifier.height(12.dp))
             if(seasons.isNotEmpty())Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                 Box{StakButton(if(active==0)"Specials â–¾"else "Season ${active.toString().padStart(2,'0')} â–¾",{seasonMenu=true},compact=true);DropdownMenu(seasonMenu,{seasonMenu=false}){seasons.forEach{number->DropdownMenuItem(text={Text(if(number==0)"Specials"else "Season $number")},onClick={season=number;seasonMenu=false})}}}

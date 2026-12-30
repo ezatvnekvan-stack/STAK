@@ -43,6 +43,7 @@ import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.catalog.CinematicArtwork
 import app.stak.nativeapp.data.catalog.ReleaseEvent
 import app.stak.nativeapp.ui.components.StakArtwork
+import app.stak.nativeapp.ui.components.TintedStakArtwork
 import app.stak.nativeapp.ui.components.StakSectionHeader
 import app.stak.nativeapp.ui.theme.DisplayFont
 import app.stak.nativeapp.ui.theme.TextFont
@@ -221,7 +222,7 @@ private fun ComingThumb(item: ComingItem) {
             .clip(RoundedCornerShape(3.dp)).background(StakSurface)
             .border(1.dp, Color.White.copy(alpha = .10f), RoundedCornerShape(3.dp))
     ) {
-        StakArtwork(
+        TintedStakArtwork(
             CinematicArtwork.original(item.event?.artwork ?: media.background ?: media.poster),
             null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
             fallbackModel = CinematicArtwork.original(media.poster)

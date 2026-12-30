@@ -77,7 +77,7 @@ fun ListsScreen(onOpenTitle:(MediaItem,String)->Unit,sharedScope:SharedTransitio
                 StakPosterTile(poster=media.poster,title=media.name,meta=listOfNotNull(media.year,if(media.isSeries)"Series" else "Movie").joinToString(" · "),watched=item.mediaKey in watchIds||item.id in watchIds,progress=0f,onClick={onOpenTitle(media,key)},modifier=stakItemMotion(),artworkModifier=Modifier.stakSharedElement(sharedScope,animatedScope,key))
             }
         }
-        if(state.loading)item(span={GridItemSpan(maxLineSpan)}){StakSkeleton(4,Modifier.padding(horizontal=16.dp))}
+        if(state.loading)item(span={GridItemSpan(maxLineSpan)}){if(current==null)StakSkeleton(4,Modifier.padding(horizontal=16.dp))else StakPosterGridSkeleton(6,modifier=Modifier.padding(horizontal=16.dp))}
         if(!state.loading&&state.error==null&&(if(current==null)state.lists.isEmpty()else state.titles.isEmpty()))item(span={GridItemSpan(maxLineSpan)}){
             StakState(if(state.category=="saved"&&current==null)"Nothing saved yet" else "No matching lists or titles",if(state.category=="saved"&&current==null)"Save a list to keep it here." else "Try another search.")
         }
@@ -94,7 +94,7 @@ fun ListsScreen(onOpenTitle:(MediaItem,String)->Unit,sharedScope:SharedTransitio
             repeat(3){index->Box(Modifier.weight(1f).fillMaxHeight().background(Color.White.copy(alpha=.035f))){
                 val artwork=previews.getOrNull(index)?.poster
                 if(artwork==null)Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){Text("STAK",fontFamily=DisplayFont,fontSize=18.sp,color=StakTextFaint)}
-                else StakArtwork(artwork,null,Modifier.fillMaxSize())
+                else TintedStakArtwork(artwork,null,Modifier.fillMaxSize())
             }}
         }
         Row(Modifier.padding(14.dp),verticalAlignment=Alignment.CenterVertically){

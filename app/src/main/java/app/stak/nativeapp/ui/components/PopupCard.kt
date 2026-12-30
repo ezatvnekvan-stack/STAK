@@ -4,6 +4,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
@@ -54,12 +56,24 @@ fun PopupCard(
             label = "popup-scale"
         )
         val alpha by animateFloatAsState(if (shown || reduced) 1f else 0f, if (reduced) tween(0) else tween(StakMotion.Standard), label = "popup-alpha")
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxSize().clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onDismiss,
+            ),
+            contentAlignment = Alignment.Center,
+        ) {
             Column(
                 modifier
                     .padding(horizontal = horizontalMargin)
                     .widthIn(max = widthMax)
                     .fillMaxWidth()
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {},
+                    )
                     .graphicsLayer {
                         scaleX = scale; scaleY = scale
                         this.alpha = alpha

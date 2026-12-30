@@ -53,6 +53,17 @@ class JellyfinViewModel(private val repository: MediaRepository = MediaRepositor
     init { refresh() }
 
     private var liveJob:Job?=null
+    private var continueJob:Job?=null
+    /** Light refresh of the Continue watching / Next up feed only (playback session signals). */
+    fun refreshContinue(){
+        if(!app.stak.nativeapp.data.NativeRuntime.settings.jellyfinConnected)return
+        val scope=app.stak.nativeapp.data.tracking.jellyfinScope()
+        continueJob?.cancel();continueJob=viewModelScope.launch{
+            try{val feed=continueFeed();if(scope==app.stak.nativeapp.data.tracking.jellyfinScope()){_resume.value=feed.items;_resumeError.value=feed.issue}}
+            catch(cancelled:kotlinx.coroutines.CancellationException){throw cancelled}
+            catch(e:Exception){_resumeError.value=jellyfinFailureMessage(e)}
+        }
+    }
     fun refreshLive(ids:Set<String>){
         if(!app.stak.nativeapp.data.NativeRuntime.settings.jellyfinConnected)return
         val scope=app.stak.nativeapp.data.tracking.jellyfinScope();val fetchedAt=System.currentTimeMillis()

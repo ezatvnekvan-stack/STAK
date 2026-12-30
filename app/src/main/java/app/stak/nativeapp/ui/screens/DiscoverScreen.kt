@@ -245,7 +245,7 @@ import kotlinx.coroutines.withContext
                     items(top.items,key={it.mediaKey}){pick->
                         val key="discover-feature-${pick.mediaKey}"
                         Box(Modifier.width(cardWidth).height(206.dp).clip(RoundedCornerShape(12.dp)).background(StakSurface).clickable{onOpen(pick,key)}.testTag("discover-feature")){
-                            StakArtwork(pick.background?:pick.poster,null,Modifier.fillMaxSize().stakSharedElement(shared,animated,key))
+                            TintedStakArtwork(pick.background?:pick.poster,null,Modifier.fillMaxSize().stakSharedElement(shared,animated,key))
                             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent,Color(0xF008090B)))))
                             Column(Modifier.align(Alignment.BottomStart).padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
                                 TitleBrand(pick,Modifier.widthIn(max=248.dp).fillMaxWidth())

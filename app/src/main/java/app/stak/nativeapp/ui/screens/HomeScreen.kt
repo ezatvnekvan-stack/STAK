@@ -9,7 +9,11 @@ import androidx.compose.animation.animateContentSize
 import app.stak.nativeapp.data.rules.WatchRules
 import app.stak.nativeapp.data.followingMedia
 import app.stak.nativeapp.data.followingUpcomingEvents
+import app.stak.nativeapp.data.followingSimklEvents
+import app.stak.nativeapp.data.catalog.ReleaseEvent
 import app.stak.nativeapp.data.catalog.SearchIndex
+import app.stak.nativeapp.data.simkl.SimklCalendarEntry
+import app.stak.nativeapp.data.simkl.SimklItem
 
 import app.stak.nativeapp.ui.components.stakItemMotion
 
@@ -80,6 +84,9 @@ fun HomeScreen(
     reducedMotion: Boolean,
     searchViewModel:LiveSearchViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
     knownTitles:List<MediaItem> = emptyList(),
+    simklCalendarEntries: List<SimklCalendarEntry>? = null,
+    simklItems: List<SimklItem> = emptyList(),
+    onRetrySimkl: () -> Unit = {},
     viewModel: HomeViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
     onOpenTrakt:()->Unit=onOpenAccount
 ) {
@@ -105,6 +112,20 @@ fun HomeScreen(
     LaunchedEffect(today){viewModel.refreshDay(today)}
     LaunchedEffect(followingTitles,tmdbKey,today,comingEnabled){viewModel.refreshUpcoming(if(comingEnabled)followingTitles else emptyList(),today)}
     val comingEvents=remember(comingFeed,followingRules,today){comingFeed?.let{followingUpcomingEvents(it,followingRules,today)}.orEmpty()}
+    val simklEvents=remember(simklCalendarEntries,simklItems,followingRules,today){
+        if(simklCalendarEntries==null)emptyList() else followingSimklEvents(simklCalendarEntries,simklItems,followingRules,today)
+    }
+    // Coming up only lists Auto-add titles; events from the TMDb feed and the Simkl calendar are
+    // merged per title/season/episode so dated releases show and the TBA group only lists
+    // Auto-add titles that genuinely have no known date.
+    val effectiveFollowing=followingTitles
+    val effectiveEvents=remember(comingEvents,simklEvents){
+        (comingEvents+simklEvents).distinctBy{it.key}
+            .sortedWith(compareBy<ReleaseEvent>{it.date}.thenBy{it.media.name}.thenBy{it.episode})
+    }
+    val effectiveComingLoading=comingLoading
+    val effectiveComingError=comingError
+    val simklConnectedForHome=simklCalendarEntries!=null
     val anticipatedMovies by viewModel.anticipatedMovies.collectAsState()
     val anticipatedSeries by viewModel.anticipatedSeries.collectAsState()
     val anticipatedLoading by viewModel.anticipatedLoading.collectAsState()
@@ -133,20 +154,6 @@ fun HomeScreen(
     val heroTint=app.stak.nativeapp.ui.components.rememberArtworkTint(heroArt)
     LaunchedEffect(heroTint.value){app.stak.nativeapp.ui.components.BackdropTint.tint=heroTint.value}
     androidx.compose.runtime.DisposableEffect(Unit){onDispose{app.stak.nativeapp.ui.components.BackdropTint.tint=null}}
-    if(parseHomeStyle(settings.homeStyle)=="wall"){
-        HomeWall(
-            items=knownTitles,
-            continueItem=continueWatching.firstOrNull(),
-            coming=comingEvents.firstOrNull(),
-            onOpenTitle=onOpenTitle,
-            onSearch={onSearch("")},
-            onOpenSettings=onOpenAccount,
-            onOpenLibrary=onOpenLibrary,
-            reducedMotion=reducedMotion,
-            loading=knownTitles.isEmpty()&&(continueLoading||continueWatching.isEmpty())
-        )
-        return
-    }
     LazyColumn(
         state=homeScroll,
         modifier = Modifier.fillMaxSize().testTag("home-feed"),
@@ -193,7 +200,7 @@ fun HomeScreen(
             sections.filter { it.enabled }.forEach { section ->
                 when (section.id) {
                     "continue" -> item {
-                        val continueState=homeContinueState(continueWatching.isNotEmpty(),jellyfinConnected,continueLoading,continueError!=null)
+                        val continueState=homeContinueState(continueWatching.isNotEmpty(),jellyfinConnected||simklConnectedForHome,continueLoading,continueError!=null)
                         androidx.compose.animation.Crossfade(continueState,
                             animationSpec=androidx.compose.animation.core.tween(if(reducedMotion)0 else app.stak.nativeapp.ui.components.StakMotion.Standard,easing=app.stak.nativeapp.ui.components.StakMotion.Ease),
                             modifier=Modifier.animateContentSize(),
@@ -201,12 +208,12 @@ fun HomeScreen(
                             when(state){
                                 HomeContinueState.Disconnected->JellyfinConnectRow(onOpenAccount)
                                 HomeContinueState.Content->Column{
-                                    StakSectionHeader("Up next", actionLabel = "See all", onAction = onOpenLibrary)
+                                    StakSectionHeader("Continue watching", actionLabel = "See all", onAction = onOpenLibrary)
                                     Spacer(Modifier.height(12.dp))
                                     ContinueRail(continueWatching) { onOpenTitle(it, "continue-${it.mediaKey}") }
                                 }
                                 HomeContinueState.Placeholder->Column{
-                                    StakSectionHeader("Up next")
+                                    StakSectionHeader("Continue watching")
                                     Spacer(Modifier.height(12.dp))
                                     Text(homeContinueText(continueLoading),fontFamily=TextFont,fontSize=11.sp,color=StakTextMuted)
                                     StakButton("Refresh",onRetryContinue)
@@ -230,14 +237,14 @@ fun HomeScreen(
                     "for_you" -> if(recentlyAdded.isNotEmpty())item(key="recently-added"){
                         RecentlyAddedRow(recentlyAdded,{onOpenTitle(it,"recent-${it.mediaKey}")},onOpenLibrary)
                     }
-                    "coming_up" -> if(followingTitles.isNotEmpty())item(key="coming-up"){
+                    "coming_up" -> if(effectiveFollowing.isNotEmpty())item(key="coming-up"){
                         ComingUpShelf(
-                            titles = followingTitles,
-                            events = comingEvents,
+                            titles = effectiveFollowing,
+                            events = effectiveEvents,
                             today = today,
-                            loading = comingLoading,
-                            error = comingError,
-                            retry = { viewModel.refreshUpcoming(followingTitles, today, true) },
+                            loading = effectiveComingLoading,
+                            error = effectiveComingError,
+                            retry = { viewModel.refreshUpcoming(followingTitles, today, true); onRetrySimkl() },
                             onOpen = { onOpenTitle(it, "coming-${it.mediaKey}") }
                         )
                     }

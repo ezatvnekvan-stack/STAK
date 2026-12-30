@@ -1,8 +1,12 @@
 package app.stak.nativeapp.ui.screens
 
 import app.stak.nativeapp.data.MediaItem
+import app.stak.nativeapp.data.catalog.ContinueInfo
 import app.stak.nativeapp.data.catalog.ReleaseEvent
+import app.stak.nativeapp.data.catalog.parseRuntimeMinutes
+import app.stak.nativeapp.data.library.NowPlayingProgress
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * The Home screen's two small state machines, kept out of the lazy list.
@@ -92,10 +96,23 @@ fun continueTime(minutes: Int, left: Boolean): String {
     } else "$minutes min$suffix"
 }
 
-/** The caption line under the card: the episode code plus the remaining time or runtime. */
-fun continueMeta(item: MediaItem): String {
+/** "32 min left · total runtime", using live playback while it is playing and metadata otherwise. */
+fun continueMeta(item: MediaItem, live: NowPlayingProgress? = null, info: ContinueInfo? = null): String {
     val code = continueCode(item)
-    val time = when {
+    val runtimeMinutes = info?.runtimeMinutes ?: parseRuntimeMinutes(item.runtime)
+    val time: String? = when {
+        live != null && live.durationMs > 0 -> {
+            val total = continueTime((live.durationMs / 60_000L).toInt().coerceAtLeast(1), left = false)
+            val leftMinutes = (((live.durationMs - live.positionMs).coerceAtLeast(0L) + 59_999L) / 60_000L).toInt()
+            "$total · ${continueTime(leftMinutes, left = true)}"
+        }
+        runtimeMinutes != null && runtimeMinutes > 0 -> {
+            val total = continueTime(runtimeMinutes, left = false)
+            if (item.nextUp) total else {
+                val left = (runtimeMinutes * (1f - item.progress.coerceIn(0f, 1f))).roundToInt().coerceAtLeast(1)
+                "$total · ${continueTime(left, left = true)}"
+            }
+        }
         item.durationMs <= 0L -> null
         item.nextUp -> continueTime((item.durationMs / 60_000L).toInt(), left = false)
         else -> {
@@ -104,6 +121,13 @@ fun continueMeta(item: MediaItem): String {
         }
     }
     return listOfNotNull(code, time).joinToString(" · ")
+}
+
+/** The caption title line: movie title, or series title with the episode name. */
+fun continueTitleLine(item: MediaItem, info: ContinueInfo? = null): String {
+    if (!item.isSeries) return item.name
+    val episode = info?.episodeTitle ?: continueEpisodeTitle(item) ?: return item.name
+    return "${item.name} · $episode"
 }
 
 /** "NEXT · S02 E05" when the rail actually carries the next episode; never episode + 1. */

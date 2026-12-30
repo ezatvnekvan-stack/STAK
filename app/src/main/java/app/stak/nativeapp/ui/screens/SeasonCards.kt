@@ -3,6 +3,7 @@ package app.stak.nativeapp.ui.screens
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -10,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,7 +29,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -40,11 +47,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.stak.nativeapp.data.Episode
 import app.stak.nativeapp.data.SeasonCard
+import app.stak.nativeapp.data.simkl.SeasonWatchProgress
+import app.stak.nativeapp.data.simkl.SeasonWatchState
+import app.stak.nativeapp.data.simkl.seasonWatchProgress
 import app.stak.nativeapp.ui.components.GlassBarDivider
 import app.stak.nativeapp.ui.components.GlassBarSurface
 import app.stak.nativeapp.ui.components.LocalReducedMotion
 import app.stak.nativeapp.ui.components.StakMotion
 import app.stak.nativeapp.ui.theme.Lucide
+import app.stak.nativeapp.ui.theme.StakAccent
 import app.stak.nativeapp.ui.theme.StakSurface2
 import app.stak.nativeapp.ui.theme.StakText
 import app.stak.nativeapp.ui.theme.StakTextMuted
@@ -198,12 +209,16 @@ internal fun SeasonEpisodesSection(
     onRetry: () -> Unit,
     onEpisode: (Episode) -> Unit,
     onEpisodeArtwork: (Episode) -> Unit,
-    onArtwork: (Int) -> Unit
+    onArtwork: (Int) -> Unit,
+    simklConnected: Boolean = false,
+    onToggleEpisodeWatched: ((Episode) -> Unit)? = null,
+    onSeasonWatchedToggle: (() -> Unit)? = null,
+    watchedDates: Map<Pair<Int, Int>, Long?> = emptyMap(),
 ) {
     val reduced = LocalReducedMotion.current
     val standard = if (reduced) 0 else StakMotion.Standard
     val quick = if (reduced) 0 else StakMotion.Quick
-    val view = remember(season?.number, season?.name, season?.episodeCount, episodes, loading, failed) {
+    val view = remember(season?.number, season?.name, season?.episodeCount, episodes, loading, failed, watchedDates) {
         SeasonView(
             number = season?.number ?: 0,
             name = season?.name.orEmpty(),
@@ -224,18 +239,26 @@ internal fun SeasonEpisodesSection(
         modifier = Modifier.fillMaxWidth(),
         label = "season-episodes"
     ) { current ->
+        val watchedCount = current.episodes.count { it.watched }
+        val totalCount = current.episodes.size
+        val progress = remember(watchedCount, totalCount) { seasonWatchProgress(watchedCount, totalCount) }
         Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (current.hasCard) {
+                    val baseLine = seasonHeaderLine(SeasonCard(current.number, current.name, episodeCount = current.episodeCount))
+                    val header = if (simklConnected && totalCount > 0) "$baseLine · $watchedCount/$totalCount WATCHED" else baseLine
                     Text(
-                        seasonHeaderLine(SeasonCard(current.number, current.name, episodeCount = current.episodeCount)),
+                        header,
                         Modifier.weight(1f),
                         fontFamily = TextFont, fontSize = 8.5.sp, letterSpacing = .9.sp, color = StakTextMuted,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
+                    if (simklConnected && totalCount > 0 && onSeasonWatchedToggle != null) {
+                        SeasonWatchedRing(progress, current.number, onSeasonWatchedToggle)
+                    }
                     Box(
                         Modifier.size(36.dp).clip(CircleShape)
                             .clickable(role = Role.Button) { onArtwork(current.number) }
@@ -267,8 +290,63 @@ internal fun SeasonEpisodesSection(
                     Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                     fontFamily = TextFont, fontSize = 11.sp, color = StakTextMuted
                 )
-                else -> DetailEpisodeRail(current.episodes, onEpisode, onLongPress = onEpisodeArtwork)
+                else -> DetailEpisodeRail(
+                    current.episodes, onEpisode, onLongPress = onEpisodeArtwork,
+                    onToggleWatched = if (simklConnected) onToggleEpisodeWatched else null,
+                    watchedDates = watchedDates,
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun SeasonWatchedRing(progress: SeasonWatchProgress, seasonNumber: Int, onClick: () -> Unit) {
+    val reduced = LocalReducedMotion.current
+    val fraction by animateFloatAsState(
+        targetValue = progress.fraction,
+        animationSpec = tween(if (reduced) 0 else StakMotion.Slow, easing = StakMotion.Ease),
+        label = "season-ring-progress",
+    )
+    val checkAlpha by animateFloatAsState(
+        targetValue = if (progress.state == SeasonWatchState.FULL) 1f else 0f,
+        animationSpec = tween(if (reduced) 0 else StakMotion.Standard, easing = StakMotion.Ease),
+        label = "season-ring-check",
+    )
+    val description = when (progress.state) {
+        SeasonWatchState.FULL -> "Season $seasonNumber: ${progress.watched} of ${progress.total} watched. Clear watched episodes."
+        else -> "Season $seasonNumber: ${progress.watched} of ${progress.total} watched. Mark whole season watched."
+    }
+    Box(
+        Modifier.size(44.dp).clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description }
+            .testTag("season-watched-toggle"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(22.dp)) {
+            val stroke = 1.6.dp.toPx()
+            val radius = size.minDimension / 2f - stroke
+            val center = Offset(size.width / 2f, size.height / 2f)
+            if (progress.state == SeasonWatchState.FULL) {
+                drawCircle(StakAccent.copy(alpha = .14f), radius = size.minDimension / 2f, center = center)
+            }
+            drawCircle(StakText.copy(alpha = .18f), radius = radius, center = center, style = Stroke(stroke))
+            if (fraction > 0f) {
+                drawArc(
+                    color = StakAccent,
+                    startAngle = -90f,
+                    sweepAngle = 360f * fraction,
+                    useCenter = false,
+                    topLeft = Offset(center.x - radius, center.y - radius),
+                    size = Size(radius * 2f, radius * 2f),
+                    style = Stroke(stroke, cap = StrokeCap.Round),
+                )
+            }
+        }
+        Icon(
+            Lucide.Check, null, tint = StakAccent,
+            modifier = Modifier.size(12.dp).alpha(checkAlpha),
+        )
     }
 }

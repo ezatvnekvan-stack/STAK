@@ -4,7 +4,14 @@ package app.stak.nativeapp.ui.screens
 
 import app.stak.nativeapp.ui.components.StakMotion
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import dev.chrisbanes.haze.*
 import androidx.compose.ui.platform.testTag
@@ -22,6 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,6 +41,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,8 +86,13 @@ import app.stak.nativeapp.data.tracking.runtimeMinutes
 import app.stak.nativeapp.data.library.MediaLiveSync
 import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.rules.autoAddMode
+import app.stak.nativeapp.data.simkl.SimklRuntime
+import app.stak.nativeapp.data.simkl.matchFor
+import app.stak.nativeapp.data.simkl.watchedEpisodePairs
+import app.stak.nativeapp.ui.theme.StakBackground
+import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun TitleScreen(
     item: MediaItem,
@@ -90,15 +105,17 @@ fun TitleScreen(
     titleStates: Map<String,Boolean> = emptyMap(),
     watchedIds: Set<String> = emptySet(),
     episodeStates: Map<String, Boolean> = emptyMap(),
-    onMarkEpisode: (MediaItem, Episode, Boolean) -> Unit = { _, _, _ -> },
+    onMarkEpisode: (MediaItem, Episode, Boolean, Long?) -> Unit = { _, _, _, _ -> },
     onMarkSeason: (MediaItem, List<Episode>) -> Unit = { _, _ -> },
-    onSetSeasonWatched:(MediaItem,List<Episode>,Boolean)->Unit={m,e,played->if(played)onMarkSeason(m,e)},
+    onSetSeasonWatched:(MediaItem,Int,List<Episode>,Boolean,Long?)->Unit={m,season,e,played,_->if(played)onMarkSeason(m,e.filter{it.season==season})},
     onOpenTitle: (MediaItem) -> Unit = {},
     onOpenSourceSettings: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenTorbox: () -> Unit = {},
     onOpenSeriesCenter:((MediaItem)->Unit)? = null,
     syncNotice:String? = null,
+    simklConnected: Boolean = false,
+    simklStatusRequest: Int = 0,
     viewModel: TitleViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 ) {
     val detail by viewModel.detail.collectAsState()
@@ -136,25 +153,68 @@ fun TitleScreen(
     val synced by app.stak.nativeapp.data.library.MediaLiveSync.state.collectAsState()
     LaunchedEffect(synced.lastSuccessAt,media.mediaKey){if(synced.lastSuccessAt>0&&data!=null){kotlinx.coroutines.delay(1500);viewModel.refreshWatched(media)}}
     val remoteWatched by viewModel.remoteWatched.collectAsState()
-    val titleWatched = remoteWatched[media.mediaKey] ?: titleStates[media.mediaKey] ?: titleStates[media.id] ?: (isWatched || media.watched || app.stak.nativeapp.ui.components.LocalPosterActions.current?.isWatched?.invoke(media)==true || media.mediaKey in watchedIds || media.id in watchedIds)
-    val episodes = data?.episodes.orEmpty().map { ep -> ep.copy(watched = remoteWatched["${media.mediaKey}:${ep.season}:${ep.episode}"] ?: episodeStates["${media.mediaKey}:${ep.season}:${ep.episode}"] ?: episodeStates["${media.id}:${ep.season}:${ep.episode}"] ?: ep.watched) }
+    // When Simkl is connected it is the single watched-state authority for every screen. Jellyfin's
+    // watched map is only a fallback when Simkl is disconnected (and never overrides an in-app
+    // Simkl mark/unmark with a stale Jellyfin flag).
+    val simklContext = androidx.compose.ui.platform.LocalContext.current
+    val simklRepo = remember(simklContext) { SimklRuntime.get(simklContext) }
+    val simklItems by simklRepo.items.collectAsState(initial = emptyList())
+    val simklEpisodeRows by simklRepo.episodes.collectAsState(initial = emptyList())
+    val simklItem = remember(simklItems, media.mediaKey, media.imdbId, media.id, simklConnected) {
+        if (simklConnected) simklItems.matchFor(media) else null
+    }
+    val simklWatchedPairs = remember(simklEpisodeRows, simklItem) {
+        simklItem?.let { watchedEpisodePairs(simklEpisodeRows, it.simklId) } ?: emptySet()
+    }
+    val titleWatched = if (simklConnected) {
+        simklItem?.status == "completed"
+    } else {
+        remoteWatched[media.mediaKey] ?: titleStates[media.mediaKey] ?: titleStates[media.id] ?: (isWatched || media.watched || app.stak.nativeapp.ui.components.LocalPosterActions.current?.isWatched?.invoke(media)==true || media.mediaKey in watchedIds || media.id in watchedIds)
+    }
+    val simklTitleCompleted = simklConnected && simklItem?.status == "completed"
+    val episodes = data?.episodes.orEmpty().map { ep ->
+        val watched = if (simklConnected) {
+            simklTitleCompleted || (ep.season to ep.episode) in simklWatchedPairs
+        } else {
+            remoteWatched["${media.mediaKey}:${ep.season}:${ep.episode}"] ?: episodeStates["${media.mediaKey}:${ep.season}:${ep.episode}"] ?: episodeStates["${media.id}:${ep.season}:${ep.episode}"] ?: ep.watched
+        }
+        ep.copy(watched = watched)
+    }
     LaunchedEffect(data?.item?.mediaKey,item.season,item.episode) {data?.episodes?.firstOrNull{it.season==item.season&&it.episode==item.episode}?.let{viewModel.selectEpisode(it)}}
     var episodeDialog by remember(media.mediaKey) { mutableStateOf<Episode?>(null) }
+    var titleWatchPrompt by remember(media.mediaKey) { mutableStateOf<TitleWatchPrompt?>(null) }
+    val simklEpisodeDates = remember(simklEpisodeRows, simklItem) {
+        val id = simklItem?.simklId
+        if (id == null) emptyMap() else simklEpisodeRows.filter { it.simklId == id }
+            .associate { (it.season to it.episode) to it.watchedAt }
+    }
     val seasonEpisodes=episodes.filter{it.season==selectedSeason}
     // Series-wide watched count: the state maps cover every season, so the number
     // does not depend on which seasons the rail has loaded so far.
-    val watchedTotal=remember(remoteWatched,episodeStates,media.mediaKey,media.id){
-        val prefixes=listOf("${media.mediaKey}:","${media.id}:")
-        val keys=HashSet<String>()
-        fun add(map:Map<String,Boolean>){
-            map.forEach{(key,value)->if(value&&prefixes.any{key.startsWith(it)})keys.add(key)}
+    val watchedTotal=remember(simklConnected,simklTitleCompleted,simklWatchedPairs,remoteWatched,episodeStates,media.mediaKey,media.id,data?.episodeCount,episodes.size){
+        if (simklConnected) {
+            if (simklTitleCompleted) (data?.episodeCount?.takeIf { it > 0 } ?: episodes.size) else simklWatchedPairs.size
+        } else {
+            val prefixes=listOf("${media.mediaKey}:","${media.id}:")
+            val keys=HashSet<String>()
+            fun add(map:Map<String,Boolean>){
+                map.forEach{(key,value)->if(value&&prefixes.any{key.startsWith(it)})keys.add(key)}
+            }
+            add(remoteWatched);add(episodeStates);keys.size
         }
-        add(remoteWatched);add(episodeStates);keys.size
     }
     val episodeTotal=data?.episodeCount?.takeIf{it>0} ?: episodes.size
     val topInset = app.stak.nativeapp.ui.components.safeTopInset(12.dp)
 
-    val scroll=androidx.compose.foundation.lazy.rememberLazyListState()
+    val scroll=rememberLazyListState()
+    val detailScope = rememberCoroutineScope()
+    val movieMinutesLeft = if (!media.isSeries && media.durationMs > media.positionMs) ((media.durationMs - media.positionMs + 59999) / 60000).toInt() else null
+    // One scrollable page: the section index is the item order in the LazyColumn below.
+    fun scrollToSection(key: String) {
+        val keys = buildList { add("hero"); add("facts"); add("management"); add("about"); if (media.isSeries) add("seasons"); add("people"); add("more") }
+        val index = keys.indexOf(key).coerceAtLeast(0)
+        detailScope.launch { if (reducedMotion) scroll.scrollToItem(index) else scroll.animateScrollToItem(index) }
+    }
     val chromeHaze=remember{HazeState()}
     val backgroundLayer=androidx.compose.ui.graphics.rememberGraphicsLayer()
     val backgroundStyle=app.stak.nativeapp.ui.components.LocalBackgroundStyle.current
@@ -247,6 +307,12 @@ fun TitleScreen(
                         onTrailer={trailerOpen=true},
                         onWatchlist={onToggleWatchlist(media)}
                     )
+                    if (simklConnected) SimklDetailBar(
+                        media = media,
+                        statusRequest = simklStatusRequest,
+                        onOpenSeasons = { scrollToSection("seasons") },
+                        episodes = episodes,
+                    )
                     val connected=app.stak.nativeapp.data.NativeRuntime.settings.jellyfinConnected
                     val available=connected&&(remoteWatched.isNotEmpty()||media.jellyfinId!=null||app.stak.nativeapp.ui.components.LocalPosterActions.current?.isInJellyfin?.invoke(media)==true)
                     val autoRevision by WatchRules.revision.collectAsState()
@@ -261,49 +327,62 @@ fun TitleScreen(
                         onAuto={if(media.isSeries)showAutoAdd=true else showMovieAutoAdd=true},
                         onLibrary=if(connected)null else onOpenSettings
                     )
-                    data?.parental?.let { guide -> ParentalGuideEntry(guide) { showParental = true } }
-                    if(!media.isSeries){
-                        val minutesLeft=if(media.durationMs>media.positionMs) ((media.durationMs-media.positionMs+59999)/60000).toInt() else null
-                        DetailMovieProgressBlock(progress=media.progress,watched=titleWatched,minutesLeft=minutesLeft)
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    Column(Modifier.animateContentSize()){
-                        Text(media.overview?:"No synopsis available yet.",fontFamily=TextFont,fontSize=13.sp,lineHeight=20.sp,color=StakTextSoft,maxLines=if(synopsisExpanded)Int.MAX_VALUE else 3,overflow=TextOverflow.Ellipsis)
-                        if(media.overview.orEmpty().length>160)StakButton(if(synopsisExpanded)"Read less"else "Read more",{synopsisExpanded=!synopsisExpanded},compact=true,variant=app.stak.nativeapp.ui.components.StakButtonVariant.Ghost)
-                    }
                 }
             }
-            if(media.isSeries&&!data?.seasons.isNullOrEmpty()){
-                item(key="season-control",contentType="season-control"){
-                    Column(Modifier.fillMaxWidth().padding(top=26.dp)){
-                        Box(Modifier.padding(horizontal=16.dp)){ExtrasHeadingRow("Seasons",null,null)}
-                        Spacer(Modifier.height(12.dp))
-                        SeasonSelector(
-                            cards = data?.seasonCards.orEmpty(),
-                            selectedSeason = selectedSeason,
-                            onSelect = { season ->
-                                restoredSeason = season
-                                if (season != selectedSeason) viewModel.selectSeason(season)
-                            },
-                            onArtwork = { season -> artworkRequest = ArtworkRequest(season = season) },
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        )
-                        SeasonEpisodesSection(
-                            season = data?.seasonCards?.firstOrNull { it.number == selectedSeason },
-                            episodes = seasonEpisodes,
-                            loading = seasonLoading,
-                            failed = seasonError != null,
-                            onRetry = { viewModel.selectSeason(selectedSeason) },
-                            onEpisodeArtwork = { episode -> artworkRequest = ArtworkRequest(season = episode.season, episode = episode) },
-                            onEpisode = { episode -> viewModel.selectEpisode(episode); episodeDialog = episode },
-                            onArtwork = { season -> artworkRequest = ArtworkRequest(season = season) }
-                        )
-                    }
+            item(key="about", contentType="about") {
+                DetailAboutTab(
+                    media = media,
+                    data = data,
+                    episodes = episodes,
+                    synopsisExpanded = synopsisExpanded,
+                    onToggleSynopsis = { synopsisExpanded = !synopsisExpanded },
+                    onOpenParental = { showParental = true },
+                    onOpenSeasons = { scrollToSection("seasons") },
+                    simklConnected = simklConnected,
+                    titleWatched = titleWatched,
+                    movieProgress = media.progress,
+                    movieMinutesLeft = movieMinutesLeft,
+                )
+            }
+            if (media.isSeries) {
+                item(key="seasons", contentType="seasons") {
+                    DetailSeasonsTab(
+                        data = data,
+                        episodes = episodes,
+                        selectedSeason = selectedSeason,
+                        seasonEpisodes = seasonEpisodes,
+                        seasonLoading = seasonLoading,
+                        seasonError = seasonError,
+                        onSelectSeason = { season ->
+                            restoredSeason = season
+                            if (season != selectedSeason) viewModel.selectSeason(season)
+                        },
+                        onArtwork = { season -> artworkRequest = ArtworkRequest(season = season) },
+                        onEpisode = { episode -> viewModel.selectEpisode(episode); episodeDialog = episode },
+                        onEpisodeArtwork = { episode -> artworkRequest = ArtworkRequest(season = episode.season, episode = episode) },
+                        onRetry = { viewModel.selectSeason(selectedSeason) },
+                        simklConnected = simklConnected,
+                        onToggleEpisodeWatched = { ep ->
+                            if (ep.watched) onMarkEpisode(media, ep, false, null)
+                            else titleWatchPrompt = TitleWatchPrompt(episode = ep)
+                        },
+                        onSetSeasonWatched = { season, watched ->
+                            if (!watched) { if (episodes.isNotEmpty()) onSetSeasonWatched(media, season, episodes, false, null) }
+                            else titleWatchPrompt = TitleWatchPrompt(season = season)
+                        },
+                        headingNumber = 1,
+                        watchedDates = simklEpisodeDates,
+                    )
                 }
             }
-
-            item(key="extras",contentType="extras") { TitleExtras(data, media, onOpenTitle) }
-
+            item(key="people", contentType="people") {
+                DetailPeopleTab(data, media, onOpenTitle, startNumber = if (media.isSeries) 2 else 1)
+            }
+            item(key="more", contentType="more") {
+                val peopleHeadings = (if (data?.cast.orEmpty().isNotEmpty()) 1 else 0) +
+                    (if (crewGroups(data?.crew.orEmpty(), media.isSeries).isNotEmpty()) 1 else 0)
+                DetailMoreTab(data, media, onOpenTitle, startNumber = (if (media.isSeries) 2 else 1) + peopleHeadings)
+            }
         }
         // Overlay, not a sibling in the column: showing or hiding the header cannot shift
         // the page by its own height.
@@ -313,7 +392,7 @@ fun TitleScreen(
             enter=androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(if(app.stak.nativeapp.ui.components.LocalReducedMotion.current)0 else StakMotion.Standard)),
             exit=androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(if(app.stak.nativeapp.ui.components.LocalReducedMotion.current)0 else StakMotion.Quick))
         ){
-            Column(Modifier.padding(top=topInset)){DetailHeader(media.name,chromeHaze,onBack)}
+            Column(Modifier.padding(top=topInset)){DetailHeader(media.name,chromeHaze,onBack,poster = media.poster ?: heroImage,year = media.year)}
         }
 
         }
@@ -324,7 +403,52 @@ fun TitleScreen(
 
     episodeDialog?.let { requested ->
         val fresh = episodes.firstOrNull { it.season == requested.season && it.episode == requested.episode } ?: requested
-        EpisodeDetailsSheet(media, fresh, onDismiss = { episodeDialog = null }, onToggleWatched = {}, onFindSources = { episodeDialog = null; viewModel.setPackMode(false); showSources = true })
+        val watchedStamp = simklEpisodeDates[fresh.season to fresh.episode] ?: simklItem?.lastWatchedAt
+        EpisodeDetailsSheet(
+            media, fresh,
+            onDismiss = { episodeDialog = null },
+            onToggleWatched = {
+                if (fresh.watched) onMarkEpisode(media, fresh, false, null)
+                else { episodeDialog = null; titleWatchPrompt = TitleWatchPrompt(episode = fresh) }
+            },
+            onFindSources = { episodeDialog = null; viewModel.setPackMode(false); showSources = true },
+            showWatchedToggle = simklConnected,
+            watchedAt = watchedStamp,
+            onEditWatchedDate = if (fresh.watched) ({ episodeDialog = null; titleWatchPrompt = TitleWatchPrompt(episode = fresh, editing = true, initialDate = watchedStamp) }) else null,
+        )
+    }
+
+    titleWatchPrompt?.let { prompt ->
+        val episode = prompt.episode
+        val season = prompt.season
+        val subject = when {
+            season != null -> "${media.name} · ${seasonLabel(season)}"
+            episode != null -> "${media.name} · S%02dE%02d · ${episode.name}".format(episode.season, episode.episode)
+            else -> media.name
+        }
+        WatchDateDialog(
+            title = if (prompt.editing) "Watched on" else "When did you watch it?",
+            subject = subject,
+            initialDateMillis = prompt.initialDate,
+            allowUnknown = true,
+            confirmLabel = when {
+                prompt.editing -> "Save date"
+                season != null -> "Mark season watched"
+                episode != null -> "Mark episode watched"
+                else -> "Mark watched"
+            },
+            onDismiss = { titleWatchPrompt = null },
+            onConfirm = { millis ->
+                val target = prompt
+                titleWatchPrompt = null
+                when {
+                    season != null -> onSetSeasonWatched(media, season, episodes, true, millis)
+                    episode != null -> if (target.editing) detailScope.launch { simklRepo.editWatchedDate(media, episode, millis) }
+                        else onMarkEpisode(media, episode, true, millis)
+                }
+            },
+            onUnwatch = if (prompt.editing && episode != null) ({ titleWatchPrompt = null; onMarkEpisode(media, episode, false, null) }) else null,
+        )
     }
 
     if(trailerOpen)data?.trailerUrl?.let{TrailerDialog(media.name,it,{trailerOpen=false})}
@@ -352,6 +476,13 @@ fun TitleScreen(
     if (showMovieAutoAdd) AutoAddMovieSheet(media, onDismiss = { showMovieAutoAdd = false }, onOpenSettings = onOpenSettings)
 
 }
+
+private data class TitleWatchPrompt(
+    val episode: Episode? = null,
+    val season: Int? = null,
+    val editing: Boolean = false,
+    val initialDate: Long? = null,
+)
 
 @Composable
 private fun TitleHero(

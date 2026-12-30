@@ -53,6 +53,11 @@ class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisitio
     private val _episode = MutableStateFlow<Episode?>(null)
     val episode: StateFlow<Episode?> = _episode
 
+    /** Simkl connected means Jellyfin's watched map is no longer an input for Details. */
+    private fun simklConnectionActive(): Boolean = runCatching {
+        val ctx = app.stak.nativeapp.data.NativeRuntime.settings.applicationContext
+        app.stak.nativeapp.data.simkl.SimklRuntime.get(ctx).state.value.connected
+    }.getOrDefault(false)
     private var ratingsJob:kotlinx.coroutines.Job?=null
     private var seasonGeneration=0
     private var seasonJob: kotlinx.coroutines.Job? = null
@@ -123,7 +128,7 @@ class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisitio
                             if(token==detailToken)_ratingsLoaded.value=true
                         }
                     }
-                    if(runCatching{library.jellyfinConnected()}.getOrDefault(false)) {
+                    if(runCatching{library.jellyfinConnected()}.getOrDefault(false) && !simklConnectionActive()) {
                         val sourceId=if(source?.isSeries==true&&source.episode!=null)source.jellyfinSeriesId else source?.jellyfinId
                         val media=it.item.copy(jellyfinId=sourceId ?: it.item.jellyfinId,jellyfinSeriesId=source?.jellyfinSeriesId ?: it.item.jellyfinSeriesId)
                         remoteJob=viewModelScope.launch {try {val states=app.stak.nativeapp.data.library.JellyfinPlayback.watchedStates(media);if(token==detailToken)_remoteWatched.value=states}catch(cancelled:kotlinx.coroutines.CancellationException){throw cancelled}catch(_:Exception){}}
@@ -386,7 +391,7 @@ class TitleViewModel(private val acquisition: app.stak.nativeapp.data.acquisitio
     }
 
     fun refreshWatched(media:app.stak.nativeapp.data.MediaItem){
-        if(!library.jellyfinConnected())return
+        if(!library.jellyfinConnected() || simklConnectionActive())return
         val token=detailToken;val account=app.stak.nativeapp.data.tracking.jellyfinScope()
         remoteJob?.cancel();remoteJob=viewModelScope.launch{try{val values=app.stak.nativeapp.data.library.JellyfinPlayback.watchedStates(media);if(token==detailToken&&account==app.stak.nativeapp.data.tracking.jellyfinScope())_remoteWatched.value=values}catch(cancelled:kotlinx.coroutines.CancellationException){throw cancelled}catch(_:Exception){}}
     }

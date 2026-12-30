@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -244,6 +245,7 @@ fun StakPosterCard(
     artworkModifier:Modifier=Modifier
 ) {
     val press=rememberPressMotion()
+    val view=LocalView.current
     var posterMenu by androidx.compose.runtime.remember(item.mediaKey){androidx.compose.runtime.mutableStateOf(false)}
     val posterActions=LocalPosterActions.current
     val titleFontSize = if (titleSize > 0) titleSize.sp else (if (compactTitle) 12.sp else 13.sp)
@@ -252,7 +254,7 @@ fun StakPosterCard(
     val yearLineHeight = if (yearSize > 0) (yearFontSize * 1.4f) else 15.sp
     val shape = RoundedCornerShape(3.dp)
     Box(modifier) {
-    Column(modifier = Modifier.fillMaxWidth().pressMotion(press).combinedClickable(interactionSource=press.source,indication=LocalIndication.current,onClick=onClick,onLongClick={posterMenu=true})) {
+    Column(modifier = Modifier.fillMaxWidth().pressMotion(press).combinedClickable(interactionSource=press.source,indication=LocalIndication.current,onClick={view.stakHaptic(Haptic.Tap);onClick()},onLongClick={view.stakHaptic(Haptic.LongPress);posterMenu=true})) {
         Box(Modifier.fillMaxWidth()){
         Box(
             modifier = Modifier
@@ -265,7 +267,7 @@ fun StakPosterCard(
                 .then(if(rank!=null)Modifier.testTag("ranked-artwork-${item.mediaKey}")else Modifier)
         ) {
             Icon(app.stak.nativeapp.ui.theme.Lucide.Film,null,tint=StakTextFaint,modifier=Modifier.align(Alignment.Center).size(24.dp))
-            StakArtwork(
+            TintedStakArtwork(
                 model = item.poster ?: item.background,
                 contentDescription = item.name,
                 modifier = Modifier.fillMaxSize(),

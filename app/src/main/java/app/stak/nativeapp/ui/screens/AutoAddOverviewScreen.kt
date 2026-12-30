@@ -226,6 +226,7 @@ internal data class AutoAddGroup(val label:String,val rules:List<WatchRuleModel>
             Spacer(Modifier.width(8.dp))
             Icon(Lucide.ChevronRight,null,tint=StakTextMuted,modifier=Modifier.size(16.dp))
         }
+        AutoAddPipelineStrip(status, rule.paused, Modifier.padding(start = 62.dp, top = 6.dp, bottom = 10.dp, end = 4.dp))
     }
 }
 

@@ -2,6 +2,8 @@ package app.stak.nativeapp.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
@@ -21,12 +23,20 @@ import app.stak.nativeapp.ui.components.*
 import app.stak.nativeapp.ui.theme.*
 import dev.chrisbanes.haze.*
 
-/** Chrome occupies layout space, so no content or season control can sit underneath. */
-@Composable internal fun DetailHeader(title:String,haze:HazeState,onBack:()->Unit){
+/** Compact scrolling header: back, a small poster thumbnail and the title/year keep context. */
+@Composable internal fun DetailHeader(title:String,haze:HazeState,onBack:()->Unit,poster:String?=null,year:String?=null){
     Column(Modifier.fillMaxWidth().hazeChild(haze,stakHazeStyle()).background(Color.Black.copy(alpha=.22f)).testTag("detail-header")){
-        Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically){
+        Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically){
             StakIconButton(onBack){Icon(Icons.AutoMirrored.Filled.ArrowBack,"Back to browsing",tint=StakText,modifier=Modifier.size(20.dp))}
-            Text(title,Modifier.weight(1f).padding(start=4.dp,end=16.dp),fontFamily=TextFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,color=StakText,maxLines=1,overflow=TextOverflow.Ellipsis)
+            if(!poster.isNullOrBlank()){
+                Box(Modifier.padding(start=4.dp).size(width=26.dp,height=38.dp).clip(RoundedCornerShape(2.dp)).background(StakSurface)){
+                    TintedStakArtwork(poster,title,Modifier.fillMaxSize())
+                }
+            }
+            Column(Modifier.weight(1f).padding(start=if(poster.isNullOrBlank())4.dp else 10.dp,end=16.dp)) {
+                Text(title,fontFamily=TextFont,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp,color=StakText,maxLines=1,overflow=TextOverflow.Ellipsis)
+                if(!year.isNullOrBlank()) Text(year,fontFamily=TextFont,fontSize=9.sp,letterSpacing=.6.sp,color=StakTextMuted,maxLines=1)
+            }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha=.07f)))
     }
