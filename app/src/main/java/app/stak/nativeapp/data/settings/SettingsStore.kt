@@ -155,6 +155,21 @@ class SettingsStore(context: Context, namespace:String = "") {
         get() = prefs.getString("discovery_state", null)
         set(value) = prefs.edit().putString("discovery_state", value).apply()
 
+    /** Region of the new Discover hub / filters (ISO-3166-1 alpha-2); HU by default. */
+    var discoverRegion: String
+        get() = prefs.getString("discover_region_v1", "HU") ?: "HU"
+        set(value) = prefs.edit().putString("discover_region_v1", value).apply()
+
+    /** Last applied detailed Discover filters (JSON). */
+    var discoverFiltersJson: String?
+        get() = prefs.getString("discover_filters_v1", null)
+        set(value) { if (value == null) prefs.edit().remove("discover_filters_v1").apply() else prefs.edit().putString("discover_filters_v1", value).apply() }
+
+    /** The user's personal streaming shelf: JSON array of SelectedService. */
+    var streamingServicesJson: String?
+        get() = prefs.getString("streaming_services_v1", null)
+        set(value) { if (value == null) prefs.edit().remove("streaming_services_v1").apply() else prefs.edit().putString("streaming_services_v1", value).apply() }
+
     var serverUrl: String
         get() = prefs.getString("server_url", DEFAULT_SERVER) ?: DEFAULT_SERVER
         set(value) {

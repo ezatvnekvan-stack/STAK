@@ -85,18 +85,22 @@ import app.stak.nativeapp.data.MediaItem
 import app.stak.nativeapp.data.sameIdentity
 import app.stak.nativeapp.data.NativeRuntime
 import app.stak.nativeapp.data.settings.SettingsStore
+import app.stak.nativeapp.data.catalog.KnownTitles
 import app.stak.nativeapp.data.tracking.TrackingRepository
 import app.stak.nativeapp.ui.components.rememberReducedMotion
 import app.stak.nativeapp.ui.components.stakHaptic
 import app.stak.nativeapp.ui.screens.AccountScreen
 import app.stak.nativeapp.ui.screens.AccountViewModel
 import app.stak.nativeapp.ui.screens.DiscoverScreen
+import app.stak.nativeapp.ui.screens.DiscoverExploreViewModel
 import app.stak.nativeapp.ui.screens.DiscoverViewModel
 import app.stak.nativeapp.ui.screens.HomeScreen
 import app.stak.nativeapp.ui.screens.HomeViewModel
 import app.stak.nativeapp.ui.screens.JellyfinViewModel
 import app.stak.nativeapp.ui.screens.LibraryScreen
 import app.stak.nativeapp.ui.screens.PersonScreen
+import app.stak.nativeapp.ui.screens.StreamingServiceScreen
+import app.stak.nativeapp.ui.screens.StreamingServiceViewModel
 import app.stak.nativeapp.ui.screens.TitleScreen
 import app.stak.nativeapp.ui.screens.TorBoxScreen
 import app.stak.nativeapp.ui.screens.TrackingScreen
@@ -275,6 +279,7 @@ sealed interface Dest {
     data object TorBox : Dest
     data class Title(val item: MediaItem) : Dest
     data class Person(val id: String) : Dest
+    data class StreamingService(val providerIds: String, val name: String, val logo: String?, val region: String) : Dest
 }
 
 internal data class NavTab(val dest: Dest, val label: String, val icon: ImageVector, val id: String)
@@ -338,6 +343,7 @@ fun StakApp() {
     }
     val homeViewModel: HomeViewModel = viewModel()
     val discoverViewModel: DiscoverViewModel = viewModel()
+    val discoverExploreViewModel: DiscoverExploreViewModel = viewModel()
     val searchResultsViewModel: DiscoverViewModel = viewModel(key="global-search")
     val watchlistViewModel: WatchlistViewModel = viewModel {
         WatchlistViewModel(DatabaseProvider.get(context).watchlistDao(), simkl = SimklRuntime.get(context))
@@ -475,6 +481,9 @@ fun StakApp() {
     val episodeStates=remember(activeTracking){activeTracking.filter{it.type=="episode"}.associate{it.id to it.played}}
     val unwatchedIds=remember(activeTracking){activeTracking.filter{!it.played&&it.type!="episode"}.map{it.id}.toSet()}
     val watchIds=remember(watchlist){watchlist.map{it.mediaKey}.toSet()}
+    LaunchedEffect(watchedIds, jellyfinItems, watchIds) {
+        discoverExploreViewModel.setKnownTitles(KnownTitles(watchedIds, jellyfinItems.map { it.mediaKey }.toSet(), watchIds))
+    }
     val libraryWatchedIds=remember(jellyfinItems,simklConnected,watchedIds,unwatchedIds){
         if (simklConnected) watchedIds
         else (jellyfinItems.asSequence().filter{it.watched}.map{it.mediaKey}.toSet()+watchedIds)-unwatchedIds
@@ -573,7 +582,7 @@ fun StakApp() {
                 label = "screen"
             ) { dest ->
                 val animatedScope = this
-                val stateKey=if(dest is Dest.Title)"title:${dest.item.type}:${dest.item.mediaKey}" else if(dest is Dest.SeriesCenter)"series-center:${dest.item.mediaKey}" else dest.javaClass.simpleName
+                val stateKey=if(dest is Dest.Title)"title:${dest.item.type}:${dest.item.mediaKey}" else if(dest is Dest.SeriesCenter)"series-center:${dest.item.mediaKey}" else if(dest is Dest.StreamingService)"service:${dest.providerIds}:${dest.region}" else dest.javaClass.simpleName
                 screenStates.SaveableStateProvider(stateKey) {
                 Box(
                     modifier = Modifier
@@ -637,7 +646,34 @@ fun StakApp() {
                             initialQuery = "",
                             watchIds = watchIds,
                             viewModel = discoverViewModel,
-                            onOpenPerson = { push(Dest.Person(it)) }
+                            explore = discoverExploreViewModel,
+                            onOpenPerson = { push(Dest.Person(it)) },
+                            onOpenService = { option ->
+                                push(Dest.StreamingService(option.id, option.name, option.logo, discoverExploreViewModel.region.value))
+                            }
+                        )
+
+                        is Dest.StreamingService -> StreamingServiceScreen(
+                            name = dest.name,
+                            providerIds = dest.providerIds,
+                            logo = dest.logo,
+                            region = dest.region,
+                            onBack = { pop() },
+                            onOpenTitle = { item, _ ->
+                                tap()
+                                push(Dest.Title(item))
+                            },
+                            watchIds = watchIds,
+                            sharedScope = sharedScope,
+                            animatedScope = animatedScope,
+                            viewModel = viewModel(key = "service:${dest.providerIds}:${dest.region}") {
+                                StreamingServiceViewModel(
+                                    providerName = dest.name,
+                                    providerIds = dest.providerIds,
+                                    region = dest.region,
+                                    known = KnownTitles(watchedIds, jellyfinItems.map { it.mediaKey }.toSet(), watchIds),
+                                )
+                            },
                         )
 
                         Dest.Watchlist -> WatchlistScreen(
@@ -911,7 +947,7 @@ internal fun StakBottomBar(current: Dest, backdrop: androidx.compose.ui.graphics
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(22.dp))) {
     Box(Modifier.matchParentSize().background(Color(0xFF0C0D0F)))
     val shape = RoundedCornerShape(22.dp)
-    val activeDestination=tabs.find{it.dest==current}?.dest ?: if(current==Dest.TorBox||current==Dest.SeriesTracking||current is Dest.SeriesCenter)Dest.Library else if(current==Dest.SimklLists)Dest.Tracking else current
+    val activeDestination=tabs.find{it.dest==current}?.dest ?: if(current==Dest.TorBox||current==Dest.SeriesTracking||current is Dest.SeriesCenter)Dest.Library else if(current is Dest.StreamingService)Dest.Discover else if(current==Dest.SimklLists)Dest.Tracking else current
     val activeIndex=tabs.indexOfFirst{it.dest==activeDestination}
     val cell=(maxWidth-8.dp)/tabs.size.coerceAtLeast(1)
     val lineX=androidx.compose.animation.core.animateDpAsState(4.dp+cell*activeIndex.coerceAtLeast(0)+(cell-22.dp)/2,if(LocalReducedMotion.current)androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(dampingRatio=.9f,stiffness=600f),label="navigation-line")
